@@ -2,7 +2,7 @@
 
 # Ritmo de Fuga: relatório de implementação
 
-16 de 20 atividades homologadas nos testes, 4 implementadas com pendência declarada. 22 de 22 testes passaram. Aprovação técnica não prova retenção nem viralidade.
+16 de 20 atividades homologadas nos testes, 4 implementadas com pendência declarada. 23 de 23 testes passaram. Aprovação técnica não prova retenção nem viralidade.
 
 ## Atividades
 
@@ -61,8 +61,8 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 | Atraso do aparelho | Ajuste que o jogo achou | Precisão aos 30 s | Precisão no fim |
 | --- | --- | --- | --- |
 | 0 ms | 0 ms | 100% | 100% |
-| 90 ms | 92 ms | 95% | 98% |
-| 180 ms | 181 ms | 76% | 91% |
+| 90 ms | 93 ms | 94% | 98% |
+| 180 ms | 181 ms | 75% | 91% |
 
 ## Testes
 
@@ -73,6 +73,7 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 - Passou: Fuga Perfeita: 450 pistas iguais a cada geração, sem beco e sem batida nas setas
 - Passou: polícia, alívio, câmera, metas, recordes, métricas, desafio e conferência
 - Passou: batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone
+- Passou: chuva de 30 s fora do deserto; cidade e campo anoitecem em um minuto
 - Passou: chefes derrubáveis e caixa sem repetição
 - Passou: primeira-fuga    um toque até a corrida, fim, replay, revanche, desafio, métricas (342 s)
 - Passou: toque            celular só com toque, nada fora da tela (160 s)
@@ -85,9 +86,9 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 - Passou: estante          subir, guardar, trocar e remover músicas (68 s)
 - Passou: youtube          vídeo do YouTube (player simulado) (155 s)
 - Passou: youtube-som      batida do vídeo detectada sozinha, pela aba e pelo microfone; mostrar e ocultar (136 s)
-- Passou: video-telas      painel com o vídeo à vista e oculto, em três tamanhos (252 s)
-- Passou: migracao         dados salvos por versões antigas (16 s)
-- Passou: fim-e-video      vídeo 9:16 com som, caixa e volta ao menu (163 s)
+- Passou: video-telas      painel com o vídeo à vista e oculto, em três tamanhos (267 s)
+- Passou: migracao         dados salvos por versões antigas (14 s)
+- Passou: fim-e-video      vídeo 9:16 com som, caixa e volta ao menu (166 s)
 
 ## Metas para testes com jogadores
 

@@ -1,5 +1,5 @@
 /*
- * TRECHOS — acha a batida de uma música ouvindo só pedaços dela: um principal, de 20 s ou mais, e outros curtos e distantes.
+ * TRECHOS — acha a batida de uma música ouvindo só pedaços dela: um principal, de 10 s ou mais, e outros curtos e distantes.
  * Garante: o principal dá andamento, "1" do compasso e desenho dos ataques; os outros esticam a régua, para a grade não escorregar no fim da música.
  * Nunca: ouve nada sozinho nem afirma firmeza que não mediu.
  *
@@ -123,7 +123,7 @@ export const NITIDA = 1.4;
 
 /** @param {Trecho} principal @param {Trecho[]} extras @returns {Achado} Lança Error se o principal for silencioso ou sem batida. */
 export const acharMarca = (principal, extras) => {
-  const e = ouvir(principal.audio),
+  const e = ouvir(principal.audio, 6),
     medir = q => {
       const v = subidas(q.audio);
       return { ...q, subidas: v, media: v.reduce((s, y) => s + y, 0) / v.length };
@@ -148,6 +148,18 @@ export const acharMarca = (principal, extras) => {
       const h = tentar(e.seguir(b));
       if (h.nitidez > g.nitidez * 1.05) g = h;
     }
+  /** Subdivisão em quartos contra subdivisão em terços, de -1 a 1. */
+  const reto = h => {
+    const em = f => emCima(p0, h.a + h.d + h.b * f, h.b),
+      q = (em(0.25) + em(0.75)) / 2,
+      z = (em(1 / 3) + em(2 / 3)) / 2;
+    return (q - z) / (q + z || 1);
+  };
+  // batida cortada em terços costuma ser o andamento errado por 3/2, em cima de música que se corta em quartos
+  if (reto(g) < -0.2) {
+    const certas = [2 / 3, 4 / 3, 1.5].map(f => tentar(e.seguir(g.b * f))).filter(h => reto(h) > 0.15 && h.nitidez >= NITIDA);
+    if (certas.length) g = certas.reduce((x, y) => (y.nitidez > x.nitidez ? y : x));
+  }
   const n = g.batidas.length,
     meio = (n - 1) / 2,
     longe = extras.map(medir),

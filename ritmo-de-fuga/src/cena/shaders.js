@@ -24,6 +24,12 @@ uniform sampler2D uSomb;uniform mat4 uSombM;uniform float uSombOn,uBS;uniform ve
   float sombra(vec3 p){if(uSombOn<.01)return 1.;vec3 c=(uSombM*vec4(p,1.)).xyz*.5+.5;float b=min(min(c.x,1.-c.x),min(c.y,1.-c.y));if(b<.003||c.z>1.)return 1.;float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,r=0.;for(int i=0;i<9;i++){float g=a+float(i)*2.4;vec2 o=vec2(cos(g),sin(g))*sqrt((float(i)+.5)/9.)*2.1*uSombPx;r+=step(c.z-.0016,dot(textureLod(uSomb,c.xy+o,0.),vec4(1.,1./255.,1./65025.,1./16581375.)));}return mix(1.,r/9.,uSombOn*smoothstep(0.,.07,b));}
   float tunel(float s){return uTun.y<=uTun.x?0.:smoothstep(uTun.x-1.,uTun.x+6.,s)*(1.-smoothstep(uTun.y-6.,uTun.y+1.,s));}
   vec3 luzTunel(float s){float f=.5+.5*cos(6.28318*s/uBS);return vec3(1.,.66,.34)*(.2+1.15*f*f*f)*(1.+uPulso*.45);}
+  uniform float uFarol,uCarroX,uLamp;uniform vec2 uPoste;
+  /* luz de postes (x = metros entre eles, y = distância ao eixo) e dos faróis do carro; x e s na estrada, d metros à frente, h altura */
+  vec3 luzNoite(float x,float s,float d,float h){vec3 c=vec3(0.);
+    if(uLamp>.01&&uPoste.x>.5){float g=floor(s/uPoste.x);for(int k=0;k<2;k++){float i=g+float(k),l=mod(i,2.)>.5?1.:-1.,ds=s-i*uPoste.x,dx=x-l*uPoste.y;c+=vec3(1.,.68,.36)*exp(-(ds*ds*.016+dx*dx*.026));}c*=uLamp*exp(-max(h-7.,0.)*.5)*(1.-tunel(s));}
+    float fd=d-2.;if(uFarol>.01&&fd>0.){float fl=abs(x-uCarroX)/(1.5+fd*.17);c+=vec3(1.,.88,.68)*uFarol*smoothstep(0.,5.,fd)*exp(-fd*.034)*exp(-fl*fl*1.5)*exp(-max(h-1.-fd*.03,0.)*.8);}
+    return c;}
   vec3 nevoarT(vec3 c,vec3 mv,float s){float t=tunel(s);return mix(nevoar(c,mv),mix(c,vec3(.075,.05,.034),1.-exp(-length(mv)*.006)),t);}
   vec3 ceuEm(vec3 d,float lod){return textureLod(uCeu,vec2(atan(d.x,-d.z)/6.28318+.5,clamp((asin(clamp(d.y,-1.,1.))+.1)/1.67,.002,.998)),lod).rgb*(1.-.45*uFebre)+mix(uFebA,uFebB,clamp(d.x*.7+.5,0.,1.))*uFebre*.42*smoothstep(0.,.25,d.y);}`;
 // sol com sombra e túnel; a luz 0 é o sol (ordem de criação em Mundo)

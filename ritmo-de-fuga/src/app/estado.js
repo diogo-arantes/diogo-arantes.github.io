@@ -195,6 +195,8 @@ export const jogo = {
   /** refrão cuja tensão já começou */
   tenso: -1,
   ultimoMult: 1,
+  /** já se sabia da chuva: o trovão só anuncia a que chega */
+  chovia: false,
   /** instante do último salto de refrão */
   voou: -9,
 

@@ -3,8 +3,8 @@
  * Garante: toda corrida nasce aqui e carrega consigo música, pista, régua, carro e chave de recorde; repetir é usar o mesmo objeto.
  * Nunca: começa a partida (isso é de partida.js) ou decide acertos.
  *
- * @typedef {{tipo:'perfeita'|'pista', config:Config|null, desafio:Desafio|null, fase:Fase, modo:string, musica:Musica, pista:Pista, regua:Regua, carro:Carro, chave:string, titulo:string}} Corrida
- *   config só existe na Fuga Perfeita; titulo é o nome que aparece na largada.
+ * @typedef {{tipo:'perfeita'|'pista', config:Config|null, desafio:Desafio|null, fase:Fase, modo:string, musica:Musica, pista:Pista, regua:Regua, carro:Carro, chave:string, titulo:string, chuva?:import('../cena/tempo.js').Chuva|null}} Corrida
+ *   config só existe na Fuga Perfeita; titulo é o nome que aparece na largada; chuva é sorteada a cada largada (partida.js) e vale também para o replay.
  */
 import { G, carro, jogo } from './estado.js';
 import { carroNeutro, chaveDe, configDe, montarFuga } from '../jogo/fuga-perfeita.js';

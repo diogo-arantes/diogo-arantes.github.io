@@ -1,25 +1,28 @@
-convite: Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em cerca de 30 segundos.
-   Ouvindo. Faltam 29 segundos
-   Ouvindo. Faltam 21 segundos
-   Ouvindo. Faltam 13 segundos
-   Ouvindo. Faltam 5 segundos
-fim da detecção: ['menu', 'Achando a batida…', 'Ouvindo a música em três pontos para achar a batida.'] | Pista pronta em 148 bpm. Se as setas saírem do ritmo, use Marcar batida.
-batida: {'bpm': 148, 'de': 148, 'erro_ms_comeco': 2, 'erro_ms_fim': 2, 'padrao': True, 'som_solto': True}
+convite: Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em 15 segundos.
+   Ouvindo. Faltam 15 segundos ['0', [True]]
+   Ouvindo. Faltam 11 segundos ['0', [True]]
+   Ouvindo. Faltam 6 segundos ['0', [True]]
+   Ouvindo. Faltam 2 segundos ['0', [True]]
+segundos ao todo: 19
+fim da detecção: ['menu', 'Achando a batida…', ''] | Pista pronta em 148 bpm. Se as setas saírem do ritmo, use Marcar batida.
+batida: {'bpm': 148, 'de': 148, 'erro_ms_comeco': -2, 'erro_ms_fim': -2, 'padrao': True, 'som_solto': True}
 na corrida: {'opaco': '1', 'texto': 'Ocultar vídeo', 'visto': 'temvideo comvideo', 'botao': [730, 84, 151, 48], 'andando': True, 'media': 'Precisão —'}
 ocultou: {'opaco': '0', 'texto': 'Mostrar vídeo', 'visto': 'temvideo', 'botao': [727, 84, 154, 48], 'andando': True, 'media': 'Precisão 0%'}
 parado, reaparece: 1
 tecla V: Ocultar vídeo
-convite: Cole o link de uma música. O navegador vai pedir o microfone: deixe o volume alto e sem fone, e a batida sai sozinha em cerca de 30 segundos.
-   Ouvindo. Faltam 29 segundos
-   Ouvindo. Faltam 21 segundos
-   Ouvindo. Faltam 12 segundos
-   Ouvindo. Faltam 5 segundos
-fim da detecção: ['menu', 'Achando a batida…', 'Ouvindo a música em três pontos para achar a batida.'] | Pista pronta em 148 bpm. Se as setas saírem do ritmo, use Marcar batida.
-batida: {'bpm': 148, 'de': 148, 'erro_ms_comeco': -90, 'erro_ms_fim': -90, 'padrao': True, 'som_solto': True}
-na corrida: {'opaco': '1', 'texto': 'Ocultar vídeo', 'visto': 'temvideo comvideo', 'botao': [730, 84, 151, 48], 'andando': True, 'media': 'Precisão 0%'}
-ocultou: {'opaco': '0', 'texto': 'Mostrar vídeo', 'visto': 'temvideo', 'botao': [727, 84, 154, 48], 'andando': True, 'media': 'Precisão 0%'}
+convite: Cole o link de uma música. O navegador vai pedir o microfone: deixe o volume alto e sem fone (nesse modo a música toca, porque é o microfone que ouve), e a batida sai sozinha em 15 segundos.
+   Ouvindo. Faltam 14 segundos ['0', [None]]
+   Ouvindo. Faltam 10 segundos ['0', [None]]
+   Ouvindo. Faltam 6 segundos ['0', [None]]
+   Ouvindo. Faltam 3 segundos ['0', [None]]
+   Achando a batida… ['1', [None]]
+segundos ao todo: 18
+fim da detecção: ['menu', 'Achando a batida…', ''] | Pista pronta em 148 bpm. Se as setas saírem do ritmo, use Marcar batida.
+batida: {'bpm': 148, 'de': 148, 'erro_ms_comeco': -94, 'erro_ms_fim': -94, 'padrao': True, 'som_solto': True}
+na corrida: {'opaco': '1', 'texto': 'Ocultar vídeo', 'visto': 'temvideo comvideo', 'botao': [730, 84, 151, 48], 'andando': True, 'media': 'Precisão —'}
+ocultou: {'opaco': '0', 'texto': 'Mostrar vídeo', 'visto': 'temvideo', 'botao': [727, 84, 154, 48], 'andando': True, 'media': 'Precisão —'}
 parado, reaparece: 1
 tecla V: Ocultar vídeo
-convite: Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em cerca de 30 segundos.
+convite: Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em 15 segundos.
 negado: Sem a permissão para ouvir, a batida fica por sua conta. Toque o vídeo e, quando a batida entrar, marque o ritmo junto com ela. Comece no 1 do compasso (um, dois, três, quatro).
 botões: ['Abrir', 'Marcar o ritmo Espaço', 'Usar este ritmo', 'Detectar a batida', 'Recomeçar toques', 'Voltar']

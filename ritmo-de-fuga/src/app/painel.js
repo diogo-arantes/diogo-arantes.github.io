@@ -11,6 +11,10 @@ import { clarao, tarjas } from './efeitos.js';
 import { ensinar, novato } from './tutorial.js';
 import { andamento } from '../jogo/objetivos.js';
 
+const trovejar = () => {
+  jogo.som.efeito('trovao');
+  clarao(0.5);
+};
 let animG;
 /** Texto grande no alto da pista, para os momentos raros. */
 export const grande = (s, sub) => {
@@ -264,11 +268,13 @@ export function atualizarPainel(t) {
   }
   if (s !== jogo.secao && t > 1 && !jogo.P.acabou) {
     jogo.secao = s;
-    if (jogo.corrida.fase.clima === 'chuva' && s) {
-      jogo.som.efeito('trovao');
-      clarao(0.5);
-    }
+    if (s && mundo.chove) trovejar();
   }
+  if (mundo.chove !== jogo.chovia) {
+    jogo.chovia = mundo.chove;
+    if (mundo.chove && t > 1) trovejar();
+  }
+  jogo.som.chuva(jogo.P.acabou || !mundo.chove ? 0 : 1);
   jogo.som.perigo(jogo.P.acabou ? 0 : Math.max(0, 1 - jogo.P.distancia / 45));
   ensinar(t);
   if (t < 0) {

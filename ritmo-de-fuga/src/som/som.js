@@ -80,6 +80,18 @@ export const Som = class {
     this.sirene.connect(this.efeitos);
     s.start();
     lfo.start();
+    // chuva contínua, volume 0
+    const agua = c.createBufferSource(),
+      filtro = c.createBiquadFilter();
+    agua.buffer = this.ruido;
+    agua.loop = true;
+    filtro.type = 'bandpass';
+    filtro.frequency.value = 2400;
+    filtro.Q.value = 0.35;
+    this.agua = c.createGain();
+    this.agua.gain.value = 0;
+    agua.connect(filtro).connect(this.agua).connect(this.efeitos);
+    agua.start();
   }
   #canal(v, destino) {
     const g = this.ctx.createGain();
@@ -293,6 +305,7 @@ export const Som = class {
       this.filme.parar();
     }
     this.sirene.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+    this.chuva(0);
     const m = this.mesa,
       f = this.fonte;
     if (!m) return;
@@ -403,6 +416,10 @@ export const Som = class {
   /** @param {number} v proximidade da polícia, 0 a 1 */
   perigo(v) {
     this.sirene.gain.setTargetAtTime(v * v * 0.16, this.ctx.currentTime, 0.15);
+  }
+  /** Volume do barulho da chuva, baixo para não cobrir a música. @param {number} v 0 a 1 */
+  chuva(v) {
+    this.agua.gain.setTargetAtTime(v * 0.05, this.ctx.currentTime, 0.4);
   }
   /** Oito faixas do espectro, 0 a 1. @param {Float32Array} b */
   bandas(b) {

@@ -861,6 +861,14 @@ kbd {
   font: italic 800 clamp(30px, 5vw, 46px)/1 var(--t);
   margin-bottom: 12px;
 }
+#yt.escuta > div {
+  padding-top: calc(50dvh - 70px);
+}
+#yt.escuta h2,
+#yt.escuta #ytLinha,
+#yt.escuta #ytAviso {
+  display: none;
+}
 #ytLinha {
   display: flex;
   gap: 12px;
@@ -940,6 +948,11 @@ kbd {
   height: max(200px, min(46dvh, 56.25vw, 400px));
   width: min(100vw, calc(max(200px, min(46dvh, 56.25vw, 400px)) * 16 / 9));
 }
+/* escutando para achar a batida: só a barra aparece */
+#video.preparo.oculto {
+  opacity: 0;
+  pointer-events: none;
+}
 #video.jogo {
   display: block;
   top: 8px;
@@ -961,6 +974,11 @@ kbd {
     margin: 0;
     width: auto;
     padding: 14px 16px 20px calc(min(46vw, 460px) + 20px);
+  }
+  #yt.escuta > div {
+    padding: calc(50dvh - 70px) 16px 20px;
+    max-width: 720px;
+    margin: 0 auto;
   }
   #video.preparo {
     left: 8px;

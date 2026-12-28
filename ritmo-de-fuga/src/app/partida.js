@@ -14,6 +14,7 @@ import { atualizarCarro, recordeDa } from './corrida.js';
 import { anel, borda, clarao } from './efeitos.js';
 import { aprender, tipoDe } from './tutorial.js';
 import { dizer, grande, lateral, radio } from './painel.js';
+import { sortearChuva } from '../cena/tempo.js';
 import { xFaixa } from '../jogo/pista.js';
 import { irMenu, pintar } from './menu.js';
 import { terminar } from './fim.js';
@@ -46,6 +47,7 @@ export function comecar(c, rapido = false) {
   mundo.calmo = G.calmo;
   if (mesma) mundo.reiniciar();
   else mundo.carregar(c.musica, c.pista, c.fase, c.carro);
+  mundo.chuva = c.chuva = sortearChuva(c.fase, c.musica.duracao);
   arrumarVideo();
   jogo.tenso = -1;
   jogo.ultimoMult = 1;

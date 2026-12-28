@@ -33,9 +33,9 @@ export function falhaVideo(texto) {
   }
 }
 const COMO = {
-  aba: 'Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em cerca de 30 segundos.',
+  aba: 'Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em 15 segundos.',
   microfone:
-    'Cole o link de uma música. O navegador vai pedir o microfone: deixe o volume alto e sem fone, e a batida sai sozinha em cerca de 30 segundos.',
+    'Cole o link de uma música. O navegador vai pedir o microfone: deixe o volume alto e sem fone (nesse modo a música toca, porque é o microfone que ouve), e a batida sai sozinha em 15 segundos.',
   '': 'Cole o link de uma música, toque o vídeo e marque o ritmo junto com ele.'
 };
 const A_MAO = 'Toque o vídeo e, quando a batida entrar, marque o ritmo junto com ela. Comece no 1 do compasso (um, dois, três, quatro).';
@@ -64,8 +64,14 @@ export function fecharVideo() {
   $('video').className = '';
   irMenu();
 }
+/** Durante a escuta a tela fica só com a barra; o vídeo continua no lugar, transparente. @param {boolean} sim */
+function soBarra(sim) {
+  $('video').classList.toggle('oculto', sim);
+  $('yt').classList.toggle('escuta', sim);
+}
 /** O que a tela mostra: só o link, a escuta em andamento ou a marcação. @param {'link'|'ouvindo'|'marcar'} p */
 function passo(p) {
+  soBarra(p === 'ouvindo');
   $('ytPasso').hidden = p !== 'marcar';
   $('ytOuvindo').hidden = p !== 'ouvindo';
   $('ytUsar').hidden = $('ytZerar').hidden = p !== 'marcar';
@@ -94,6 +100,11 @@ export async function carregarVideo(sozinho = true) {
   try {
     await filme.preparar();
     if (modo) stream = await pedirSom(modo).catch(() => null);
+    if (stream) {
+      passo('ouvindo');
+      mostrarEscuta({ tipo: 'abrindo', falta: 0, feito: 0 });
+      dizerVideo('');
+    }
     await filme.abrir(id);
     if (jogo.estado !== 'video') return soltar(stream);
     jogo.vd = { id, toques: [], marca: null };
@@ -106,6 +117,7 @@ export async function carregarVideo(sozinho = true) {
     }
   } catch (e) {
     soltar(stream);
+    passo('link');
     dizerVideo(e.message);
   }
   $('ytAbrir').disabled = false;
@@ -115,8 +127,8 @@ async function escutar(stream, modo) {
   const vd = jogo.vd;
   vd.ouvindo = true;
   passo('ouvindo');
-  $('ytBarra').style.transform = 'scaleX(0)';
-  dizerVideo('Ouvindo a música em três pontos para achar a batida.');
+  mostrarEscuta({ tipo: 'abrindo', falta: 0, feito: 0 });
+  dizerVideo('');
   try {
     // o vídeo só informa a duração depois de começar
     filme.ir(0);
@@ -147,9 +159,11 @@ async function escutar(stream, modo) {
 }
 /** @param {Andamento} a */
 function mostrarEscuta(a) {
+  soBarra(a.tipo !== 'parado'); // o vídeo só reaparece se a pessoa precisar apertar o play
   $('ytBarra').style.transform = `scaleX(${a.feito.toFixed(3)})`;
   $('ytFalta').textContent = {
-    ouvindo: `Ouvindo. Faltam ${a.falta} segundos`,
+    abrindo: 'Abrindo a música…',
+    ouvindo: a.falta === 1 ? 'Ouvindo. Falta 1 segundo' : `Ouvindo. Faltam ${a.falta} segundos`,
     pensando: 'Achando a batida…',
     parado: 'Aperte o play no vídeo para eu ouvir'
   }[a.tipo];

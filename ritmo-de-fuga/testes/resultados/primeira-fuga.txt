@@ -1,20 +1,20 @@
-até poder jogar: 16.3 s
-toque -> corrida: 0.3 s ['Fuga Perfeita', 'passeio', 'Última Volta', 72.96746153846155]
+até poder jogar: 17.7 s
+toque -> corrida: 0.3 s ['Fuga Perfeita', 'passeio', 'Fumaça de Pneu', 75.66]
 painel no começo: rota retro placar veloz pausar dica | dica: ← → Vire para o lado da seta quando as hastes fecharem
-fim: Você escapou |  | Cruzou a fronteira com 100 m de vantagem. |  | 172.130 | Sua primeira marca nesta configuração | TENTAR DE NOVO R | Subir para Fuga | Desafiar alguém | Menu |  | Próxima meta: Passe raspando por 40 obstáculos 34/40 |  | Use o nitro uma vez · +50 fichas | Use o nitro 3 vezes · +120 fichas | Derrube o chefe do refrão · +150 fichas | Passe raspando por 15 obstáculos · +80 fichas | e mais 12 metas · +2180 fichas | Nível 2: Placa Cereja | Nível 3: 150 fichas | Nível 4: Rastro Fogo | Nível 5: Buzina Charanga |  | Melhores momentos |  | Salto do refrão aos 0:24 | Chefe derrubado aos 0:52 | Combo 75 aos 1:05 | 100% | Precisão | 77 | Maior combo | 77 | Perfeitos seguidos | 9/9 | Sequências | 34 | Raspões | 1/1 | Chefes | +2.943 | Fichas | Perfeito 77 | Bom 0 | Fora do tempo 0 | Errou 0 |  | Pé na tábua, nível 5 · +790 de experiência · próximo prêmio: Placa Alto-mar |  | Posso contar neste aparelho quantas corridas você começa e termina? Nada é enviado, e dá para ver e apagar em Ajustes. |  | PodeNão
-conferência da fita: gravando 62810
-fita confere: {'ok': True, 'motivo': '', 'pontos': 172130}
-foco:  | salvo: [790, ['escapar', 'limpa', 'semErro', 'combo15', 'combo30', 'combo60', 'cinco5', 'cinco10', 'cinco20', 'precisao80', 'precisao90', 'precisao95', 'nitro1', 'nitro3', 'chefe', 'raspao15'], ['fp13:ultima/passeio'], 2, 3093]
-assistindo: ['vendo', '18.7', 6720]
-métricas gravadas: {"passos":{"abriu":1,"comecou":1,"tutorial":1,"terminou":1,"fugiu":1,"replay":1},"dias":["2026-12-28"],"primeiraEm":22}
-desafio: Fiz 172.130 pontos no Ritmo de Fuga (Passeio, 100%). Me passa? / Abra o jogo, toque em "Tenho um desafio" e cole: / RF1.WzEz ... 316 letras | Quem abrir corre exatamente a mesma pista que você.
-tentar de novo: 59 ms ['jogando', 172130]
-segunda: Pegaram você | Seu recorde: 172.130 · esta foi sua 2ª melhor | foi pego em 16.7 | quadro [2]
+fim: Você escapou |  | Cruzou a fronteira com 100 m de vantagem. |  | 136.503 | Sua primeira marca nesta configuração | TENTAR DE NOVO R | Subir para Fuga | Desafiar alguém | Menu |  | Próxima meta: Passe raspando por 40 obstáculos 34/40 |  | Use o nitro uma vez · +50 fichas | Use o nitro 3 vezes · +120 fichas | Derrube o chefe do refrão · +150 fichas | Passe raspando por 15 obstáculos · +80 fichas | e mais 12 metas · +2180 fichas | Nível 2: Placa Cereja | Nível 3: 150 fichas | Nível 4: Rastro Fogo | Nível 5: Buzina Charanga |  | Melhores momentos |  | Salto do refrão aos 0:24 | Febre aos 0:36 | Chefe derrubado aos 0:57 | 100% | Precisão | 74 | Maior combo | 74 | Perfeitos seguidos | 3/3 | Sequências | 34 | Raspões | 1/1 | Chefes | +2.908 | Fichas | Perfeito 74 | Bom 0 | Fora do tempo 0 | Errou 0 |  | Pé na tábua, nível 5 · +790 de experiência · próximo prêmio: Placa Alto-mar |  | Posso contar neste aparelho quantas corridas você começa e termina? Nada é enviado, e dá para ver e apagar em Ajustes. |  | PodeNão
+conferência da fita: gravando 54023
+fita confere: {'ok': True, 'motivo': '', 'pontos': 136503}
+foco:  | salvo: [790, ['escapar', 'limpa', 'semErro', 'combo15', 'combo30', 'combo60', 'cinco5', 'cinco10', 'cinco20', 'precisao80', 'precisao90', 'precisao95', 'nitro1', 'nitro3', 'chefe', 'raspao15'], ['fp13:fumaca/passeio'], 2, 3058]
+assistindo: ['vendo', '18.1', 3549]
+métricas gravadas: {"passos":{"abriu":1,"comecou":1,"tutorial":1,"terminou":1,"fugiu":1,"replay":1},"dias":["2026-12-28"],"primeiraEm":24}
+desafio: Fiz 136.503 pontos no Ritmo de Fuga (Passeio, 100%). Me passa? / Abra o jogo, toque em "Tenho um desafio" e cole: / RF1.WzEz ... 320 letras | Quem abrir corre exatamente a mesma pista que você.
+tentar de novo: 50 ms ['jogando', 136503]
+segunda: Pegaram você | Seu recorde: 136.503 · esta foi sua 2ª melhor | foi pego em 19.7 | quadro [2]
 menu: menu True
 código ruim: Este código não é válido. Copie de novo a mensagem inteira que você recebeu.
-convite: Ana bxb desafiou você: 172.130 pontos | Passeio, 100% de precisão, combo 77. | Dispensar | ACEITAR DESAFIO
+convite: Ana bxb desafiou você: 136.503 pontos | Passeio, 100% de precisão, combo 74. | Dispensar | ACEITAR DESAFIO
 ao vivo: +0 à frente
-duelo: Você passou Ana bxb por 2.680 pontos. | pontos 172130 174810 | sem permissão, métricas gravadas: None
+duelo: Você passou Ana bxb por 2.712 pontos. | pontos 136503 139215 | sem permissão, métricas gravadas: None
 pelo endereço: True | endereço limpo: True
 endereço estragado: True False
 pedidos para fora: [] | erros: 0

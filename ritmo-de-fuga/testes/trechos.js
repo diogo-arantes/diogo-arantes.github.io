@@ -37,7 +37,7 @@ for (const id of ['retrovisor', 'giro', 'ultima', 'fumaca', 'baile']) {
           audio: { sampleRate: FS, length: y.length, numberOfChannels: 1, getChannelData: () => y }
         };
       },
-      a = RF.acharMarca(trecho(D * 0.3, 20.5), [trecho(D * 0.78, 4), trecho(D * 0.06, 4)]),
+      a = RF.acharMarca(trecho(D * 0.3, 11), [trecho(D * 0.8, 2), trecho(4, 2)]),
       q = 60 / g.bpm,
       t0 = g.ini + atraso,
       { inicio, batida, bpm } = a.marca,

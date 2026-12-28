@@ -29,7 +29,7 @@ O relatório desta versão está em `RELATORIO.html`.
 | 3. Pistas e obstáculos | `jogo/pista.js`, `jogo/validador.js`, `jogo/fuga-perfeita.js`, `jogo/fases.js` |
 | 4. Física e controles | `jogo/partida.js`, `app/entrada.js` |
 | 5. Pontos e progressão | `jogo/partida.js`, `jogo/objetivos.js`, `jogo/carteira.js`, `jogo/colecao.js` |
-| 6. Imagem e efeitos | `cena/` (mundo, policia, camera, modelos), `app/efeitos.js` |
+| 6. Imagem e efeitos | `cena/` (mundo, tempo, policia, camera, modelos), `app/efeitos.js` |
 | 7. Telas, menus e painel | `app/casa.js`, `menu.js`, `painel.js`, `tutorial.js`, `fim.js`, `caixa.js`, `quadro.js`, `garagem.js`, `ajustes.js`, `estilo/` |
 | 8. Replay e compartilhamento | `jogo/fita.js`, `compartilhar/` (replay, clipe, cartao, desafio, arquivo), `app/mandar.js` |
 | 9. Dados e métricas | `app/estado.js`, `dados/` (recordes, metricas) |
@@ -39,9 +39,15 @@ Tudo em `src/`. As músicas ficam em `musicas/`, a montagem em `ferramentas/` e 
 ## Música do YouTube
 
 - O player do YouTube só funciona com o jogo hospedado (http ou https), não em arquivo aberto do disco nem dentro do Claude.
-- Ao abrir um link, `app/detectar.js` toca três pedaços do vídeo, ouve pela aba (Chrome e Edge de computador) ou pelo microfone (celular e outros navegadores) e acha a batida com `musica/trechos.js`. Precisa de permissão da pessoa; sem ela, vale marcar à mão.
+- Ao abrir um link, `app/detectar.js` toca 15 s do vídeo (11 no miolo e dois pedaços de 2 s), com o player transparente e só a barra na tela, ouve pela aba (Chrome e Edge de computador) ou pelo microfone (celular e outros navegadores) e acha a batida com `musica/trechos.js`. Precisa de permissão da pessoa; sem ela, vale marcar à mão. Pela aba, a música fica muda enquanto é ouvida; pelo microfone isso é impossível, porque ele ouve o alto-falante.
 - O áudio fica só na memória durante a detecção. Guarda-se apenas a grade.
 - **Ocultar o vídeo:** as regras do YouTube pedem player visível, com 200 × 200 px ou mais. O botão existe na corrida; em site público, ele pode levar o YouTube a bloquear o player. Para tirar, apague `#verVideo` da página e `alternarVideo` de `app/youtube.js`.
+
+## Noite e chuva
+
+- **Noite:** cidade (`centro`) e campo (`serra`) começam no pôr do sol e escurecem em 60 s: `ANOITECE`, em `jogo/fases.js`. As cores de cada hora estão em `MOMENTOS`, em `cena/regioes.js`. Postes, janelas e faróis acendem pela luz do céu (`luzNoite`, em `cena/shaders.js`).
+- **Chuva:** `cena/tempo.js` sorteia, a cada largada, se chove (`CHANCE`, 50%), quando e por quanto tempo (`DURA`, 27 a 33 s). Deserto nunca tem; o Temporal chove inteiro. Fica guardada na `Corrida`, para o replay repetir a mesma.
+- As duas são só cenário: não mudam pista, pontos nem desafio.
 
 ## Caminho dos dados
 

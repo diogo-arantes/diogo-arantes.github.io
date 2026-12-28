@@ -99,17 +99,18 @@ const acharTom = (x, sr) => {
  * Método: fluxo espectral por bandas -> andamento por autocorrelação -> batidas por programação dinâmica
  * -> bumbo escolhe batida ou contratempo -> reta única se o andamento for constante -> manobras coladas no ataque real.
  * @param {{sampleRate:number, length:number, numberOfChannels:number, getChannelData:(c:number)=>Float32Array}} audio
+ * @param {number} [minimo] segundos de áudio exigidos; com menos de 20, só andamento e batida são confiáveis
  * @returns {Escuta}  Lança Error se o áudio for curto demais ou silencioso.
  *
  * @typedef {{duracao:number, fps:number, onda:Float32Array, batidas:number[], firmeza:number, montar:(batidas:number[], titulo:string)=>Musica, seguir:(batida:number)=>number[], bater:(toques:number[])=>number[]}} Escuta
  *   onda = volume de 0 a 1 por quadro; firmeza = fração das batidas que caem num ataque real;
  *   montar = gera a Musica com a grade dada; seguir = refaz a grade com este andamento, em segundos por batida; bater = refaz a grade seguindo o ritmo que a pessoa marcou (segundos da música).
  */
-export const ouvir = audio => {
+export const ouvir = (audio, minimo = 20) => {
   const red = Math.max(1, Math.round(audio.sampleRate / 22050)),
     sr = audio.sampleRate / red,
     total = Math.floor(Math.min(audio.length, audio.sampleRate * 420) / red);
-  if (total / sr < 20) throw new Error('A música precisa ter pelo menos 20 segundos.');
+  if (total / sr < minimo) throw new Error(`A música precisa ter pelo menos ${minimo} segundos.`);
   const x = new Float32Array(total);
   for (let c = 0; c < Math.min(2, audio.numberOfChannels); c++) {
     const d = audio.getChannelData(c);

@@ -6,8 +6,8 @@
  * @typedef {'esq'|'dir'|'pulo'|'baixo'} Acao
  * @typedef {'obra'|'baixo'|'oleo'|'fechada'|'contramao'|'espinhos'} Perigo  liberados aos poucos na campanha.
  * @typedef {{tipo:'semBatida'|'combo'|'raspao'|'fichas'|'fitas'|'nitro', meta:number}} Missao
- * @typedef {{id:string, nome:string, regiao:string, nivel:number, receita:Receita, perigos:Perigo[], luz:[number,number], clima:''|'neblina'|'poeira'|'chuva', falha:boolean, missao:Missao, precisao:number}} Fase
- *   luz: do começo ao fim, 0 = hora dourada, 1 = sol no horizonte, 2 = crepúsculo. falha: a linha-guia pisca.
+ * @typedef {{id:string, nome:string, regiao:string, nivel:number, receita:Receita, perigos:Perigo[], luz:[number,number,number?], clima:''|'neblina'|'poeira'|'chuva', falha:boolean, missao:Missao, precisao:number}} Fase
+ *   luz: do começo ao fim, 0 = hora dourada, 1 = sol no horizonte, 2 = crepúsculo, 3 = noite; o terceiro número são os segundos em que o fim chega (sem ele, no fim da música). falha: a linha-guia pisca.
  * @typedef {{perfeito:number, bom:number, calmo:number, cheio:number, trafego:number, dreno:number, erro:number, minimo:number, rajada:number, curvas:number, folego:number, alivio:boolean}} Regua  janelas em segundos; vãos em pulsos da música; minimo = menor vão em segundos; rajada = menor vão dentro de uma sequência rápida; curvas = tamanho máximo dela; folego = descanso antes e depois; alivio = a polícia recua depois de uma série de falhas.
  * @typedef {{t:number, acao:Acao, de:number, para:number, segura:number, bloco:boolean, queda:boolean, forte:boolean, rajada:number, fim:boolean}} Evento  faixas 0..2; segura = segundos de derrapagem (0 = toque); queda = o grande salto no instante em que a música cai; forte = o "1" do compasso; rajada = número da sequência rápida a que pertence (0 = nenhuma); fim = última curva dela.
  * @typedef {'hatch'|'seda'|'van'|'caminhao'|'onibus'|'moto'|'obra'|'oleo'|'espinhos'|'contramao'|'barreira'|'carreta'} TipoObstaculo

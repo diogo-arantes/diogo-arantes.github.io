@@ -35,11 +35,13 @@ def rodar(modo):
         pg.click('#ytNovo'); print('convite:',pg.inner_text('#ytAviso')); pg.fill('#ytLink','https://youtu.be/dQw4w9WgXcQ'); pg.click('#ytAbrir')
         if modo=='negado':
             pg.wait_for_selector('#ytPasso',state='visible'); print('negado:',pg.inner_text('#ytAviso')); print('botões:',pg.evaluate("[...document.querySelectorAll('#yt button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim())")); b.close(); return
+        ini=__import__('time').time()
         for _ in range(150):
             pg.wait_for_timeout(1000); e=pg.evaluate("[RF.estado().estado,document.querySelector('#ytFalta').textContent,document.querySelector('#ytAviso').textContent]")
-            if _%8==1: print('  ',e[1])
+            if _%4==1: print('  ',e[1],pg.evaluate("[getComputedStyle(document.querySelector('#video')).opacity,(window.__faixas||[]).filter(t=>t.kind==='audio').map(t=>t.getSettings().suppressLocalAudioPlayback)]"))
+            if _==6: pg.screenshot(path=f'/tmp/escuta-{modo}.jpg',type='jpeg',quality=85)
             if e[0]!='video' or pg.is_visible('#ytPasso'): break
-        print('fim da detecção:',e,'|',pg.inner_text('#aviso'))
+        print('segundos ao todo:',round(__import__('time').time()-ini)); print('fim da detecção:',e,'|',pg.inner_text('#aviso'))
         print('batida:',pg.evaluate("""([t0,bpm])=>{const m=RF.jogo.guardada?.marca;if(!m)return null;const q=Math.min(60/bpm,m.batida),e=t=>{const b=m.inicio+m.batida*Math.round((t-m.inicio)/m.batida),k=(b-t0)/q;return Math.round((k-Math.round(k))*q*1000)};return {bpm:m.bpm,de:bpm,erro_ms_comeco:e(3),erro_ms_fim:e(80),padrao:!!m.padrao,som_solto:(window.__faixas||[]).every(t=>t.readyState==='ended')&&window.__faixas.length>0}}""",[t0,g['bpm']]))
         pg.wait_for_timeout(600); pg.wait_for_function("!document.querySelector('#fugir').disabled"); pg.click('#fugir'); pg.wait_for_function("RF.estado().som.tempo()>3",timeout=30000); pg.wait_for_timeout(300)
         v="(()=>{const e=document.querySelector('#video'),s=getComputedStyle(e),r=document.querySelector('#verVideo').getBoundingClientRect();return {opaco:s.opacity,texto:document.querySelector('#verVideo span').textContent,visto:document.body.className,botao:[r.x,r.y,r.width,r.height].map(Math.round),andando:!__p.a.paused,media:document.querySelector('#media').textContent}})()"

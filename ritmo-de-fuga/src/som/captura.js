@@ -32,14 +32,14 @@ export const modoDeOuvir = () => {
   if (m.getDisplayMedia && pode.suppressLocalAudioPlayback && !matchMedia('(pointer:coarse)').matches) return 'aba';
   return m.getUserMedia ? 'microfone' : '';
 };
-/** Abre o pedido de permissão; chame direto de um clique. @param {Modo} modo @returns {Promise<MediaStream>} rejeita se a pessoa negar ou não marcar o som da aba */
+/** Abre o pedido de permissão. No modo aba, ela fica em silêncio enquanto é ouvida; chame direto de um clique. @param {Modo} modo @returns {Promise<MediaStream>} rejeita se a pessoa negar ou não marcar o som da aba */
 export const pedirSom = async modo => {
   const cru = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
   if (modo === 'microfone') return navigator.mediaDevices.getUserMedia({ audio: cru });
   const s = await navigator.mediaDevices.getDisplayMedia(
     /** @type {any} */ ({
       video: { width: 320, height: 180, frameRate: 1 },
-      audio: { ...cru, suppressLocalAudioPlayback: false },
+      audio: { ...cru, suppressLocalAudioPlayback: true },
       preferCurrentTab: true,
       selfBrowserSurface: 'include',
       surfaceSwitching: 'exclude',

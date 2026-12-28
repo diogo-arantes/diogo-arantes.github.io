@@ -1,6 +1,6 @@
-quedas [30.829202675736962, 61.59850267573696] explosões [['explode', False, 30.84], ['explode', True, 30.84], ['explode', False, 61.606]]
+quedas [30.829202675736962, 61.59850267573696] explosões [['explode', False, 30.831], ['explode', True, 30.849], ['explode', False, 61.613]]
 febres 0 vibrações 444 [[35,30,45],[35,30,45],[90,40,60],[200,60,200]]
 fim: Pegaram você | Você fez 74% do caminho.
-recomeço com R (ms, estado, tempo da música): [18, 'jogando', '-0.99']
+recomeço com R (ms, estado, tempo da música): [17, 'jogando', '-0.99']
 espaço durante a captura: ['jogando', False, '-0.7']
 segue jogando: ['jogando', '1.8']

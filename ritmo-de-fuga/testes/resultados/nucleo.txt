@@ -5,4 +5,5 @@ ok    menos e mais setas continuam vencíveis
 ok    Fuga Perfeita: 450 pistas iguais a cada geração, sem beco e sem batida nas setas
 ok    polícia, alívio, câmera, metas, recordes, métricas, desafio e conferência
 ok    batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone
+ok    chuva de 30 s fora do deserto; cidade e campo anoitecem em um minuto
 ok    chefes derrubáveis e caixa sem repetição

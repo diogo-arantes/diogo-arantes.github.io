@@ -13,6 +13,7 @@ const casos = [
   ['fuga-perfeita.js', /problemas: 0\b/, 'Fuga Perfeita: 450 pistas iguais a cada geração, sem beco e sem batida nas setas'],
   ['regras-novas.js', /problemas: 0\b/, 'polícia, alívio, câmera, metas, recordes, métricas, desafio e conferência'],
   ['trechos.js', /problemas: 0\b/, 'batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone'],
+  ['tempo.js', /problemas: 0\b/, 'chuva de 30 s fora do deserto; cidade e campo anoitecem em um minuto'],
   ['chefes-e-caixa.js', /passeio +perfeito +chefes (\d+) derrubados \1 /, 'chefes derrubáveis e caixa sem repetição']
 ];
 let falhas = 0;

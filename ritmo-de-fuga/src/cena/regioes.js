@@ -60,7 +60,7 @@ export const REGIOES = {
   }
 };
 export const CORES_ACAO = { pulo: '#ffd92e', baixo: '#ff5ad1' };
-/** Três instantes do pôr do sol, interpolados pela luz da fase. */
+/** Quatro instantes, interpolados pela luz da fase: hora dourada, sol no horizonte, crepúsculo e noite fechada. */
 export const MOMENTOS = [
   {
     zen: '#2a68b4',
@@ -102,6 +102,20 @@ export const MOMENTOS = [
     chao: '#33283a',
     alt: -0.05,
     forca: 0.35,
+    noite: 1
+  },
+  {
+    zen: '#050914',
+    med: '#0c1330',
+    hor: '#2a2342',
+    sol: '#4a3a5a',
+    luzN: '#2c2c4a',
+    somN: '#10122a',
+    nev: '#1c1c34',
+    amb: '#3e4980',
+    chao: '#262538',
+    alt: -0.2,
+    forca: 0.05,
     noite: 1
   }
 ];

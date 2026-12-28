@@ -1,21 +1,21 @@
-música: Música: Última Volta, eurobeat
-{'fugiu': False, 'caixas': 2, 'filme': 'gravando', 'filmando': True, 't0': 40, 'pontos': [298244, 55491, 49]}
-durante: {'t': 45.5913, 'pontos': 118161, 'k': 0.9326200643972933, 'exp': 1.106567452164701, 'w': 720, 'h': 1280, 'rt': [720, 1280], 'acabou': False}
-filme: ['pronto', 'blob:null/1c5ff29d-4', True]
-video/mp4 916455
+música: Música: Fumaça de Pneu, phonk de drift
+{'fugiu': False, 'caixas': 2, 'filme': 'gravando', 'filmando': True, 't0': 66.5, 'pontos': [394708, 193621, 96]}
+durante: {'t': 71.4362, 'pontos': 213500, 'k': 0.9168892852047797, 'exp': 1.1567894883081518, 'w': 720, 'h': 1280, 'rt': [720, 1280], 'acabou': False}
+filme: ['pronto', 'blob:null/3501296a-5', True]
+video/mp4 1128057
 [STREAM]
 codec_name=vp9
 width=720
 height=1280
-nb_read_frames=24
+nb_read_frames=25
 [/STREAM]
 [STREAM]
 codec_name=opus
-nb_read_frames=258
+nb_read_frames=246
 [/STREAM]
 [FORMAT]
-duration=15.498104
+duration=14.779938
 [/FORMAT]
 
-prêmio: Rastro · Comum |  | Gelo |  | Usar agora | Abrir outra [1, ['placa:cereja', 'rastro:fogo', 'buzina:charanga', 'rastro:gelo'], [], 4051]
-menu: menu Música: tema de Beira-mar
+prêmio: Pintura · Lendária |  | Asfalto |  | Pintar o Brisa | Abrir outra [1, ['placa:cereja', 'rastro:fogo', 'buzina:charanga'], ['#08080a'], 4033]
+menu: menu Música: Retrovisor, rock de sintetizador

@@ -34,10 +34,15 @@ RF.cena = (id, modo, t, o) => {
   desenharMenu();
   return correrAte(corridaDaPista(), t, o);
 };
-const correrAte = (corrida, t, { erro = 0, falha = 0, dist = null, dt = 1 / 60, preparo = 3, passo = null, novo = false } = {}) => {
+const correrAte = (
+  corrida,
+  t,
+  { erro = 0, falha = 0, dist = null, dt = 1 / 60, preparo = 3, passo = null, novo = false, chuva = null } = {}
+) => {
   jogo.parado = true;
   if (!novo) G.aprendeu = { lado: 9, segura: 9, pulo: 9, baixo: 9, nitro: 9, voo: 9, ceu: 9 };
   comecar(corrida);
+  mundo.chuva = corrida.chuva = chuva;
   jogo.som.parar(0);
   const b = piloto(jogo.P, erro, falha);
   $('contagem').hidden = true;

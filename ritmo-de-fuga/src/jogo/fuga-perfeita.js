@@ -55,7 +55,7 @@ export const faseDaFuga = c => {
     perigos: FASES[nivel - 1].perigos,
     clima: '',
     falha: false,
-    luz: [0.5, 1.7],
+    luz: base.luz[2] ? base.luz : [0.5, 1.7], // onde anoitece, anoitece aqui também
     missao: { tipo: 'combo', meta: 30 },
     precisao: 80
   };
