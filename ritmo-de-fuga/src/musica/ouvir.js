@@ -5,7 +5,7 @@
  */
 
 /** FFT real de N potência de 2; devolve função que escreve magnitudes (N/2) em `saida`. */
-const criarFFT = N => {
+export const criarFFT = N => {
   const cos = new Float32Array(N / 2),
     sen = new Float32Array(N / 2),
     jan = new Float32Array(N),
@@ -101,9 +101,9 @@ const acharTom = (x, sr) => {
  * @param {{sampleRate:number, length:number, numberOfChannels:number, getChannelData:(c:number)=>Float32Array}} audio
  * @returns {Escuta}  Lança Error se o áudio for curto demais ou silencioso.
  *
- * @typedef {{duracao:number, fps:number, onda:Float32Array, batidas:number[], firmeza:number, montar:(batidas:number[], titulo:string)=>Musica, bater:(toques:number[])=>number[]}} Escuta
+ * @typedef {{duracao:number, fps:number, onda:Float32Array, batidas:number[], firmeza:number, montar:(batidas:number[], titulo:string)=>Musica, seguir:(batida:number)=>number[], bater:(toques:number[])=>number[]}} Escuta
  *   onda = volume de 0 a 1 por quadro; firmeza = fração das batidas que caem num ataque real;
- *   montar = gera a Musica com a grade dada; bater = refaz a grade seguindo o ritmo que a pessoa marcou (segundos da música).
+ *   montar = gera a Musica com a grade dada; seguir = refaz a grade com este andamento, em segundos por batida; bater = refaz a grade seguindo o ritmo que a pessoa marcou (segundos da música).
  */
 export const ouvir = audio => {
   const red = Math.max(1, Math.round(audio.sampleRate / 22050)),
@@ -570,6 +570,7 @@ export const ouvir = audio => {
     batidas,
     firmeza: certas / batidas.length,
     montar,
+    seguir: batida => rastrear(batida * fps),
     bater: toques => {
       const v = toques
           .slice(1)

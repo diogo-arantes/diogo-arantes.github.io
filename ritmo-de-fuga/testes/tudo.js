@@ -12,6 +12,7 @@ const casos = [
   ['quantidade-de-setas.js', /setas 2 fugas 36\/36/, 'menos e mais setas continuam vencíveis'],
   ['fuga-perfeita.js', /problemas: 0\b/, 'Fuga Perfeita: 450 pistas iguais a cada geração, sem beco e sem batida nas setas'],
   ['regras-novas.js', /problemas: 0\b/, 'polícia, alívio, câmera, metas, recordes, métricas, desafio e conferência'],
+  ['trechos.js', /problemas: 0\b/, 'batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone'],
   ['chefes-e-caixa.js', /passeio +perfeito +chefes (\d+) derrubados \1 /, 'chefes derrubáveis e caixa sem repetição']
 ];
 let falhas = 0;

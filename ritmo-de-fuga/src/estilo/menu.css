@@ -886,8 +886,17 @@ kbd {
   font-size: 16px;
   max-width: 38em;
 }
-#ytPasso {
+#ytPasso,
+#ytOuvindo {
   margin-top: 14px;
+}
+#ytOuvindo .trilho {
+  height: 14px;
+}
+#ytFalta {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 17px;
 }
 #ytBater {
   width: 100%;
@@ -940,6 +949,11 @@ kbd {
   width: min(356px, calc(100vw - 16px));
 }
 #video.jogo.anda {
+  pointer-events: none;
+}
+/* oculto continua tocando; parado, reaparece para dar para apertar o play */
+#video.jogo.oculto:not(.preso) {
+  opacity: 0;
   pointer-events: none;
 }
 @media (max-height: 560px) and (min-width: 561px) {

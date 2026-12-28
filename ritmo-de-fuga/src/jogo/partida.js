@@ -177,6 +177,13 @@ export const Partida = class {
     const p = (this.t - this.tBaixo) / BAIXO;
     return p >= 0 && p < 1 ? Math.min(1, p * 8, (1 - p) * 5) : 0;
   }
+  /** Setas já julgadas. */
+  get julgadas() {
+    let n = 0;
+    for (const k in this.conta) n += this.conta[k];
+    return n;
+  }
+  /** Média de acerto até agora, de 0 a 1: perfeito vale tudo, bom vale parte, erro vale nada. */
   get precisao() {
     let s = 0,
       n = 0;

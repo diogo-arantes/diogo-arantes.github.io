@@ -198,7 +198,7 @@ const LIMITES = [
   'Nada foi testado em celular, computador com placa de vídeo ou fone sem fio de verdade. Os testes rodam em navegador sem placa de vídeo, com toques e teclas gerados por programa.',
   'Nenhum jogador participou. As metas de produto são hipóteses.',
   'Sem servidor não há ranking público nem soma das métricas de vários aparelhos. Cada pessoa vê só as suas.',
-  'O YouTube foi testado com um player simulado. Replay e vídeo dessas corridas saem sem a música.',
+  'O YouTube foi testado com um player simulado, tocando música de verdade. Replay e vídeo dessas corridas saem sem a música.',
   'As cinco músicas prontas foram conferidas por medição, não de ouvido.',
   'Os recordes antigos continuam valendo, mas agora combos pagam bônus, então ficou um pouco mais fácil passá-los.',
   'O brief cita um HTML original que não veio anexado. A base foi a versão do jogo publicada no mesmo dia.'

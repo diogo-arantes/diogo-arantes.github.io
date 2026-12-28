@@ -6,7 +6,7 @@
 import { $, G, jogo, liberada, noMenu } from './estado.js';
 import { FASES } from '../jogo/fases.js';
 import { alternarMudo } from './audio.js';
-import { baterVideo, carregarVideo, fecharVideo } from './youtube.js';
+import { alternarVideo, baterVideo, carregarVideo, fecharVideo } from './youtube.js';
 import { pausar, recomecar, retomar } from './partida.js';
 import { escolher, irMenu, telaDoMenu } from './menu.js';
 import { marcar } from './batida.js';
@@ -117,6 +117,10 @@ export function iniciar() {
     const a = TECLAS[e.code];
     if (e.code === 'KeyM' && !e.repeat) {
       alternarMudo();
+      return;
+    }
+    if (e.code === 'KeyV' && !e.repeat && jogo.estado === 'jogando') {
+      alternarVideo();
       return;
     }
     if (e.code === 'Escape' || e.code === 'KeyP') {

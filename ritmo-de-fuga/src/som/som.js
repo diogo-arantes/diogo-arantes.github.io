@@ -363,8 +363,9 @@ export const Som = class {
     this.corpo.gain.setTargetAtTime(v ? 4 : 0, t, 0.12);
     this.brilho.gain.setTargetAtTime(v ? 3.5 : 0, t, 0.12);
   }
-  /** Altura MIDI do degrau `i` da pentatônica no tom da música: sobe três oitavas e depois passeia no topo. */
-  #degrau(i) {
+  /** Altura MIDI do degrau `d` da pentatônica no tom da música: sobe três oitavas e depois passeia no topo. Abaixo de zero vale o primeiro: num quadro lento, o combo pode já ter zerado quando o acerto soa. */
+  #degrau(d) {
+    const i = Math.max(0, d || 0);
     const e = this.musica?.escala || { raiz: 0, menor: false },
       P = e.menor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9],
       n = i < 14 ? i : [10, 12, 14, 13, 11, 12][(i - 14) % 6];

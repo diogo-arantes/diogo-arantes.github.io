@@ -65,6 +65,7 @@ export function quadro(agora) {
       else jogo.som.bandas(mundo.bandas);
       if (jogo.som.esperando !== !$('espera').hidden) $('espera').hidden = !jogo.som.esperando;
       $('video').classList.toggle('anda', !jogo.som.esperando && t > 0.5);
+      $('video').classList.toggle('preso', jogo.som.esperando);
     }
     mundo.quadroEm(jogo.P.acabou ? t : t + Math.min(dt, 0.017), dt, jogo.P);
     if (jogo.estado === 'jogando') atualizarPainel(t); // desenha um quadro à frente: é quando a imagem aparece

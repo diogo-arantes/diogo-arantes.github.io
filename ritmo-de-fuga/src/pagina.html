@@ -35,8 +35,9 @@
   <h2>Link do YouTube</h2>
   <div id="ytLinha"><input id="ytLink" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-label="Link do vídeo"><button id="ytAbrir" class="vazio">Abrir</button></div>
   <p id="ytAviso" role="status"></p>
+  <div id="ytOuvindo" hidden><div class="trilho"><u id="ytBarra"></u></div><p id="ytFalta" class="num" role="status"></p></div>
   <div id="ytPasso" hidden><button id="ytBater">Marcar o ritmo <kbd class="teclado">Espaço</kbd></button><p><b id="ytBpm" class="num"></b> <span id="ytConta" class="num"></span></p></div>
-  <div class="acoes"><button id="ytUsar" class="cheio" disabled>Usar este ritmo</button><button id="ytZerar" class="vazio">Recomeçar toques</button><button id="ytApagar" class="vazio">Remover da lista</button><button id="ytVoltar" class="vazio">Voltar</button></div>
+  <div class="acoes"><button id="ytUsar" class="cheio" disabled>Usar este ritmo</button><button id="ytDetectar" class="vazio">Detectar a batida</button><button id="ytMao" class="vazio">Marcar à mão</button><button id="ytZerar" class="vazio">Recomeçar toques</button><button id="ytApagar" class="vazio">Remover da lista</button><button id="ytVoltar" class="vazio">Voltar</button></div>
 </div></section>
 <div id="video"></div>
 <section id="garagem" hidden aria-label="Garagem">
@@ -58,14 +59,14 @@
   <div id="zonas" aria-hidden="true"><i class="esq"></i><i class="dir"></i><i class="alto"></i><i class="baixo"></i></div>
   <div id="rota"></div>
   <div id="retro"><div id="espelho"></div><div id="viatura"><span class="num">Viatura a <b id="metros">60</b> m</span><div><u></u></div></div></div>
-  <div id="placar"><b class="num" id="pontos">0</b><div id="combo">Sem combo</div><div id="fBarra"><i id="febre"></i></div><div id="mult">x1</div></div>
+  <div id="placar"><b class="num" id="pontos">0</b><div id="media" class="num"></div><div id="combo">Sem combo</div><div id="fBarra"><i id="febre"></i></div><div id="mult">x1</div></div>
   <div id="veloz"><b class="num" id="kmh">0</b>km/h</div>
   <button id="tanque" tabindex="-1"><b>Nitro <kbd class="teclado">Shift</kbd></b><div><u></u></div></button>
   <button id="voar" tabindex="-1"><b>Voar <kbd class="teclado">X</kbd></b><div id="cargas"><i></i><i></i><i></i></div></button>
   <ul id="efeitos"></ul>
   <div id="chefe" hidden><b></b><div><u></u></div></div>
   <button id="buzinar" tabindex="-1" aria-label="Buzinar"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 5V5L6 10zM15 12h5M19 8l2-2M19 16l2 2"/></svg><kbd class="teclado">W</kbd></button>
-  <button id="pausar" aria-label="Pausar"><i></i><i></i></button><button id="mudoH" class="mudo" title="Som (M)" tabindex="-1"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <button id="pausar" aria-label="Pausar"><i></i><i></i></button><button id="verVideo" tabindex="-1" title="Vídeo (V)"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/><path class="of" d="M3 3l18 18"/></svg><span></span></button><button id="mudoH" class="mudo" title="Som (M)" tabindex="-1"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
   <div id="missao" hidden></div><div id="rival" class="num"></div><div id="raspou"></div><div id="radio" hidden><b></b><span></span></div>
   <div id="recordeVivo" class="num" hidden></div><div id="grande"><b></b><span></span></div>
   <div id="carta"><p id="cartaT"></p><p id="cartaM"></p></div>

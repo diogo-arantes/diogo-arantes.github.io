@@ -1001,8 +1001,17 @@ kbd {
   font-size: 16px;
   max-width: 38em;
 }
-#ytPasso {
+#ytPasso,
+#ytOuvindo {
   margin-top: 14px;
+}
+#ytOuvindo .trilho {
+  height: 14px;
+}
+#ytFalta {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 17px;
 }
 #ytBater {
   width: 100%;
@@ -1055,6 +1064,11 @@ kbd {
   width: min(356px, calc(100vw - 16px));
 }
 #video.jogo.anda {
+  pointer-events: none;
+}
+/* oculto continua tocando; parado, reaparece para dar para apertar o play */
+#video.jogo.oculto:not(.preso) {
+  opacity: 0;
   pointer-events: none;
 }
 @media (max-height: 560px) and (min-width: 561px) {
@@ -2454,6 +2468,102 @@ kbd {
   }
 }
 
+/* média de acerto, embaixo dos pontos: o que vem depois do placar desce uma linha */
+#media {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#missao,
+#raspou,
+#radio,
+#rival {
+  margin-top: 20px;
+}
+
+/* mostrar ou ocultar o vídeo do YouTube */
+#verVideo {
+  position: absolute;
+  z-index: 1;
+  right: max(2.5vw, 14px);
+  top: 84px;
+  height: 48px;
+  padding: 0 14px;
+  display: none;
+  align-items: center;
+  gap: 9px;
+  background: var(--painel);
+  pointer-events: auto;
+  touch-action: manipulation;
+  transform: skewX(-8deg);
+  font: 700 17px/1 var(--t);
+}
+.temvideo #verVideo {
+  display: flex;
+}
+#verVideo svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#verVideo[aria-pressed='true'] .of {
+  display: none;
+}
+@media (max-width: 700px), (max-height: 560px) {
+  #verVideo {
+    top: 76px;
+    padding: 0;
+    width: 48px;
+    justify-content: center;
+  }
+  #verVideo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 700px) and (min-height: 561px) {
+  /* com o vídeo à vista, fica ao lado do pausar */
+  .comvideo #verVideo {
+    top: 246px;
+    right: 68px;
+  }
+  .comvideo #hud.completo #verVideo {
+    right: 122px;
+  }
+  #chefe {
+    top: 200px;
+  }
+  .comvideo #chefe {
+    top: 358px;
+  }
+}
+@media (max-height: 560px) and (min-width: 561px) {
+  .temvideo:not(.comvideo) #chefe,
+  body:not(.temvideo) #chefe {
+    top: 126px;
+  }
+  .comvideo #hud:not(.completo) #retro {
+    right: 84px !important;
+  }
+  .comvideo #chefe {
+    top: 50px;
+    left: auto;
+    right: 84px;
+    width: min(230px, 28vw);
+    transform: skewX(-8deg);
+  }
+}
+@media (min-width: 701px) and (min-height: 561px) {
+  .comvideo #chefe {
+    top: 246px;
+  }
+}
+
 .folha {
   position: fixed;
   inset: 0;
@@ -3311,8 +3421,9 @@ kbd {
   <h2>Link do YouTube</h2>
   <div id="ytLinha"><input id="ytLink" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-label="Link do vídeo"><button id="ytAbrir" class="vazio">Abrir</button></div>
   <p id="ytAviso" role="status"></p>
+  <div id="ytOuvindo" hidden><div class="trilho"><u id="ytBarra"></u></div><p id="ytFalta" class="num" role="status"></p></div>
   <div id="ytPasso" hidden><button id="ytBater">Marcar o ritmo <kbd class="teclado">Espaço</kbd></button><p><b id="ytBpm" class="num"></b> <span id="ytConta" class="num"></span></p></div>
-  <div class="acoes"><button id="ytUsar" class="cheio" disabled>Usar este ritmo</button><button id="ytZerar" class="vazio">Recomeçar toques</button><button id="ytApagar" class="vazio">Remover da lista</button><button id="ytVoltar" class="vazio">Voltar</button></div>
+  <div class="acoes"><button id="ytUsar" class="cheio" disabled>Usar este ritmo</button><button id="ytDetectar" class="vazio">Detectar a batida</button><button id="ytMao" class="vazio">Marcar à mão</button><button id="ytZerar" class="vazio">Recomeçar toques</button><button id="ytApagar" class="vazio">Remover da lista</button><button id="ytVoltar" class="vazio">Voltar</button></div>
 </div></section>
 <div id="video"></div>
 <section id="garagem" hidden aria-label="Garagem">
@@ -3334,14 +3445,14 @@ kbd {
   <div id="zonas" aria-hidden="true"><i class="esq"></i><i class="dir"></i><i class="alto"></i><i class="baixo"></i></div>
   <div id="rota"></div>
   <div id="retro"><div id="espelho"></div><div id="viatura"><span class="num">Viatura a <b id="metros">60</b> m</span><div><u></u></div></div></div>
-  <div id="placar"><b class="num" id="pontos">0</b><div id="combo">Sem combo</div><div id="fBarra"><i id="febre"></i></div><div id="mult">x1</div></div>
+  <div id="placar"><b class="num" id="pontos">0</b><div id="media" class="num"></div><div id="combo">Sem combo</div><div id="fBarra"><i id="febre"></i></div><div id="mult">x1</div></div>
   <div id="veloz"><b class="num" id="kmh">0</b>km/h</div>
   <button id="tanque" tabindex="-1"><b>Nitro <kbd class="teclado">Shift</kbd></b><div><u></u></div></button>
   <button id="voar" tabindex="-1"><b>Voar <kbd class="teclado">X</kbd></b><div id="cargas"><i></i><i></i><i></i></div></button>
   <ul id="efeitos"></ul>
   <div id="chefe" hidden><b></b><div><u></u></div></div>
   <button id="buzinar" tabindex="-1" aria-label="Buzinar"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 5V5L6 10zM15 12h5M19 8l2-2M19 16l2 2"/></svg><kbd class="teclado">W</kbd></button>
-  <button id="pausar" aria-label="Pausar"><i></i><i></i></button><button id="mudoH" class="mudo" title="Som (M)" tabindex="-1"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <button id="pausar" aria-label="Pausar"><i></i><i></i></button><button id="verVideo" tabindex="-1" title="Vídeo (V)"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/><path class="of" d="M3 3l18 18"/></svg><span></span></button><button id="mudoH" class="mudo" title="Som (M)" tabindex="-1"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
   <div id="missao" hidden></div><div id="rival" class="num"></div><div id="raspou"></div><div id="radio" hidden><b></b><span></span></div>
   <div id="recordeVivo" class="num" hidden></div><div id="grande"><b></b><span></span></div>
   <div id="carta"><p id="cartaT"></p><p id="cartaM"></p></div>
@@ -6494,7 +6605,7 @@ kbd {
     );
     return p.por(new T5.TubeGeometry(c, 10, 0.045, 6), "#4a4d52", { m: 0.6, r: 0.45 }).por(bloco(0.75, 0.12, 0.28, 0.05), "#33363a", {}, -1.9, 7.98, 0).por(bloco(0.6, 0.04, 0.22, 0.01), "#ffd79a", { e: 6 }, -1.9, 7.9, 0).fim();
   };
-  var posteFio = (passo) => {
+  var posteFio = (passo2) => {
     const p = new Peca();
     tronco(
       p,
@@ -6511,7 +6622,7 @@ kbd {
     p.por(bloco(2.6, 0.14, 0.14, 0.03), "#54443a", { r: 0.9 }, 0, 7.7, 0);
     for (const x of [-1.15, -0.4, 0.4, 1.15]) {
       p.por(cil(0.05, 0.04, 0.16, 8), "#cfd6cf", { r: 0.2 }, x, 7.85, 0);
-      const c = new T5.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map((t) => new T5.Vector3(x, 7.95 - 4 * 1.1 * t * (1 - t), t * passo)));
+      const c = new T5.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map((t) => new T5.Vector3(x, 7.95 - 4 * 1.1 * t * (1 - t), t * passo2)));
       p.por(new T5.TubeGeometry(c, 14, 0.016, 3), "#1a1a1c", {});
     }
     return p.fim();
@@ -7580,12 +7691,12 @@ uniform sampler2D uSomb;uniform mat4 uSombM;uniform float uSombOn,uBS;uniform ve
         0.17,
         (D.calmo + (D.cheio - D.calmo) * Math.min(1, en * 1.05)) * seg / musica.densidade / (0.55 + 0.45 * aperto(c0.t))
       ), quantos = Math.max(1, Math.min(10, Math.round(c0.dur / vao))), menor = Math.max(minimo * 0.97, vao * 0.52);
-      const nota = METRICA.map((m, s) => {
+      const nota2 = METRICA.map((m, s) => {
         const v = grupo2.map((k) => soa(C[k], s)?.forca || 0), med = v.reduce((x2, y) => x2 + y, 0) / v.length;
         return med < 0.12 ? -1 : med + m;
       }), sel = [0];
-      for (const s of [...nota.keys()].slice(1).sort((x2, y) => nota[y] - nota[x2])) {
-        if (sel.length >= quantos || nota[s] < 0) break;
+      for (const s of [...nota2.keys()].slice(1).sort((x2, y) => nota2[y] - nota2[x2])) {
+        if (sel.length >= quantos || nota2[s] < 0) break;
         if (sel.every((q) => {
           const d = Math.abs(q - s);
           return Math.min(d, 16 - d) * c0.dur / 16 >= menor;
@@ -9520,11 +9631,11 @@ varying vec4 vMat;
     /** Cenário reciclável: cada camada é uma malha instanciada cujos elementos reaparecem à frente. */
     #cenario(id) {
       const L = this.camadas = [], G2 = this.grupo, tx = this.tx, lado = (g) => g % 2 ? 1 : -1, dens = [1.7, 1.25, 1][this.nivel];
-      const camada = (pecas, passo, poe, extra = {}) => {
-        const n = Math.ceil((extra.alcance || 640) / passo);
+      const camada = (pecas, passo2, poe, extra = {}) => {
+        const n = Math.ceil((extra.alcance || 640) / passo2);
         L.push({
           ms: pecas.map(([g, m]) => this.#inst(g, m, n, G2)),
-          passo,
+          passo: passo2,
           n,
           poe,
           vistos: new Int32Array(n).fill(-1e6),
@@ -9545,7 +9656,7 @@ varying vec4 vMat;
         [a.folha, f]
       ], batS = V * 60 / this.musica.bpm;
       const liso = this.#solido({ porS: true, plano: true }), povo = this.#solido({ porS: true, danca: true }), urbano = id === "centro", letra = (tex, br = 0.8) => this.#dobrar(new T8.MeshBasicMaterial({ map: tex, color: new T8.Color(br, br, br) }), { porS: true });
-      const placa2 = (tipo, passo, x) => {
+      const placa2 = (tipo, passo2, x) => {
         const q = new T8.PlaneGeometry(1.05, 1.05);
         q.translate(0, 2.7, 0.02);
         const m = letra(sinal(tipo));
@@ -9556,7 +9667,7 @@ varying vec4 vMat;
             [placaPoste(), solido],
             [q, m]
           ],
-          passo,
+          passo2,
           () => [x, 0, 0, 1],
           { liso: 1 }
         );
@@ -9575,17 +9686,17 @@ varying vec4 vMat;
         });
         for (const m of L[L.length - 2].ms) m.semSombra = true;
       }
-      const gente = (passo, poe, braco = 0) => [
+      const gente = (passo2, poe, braco = 0) => [
         ["#d94f3a", "#2b3242"],
         ["#f0e6d2", "#4a3a5a"],
         ["#2f7f8e", "#d8cbb0"],
         ["#e2b23a", "#1f2430"]
       ].forEach(
-        ([a, b], i) => camada([[pessoa(a, b, braco && i % 2), braco ? povo : solido]], passo * (1 + i * 0.23), poe, passo < 100 ? { alcance: 260 } : {})
+        ([a, b], i) => camada([[pessoa(a, b, braco && i % 2), braco ? povo : solido]], passo2 * (1 + i * 0.23), poe, passo2 < 100 ? { alcance: 260 } : {})
       );
       if (!urbano)
         camada([[baliza(), solido]], batS, (r, g) => [lado(g) * 6.7, 0, 0, 1], { luz: (x, S) => [x, 0.7, S, 1.4, 0.7, 0.25, 0.55] });
-      const capim2 = (x0, x1, passo, so = 0) => camada([[capim(), fC]], passo * dens, (r, g) => [(so || lado(g)) * (x0 + r() ** 1.6 * (x1 - x0)), 0, r() * 6, 0.7 + r() * 0.9], {
+      const capim2 = (x0, x1, passo2, so = 0) => camada([[capim(), fC]], passo2 * dens, (r, g) => [(so || lado(g)) * (x0 + r() ** 1.6 * (x1 - x0)), 0, r() * 6, 0.7 + r() * 0.9], {
         alcance: 320
       });
       camada([[gaivota(), solido]], 90, (r) => [(r() - 0.5) * 90, 16 + r() * 16, r() * 6, 1.1 + r()], { voa: 1 });
@@ -9969,9 +10080,9 @@ varying vec4 vMat;
       this.casco.position.y = mola - bx * 0.16 - Math.abs(this.vx) * 8e-4;
       this.casco.scale.y = 1 - bx * 0.24;
       this.casco.rotation.set(-nitro * 0.018 + bx * 0.02, 0, this.vx * 55e-4 + this.giro * 0.12);
-      const passo = o.garagem || preso && p.t < t - 1.4 ? 0 : dt * V * this.k / this.raioRoda;
+      const passo2 = o.garagem || preso && p.t < t - 1.4 ? 0 : dt * V * this.k / this.raioRoda;
       for (const w of this.rodas) {
-        w.gira.rotation.x -= Math.min(passo, 1.1);
+        w.gira.rotation.x -= Math.min(passo2, 1.1);
         w.rotation.y = w.dianteira ? (w.scale.x < 0 ? -1 : 1) * 0 - this.vx * 0.02 + this.giro * 1.1 : 0;
       }
       J.sombra.position.set(0, 0.035 - y, 0.6);
@@ -10423,6 +10534,15 @@ varying vec4 vMat;
       this.quer = false;
       this.vol = 80;
     }
+    /** Carrega só a API, para saber cedo se o YouTube funciona nesta página. Rejeita com a frase para a pessoa. */
+    async preparar() {
+      await carregar();
+    }
+    /** Vai para o segundo `t` e toca. @param {number} t */
+    ir(t) {
+      this.p?.seekTo?.(t, true);
+      this.p?.playVideo?.();
+    }
     /** Prepara o vídeo sem tocar. @param {string} id @returns {Promise<void>} */
     async abrir(id) {
       const YT = await carregar();
@@ -10590,6 +10710,7 @@ varying vec4 vMat;
     vibraRitmo: true,
     filmar: true,
     hudCompleto: false,
+    verVideo: true,
     medir: null,
     qualidade: "alta",
     // progresso
@@ -11087,8 +11208,9 @@ varying vec4 vMat;
       this.corpo.gain.setTargetAtTime(v ? 4 : 0, t, 0.12);
       this.brilho.gain.setTargetAtTime(v ? 3.5 : 0, t, 0.12);
     }
-    /** Altura MIDI do degrau `i` da pentatônica no tom da música: sobe três oitavas e depois passeia no topo. */
-    #degrau(i) {
+    /** Altura MIDI do degrau `d` da pentatônica no tom da música: sobe três oitavas e depois passeia no topo. Abaixo de zero vale o primeiro: num quadro lento, o combo pode já ter zerado quando o acerto soa. */
+    #degrau(d) {
+      const i = Math.max(0, d || 0);
       const e = this.musica?.escala || { raiz: 0, menor: false }, P = e.menor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9], n = i < 14 ? i : [10, 12, 14, 13, 11, 12][(i - 14) % 6];
       return 60 + (e.raiz > 6 ? e.raiz - 12 : e.raiz) + 12 * Math.floor(n / 5) + P[n % 5];
     }
@@ -11669,6 +11791,13 @@ varying vec4 vMat;
       const p = (this.t - this.tBaixo) / BAIXO;
       return p >= 0 && p < 1 ? Math.min(1, p * 8, (1 - p) * 5) : 0;
     }
+    /** Setas já julgadas. */
+    get julgadas() {
+      let n = 0;
+      for (const k in this.conta) n += this.conta[k];
+      return n;
+    }
+    /** Média de acerto até agora, de 0 a 1: perfeito vale tudo, bom vale parte, erro vale nada. */
     get precisao() {
       let s = 0, n = 0;
       for (const k in this.conta) {
@@ -11790,7 +11919,7 @@ varying vec4 vMat;
         this.tTroca = t;
       }
     }
-    #julgar(i, juizo, desvio) {
+    #julgar(i, juizo, desvio2) {
       this.juizos[i] = juizo;
       this.conta[juizo]++;
       const evento = this.pista.eventos[i];
@@ -11804,7 +11933,7 @@ varying vec4 vMat;
         if (juizo !== "cedo") {
           this.#subirCombo();
           this.#acertar(juizo === "perfeito");
-          this.desvios.push(desvio);
+          this.desvios.push(desvio2);
         } else {
           this.combo = Math.floor(this.combo / 2);
           this.proxFebre = Math.min(this.proxFebre, this.combo + this.limiar);
@@ -11820,7 +11949,7 @@ varying vec4 vMat;
         this.#perto(juizo === "perfeito" ? 1.3 : juizo === "bom" ? 0.2 : -1);
         this.#carregar(juizo === "perfeito" ? 3.2 : juizo === "bom" ? 1.4 : 0);
       }
-      this.avisar({ tipo: "juizo", juizo, evento, desvio });
+      this.avisar({ tipo: "juizo", juizo, evento, desvio: desvio2 });
       if (evento.rajada) {
         if (this.rajada.id !== evento.rajada) this.rajada = { id: evento.rajada, n: 0, limpa: true };
         const s = this.rajada;
@@ -11838,11 +11967,11 @@ varying vec4 vMat;
     #decolar(t) {
       if (this.voos < 1 || this.emVoo || t < 0 || t > this.musica.duracao - NO_CEU - 2) return;
       const evs = this.pista.eventos;
-      let melhor = t + NO_CEU, nota = -9;
+      let melhor = t + NO_CEU, nota2 = -9;
       for (let q = t + NO_CEU - 0.6; q < t + NO_CEU + 1.4; q += 0.05) {
         const antes = evs.reduce((m, e) => e.t <= q ? Math.max(m, e.t + e.segura) : m, -9), prox = evs.find((e) => e.t > q)?.t ?? 1e9, v = Math.min(0.9, prox - q) + Math.min(0.12, Math.max(0, q - antes)) - (this.pista.obstaculos.some((o) => o.t > q - 0.06 && o.t < q + 0.3 && evs.some((e) => e.t <= q && o.t - e.t < 0.4)) ? 1 : 0) - Math.abs(q - t - NO_CEU) * 0.12;
-        if (v > nota) {
-          nota = v;
+        if (v > nota2) {
+          nota2 = v;
           melhor = q;
         }
       }
@@ -12709,7 +12838,7 @@ varying vec4 vMat;
   var ENERGIA = { intro: 0.25, verso: 0.5, pre: 0.68, refrao: 1, ponte: 0.3, saida: 0.5 };
   var TONICA = { litoral: [0, false], serra: [2, true], deserto: [9, true], centro: [4, true] };
   var compor = (id, rec) => {
-    const p = PARTITURAS[rec.regiao], passo = 60 / rec.bpm / 4, solo = p.solo || "melodia";
+    const p = PARTITURAS[rec.regiao], passo2 = 60 / rec.bpm / 4, solo = p.solo || "melodia";
     const notas = [], compassos = [], secoes = [], batidas = [];
     const repiques = [];
     const por2 = (t, inst, midi, dur, vel) => notas.push({ t, inst, midi: midi && midi + rec.tom, dur, vel });
@@ -12718,18 +12847,18 @@ varying vec4 vMat;
       const tipo = f.replace(/\d+/, ""), n = +f.match(/\d+/)[0];
       if (tipo === "refrao") refroes++;
       const cantado = rec.variacao === 2 || rec.variacao === 3 && refroes % 2 === 0 ? p.refrao2 : p.refrao;
-      secoes.push({ t: c * 16 * passo, nome: NOMES2[tipo], energia: ENERGIA[tipo] });
-      if (tipo === "refrao" || tipo === "saida") por2(c * 16 * passo, "ataque", 0, 1.6, 0.8);
-      if (tipo === "pre") por2(c * 16 * passo, "subida", 0, n * 16 * passo, 0.8);
+      secoes.push({ t: c * 16 * passo2, nome: NOMES2[tipo], energia: ENERGIA[tipo] });
+      if (tipo === "refrao" || tipo === "saida") por2(c * 16 * passo2, "ataque", 0, 1.6, 0.8);
+      if (tipo === "pre") por2(c * 16 * passo2, "subida", 0, n * 16 * passo2, 0.8);
       const n_1 = n - 1;
       for (let b = 0; b < n; b++, c++) {
-        const h = c % 4, t0 = c * 16 * passo, ac = p.acordes[h], raiz = p.raizes[h];
+        const h = c % 4, t0 = c * 16 * passo2, ac = p.acordes[h], raiz = p.raizes[h];
         const cheio = tipo === "refrao", ritmo = tipo === "verso" || cheio || tipo === "pre";
         const mel = tipo === "saida" ? [] : frase((cheio ? cantado : p.verso)[h]);
         const canta = cheio || tipo === "ponte" || tipo === "verso", fecha = ritmo && tipo !== "pre" && b % 4 === 3, vai = fecha ? cheio ? 8 : 12 : 16, golpes = [];
-        ac.forEach((m) => por2(t0, "cama", m, 16 * passo * (tipo === "saida" ? 2 : 0.98), cheio ? 0.8 : 0.6));
+        ac.forEach((m) => por2(t0, "cama", m, 16 * passo2 * (tipo === "saida" ? 2 : 0.98), cheio ? 0.8 : 0.6));
         for (let q = 0; q < 16; q++) {
-          const t = t0 + q * passo;
+          const t = t0 + q * passo2;
           let forca = 0;
           if (q % 4 === 0) batidas.push(t);
           if (tipo === "saida") {
@@ -12756,28 +12885,28 @@ varying vec4 vMat;
           if (p.prato[q] !== "." && tipo !== "ponte")
             por2(t, p.prato[q] === "o" || q % 4 !== 2 ? "prato" : "aberto", 0, 0.1, tipo === "intro" ? 0.4 : 0.7);
           if (p.baixo[q] !== "." && tipo !== "ponte") {
-            por2(t, "baixo", raiz + (p.baixo[q] === "8" ? 12 : 0), passo * 1.7, tipo === "intro" ? 0.6 : 1);
+            por2(t, "baixo", raiz + (p.baixo[q] === "8" ? 12 : 0), passo2 * 1.7, tipo === "intro" ? 0.6 : 1);
             forca += 0.15;
           }
           if (p.arpejo[q] === "x" && tipo !== "verso")
-            por2(t, "arpejo", ac[(q * 5 + c) % 4] + 12 + (q % 3 === 2 ? 12 : 0), passo * 1.4, tipo === "refrao" ? 0.45 : 0.7);
+            por2(t, "arpejo", ac[(q * 5 + c) % 4] + 12 + (q % 3 === 2 ? 12 : 0), passo2 * 1.4, tipo === "refrao" ? 0.45 : 0.7);
           const m = mel.find((x) => x.passo === q);
           if (m && canta) {
-            por2(t, cheio ? solo : "sino", m.midi, m.dur * passo * 0.95, cheio ? 1 : 0.8);
-            if (cheio && c % 8 > 3) por2(t, "sino", m.midi + 12, m.dur * passo * 0.8, 0.35);
+            por2(t, cheio ? solo : "sino", m.midi, m.dur * passo2 * 0.95, cheio ? 1 : 0.8);
+            if (cheio && c % 8 > 3) por2(t, "sino", m.midi + 12, m.dur * passo2 * 0.8, 0.35);
             forca += 0.55;
           }
           if (forca >= 0.15)
-            golpes.push({ passo: q, t, forca: Math.min(1, forca), altura: m ? m.midi : raiz + 24, dur: m && canta ? m.dur * passo : passo });
+            golpes.push({ passo: q, t, forca: Math.min(1, forca), altura: m ? m.midi : raiz + 24, dur: m && canta ? m.dur * passo2 : passo2 });
         }
         {
           const tq = notas.filter((n2) => n2.t >= t0 - 1e-6 && (n2.inst === "tambor" || n2.inst === "palma" && tipo === "pre" && b === n_1)).map((n2) => n2.t);
-          if (tq.length > 2) repiques.push({ toques: tq, fim: t0 + 16 * passo });
+          if (tq.length > 2) repiques.push({ toques: tq, fim: t0 + 16 * passo2 });
         }
-        compassos.push({ t: t0, dur: 16 * passo, frase: b % 4, golpes, virada: tipo === "pre" && b === n - 1 ? 8 : vai });
+        compassos.push({ t: t0, dur: 16 * passo2, frase: b % 4, golpes, virada: tipo === "pre" && b === n - 1 ? 8 : vai });
       }
     });
-    const duracao = c * 16 * passo;
+    const duracao = c * 16 * passo2;
     batidas.push(duracao);
     return {
       id,
@@ -12790,7 +12919,7 @@ varying vec4 vMat;
       notas,
       repiques,
       audio: null,
-      pulso: passo * 4,
+      pulso: passo2 * 4,
       densidade: 1,
       quedas: secoes.filter((s, i) => i && s.nome === "Refrão" && secoes[i - 1].nome !== "Refrão").map((s) => s.t),
       escala: { raiz: ((TONICA[rec.regiao][0] + rec.tom) % 12 + 12) % 12, menor: TONICA[rec.regiao][1] }
@@ -12834,7 +12963,8 @@ varying vec4 vMat;
     while (t0 - b * 4 > 0) t0 -= b * 4;
     const batidas = [], compassos = [], secoes = [];
     for (let t = t0; t < dur; t += b) batidas.push(t);
-    const FORCA = [0.9, 0, 0.3, 0, 0.7, 0, 0.35, 0, 0.8, 0, 0.35, 0, 0.7, 0, 0.4, 0], ENERGIA2 = [0.45, 0.6, 0.85, 0.95, 0.5, 0.75, 0.95];
+    const mesma = Math.abs(b - g.batida) < 1e-6;
+    const FORCA = mesma && g.padrao || [0.9, 0, 0.3, 0, 0.7, 0, 0.35, 0, 0.8, 0, 0.35, 0, 0.7, 0, 0.4, 0], ENERGIA2 = [0.45, 0.6, 0.85, 0.95, 0.5, 0.75, 0.95];
     for (let i = 0; i + 4 < batidas.length; i += 4) {
       const k = i / 4, frase2 = k % 4, virada = frase2 === 3 ? k % 8 === 7 ? 8 : 12 : 16;
       if (k % 8 === 0) secoes.push({ t: k ? batidas[i] : 0, nome: "Trecho", energia: ENERGIA2[k / 8 % ENERGIA2.length] });
@@ -12904,8 +13034,8 @@ varying vec4 vMat;
     };
   };
   var acharTom = (x, sr) => {
-    const N = 4096, fft = criarFFT(N), mag = new Float32Array(N / 2), c = new Float64Array(12), passo = Math.max(N / 2, Math.floor((x.length - N) / 900));
-    for (let i = 0; i + N < x.length; i += passo) {
+    const N = 4096, fft = criarFFT(N), mag = new Float32Array(N / 2), c = new Float64Array(12), passo2 = Math.max(N / 2, Math.floor((x.length - N) / 900));
+    for (let i = 0; i + N < x.length; i += passo2) {
       fft(x, i, mag);
       const q = new Float64Array(12);
       let s = 1e-9;
@@ -13021,7 +13151,7 @@ varying vec4 vMat;
       const a = arr[j - 1] || 0, b = arr[j] || 0, d = arr[j + 1] || 0, den = a - 2 * b + d;
       return [seg(j + (den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - d) / den)) : 0)), b];
     };
-    const reta = (v) => {
+    const reta2 = (v) => {
       let w = 0, a = 0, b = 0, aa = 0, ab = 0;
       for (const m of v) {
         w += m.f;
@@ -13037,21 +13167,21 @@ varying vec4 vMat;
     };
     const dur = total / sr;
     const rastrear = (per, toques2 = null, rascunho = false) => {
-      const nota = new Float32Array(n), volta = new Int32Array(n).fill(-1);
+      const nota2 = new Float32Array(n), volta = new Int32Array(n).fill(-1);
       for (let i = 0; i < n; i++) {
         let mx = 0, de = -1;
         for (let j = Math.max(0, Math.round(i - per * 1.4)); j <= i - per * 0.7; j++) {
-          const v2 = nota[j] - 110 * Math.log((i - j) / per) ** 2;
+          const v2 = nota2[j] - 110 * Math.log((i - j) / per) ** 2;
           if (v2 > mx) {
             mx = v2;
             de = j;
           }
         }
-        nota[i] = env[i] + mx;
+        nota2[i] = env[i] + mx;
         volta[i] = de;
       }
       let k = n - 1;
-      for (let i = Math.max(0, Math.round(n - per * 1.5)); i < n; i++) if (nota[i] > nota[k]) k = i;
+      for (let i = Math.max(0, Math.round(n - per * 1.5)); i < n; i++) if (nota2[i] > nota2[k]) k = i;
       let bt = [];
       for (; k >= 0; k = volta[k]) bt.unshift(seg(k));
       const q0 = per / fps;
@@ -13076,15 +13206,15 @@ varying vec4 vMat;
         const [p, f] = pico(t, 0.04);
         return { i, t: f > 0.8 ? p : t, f: f + 0.05 };
       });
-      let L = reta(med);
+      let L = reta2(med);
       if (L) {
         const l0 = L;
-        L = reta(med.filter((m) => Math.abs(m.t - l0[0] - l0[1] * m.i) < 0.06)) || L;
+        L = reta2(med.filter((m) => Math.abs(m.t - l0[0] - l0[1] * m.i) < 0.06)) || L;
       }
       const l1 = L, fixo = !!l1 && med.filter((m) => Math.abs(m.t - l1[0] - l1[1] * m.i) < 0.035).length / med.length > 0.72;
       bt = med.map((m, i) => {
         if (fixo && l1) return l1[0] + l1[1] * i;
-        const v2 = reta(med.slice(Math.max(0, i - 4), i + 5));
+        const v2 = reta2(med.slice(Math.max(0, i - 4), i + 5));
         return v2 ? v2[0] + v2[1] * i : m.t;
       });
       const q = fixo && l1 ? l1[1] : (bt[bt.length - 1] - bt[0]) / (bt.length - 1);
@@ -13161,8 +13291,8 @@ varying vec4 vMat;
       const rel = (v) => {
         const m = (v[0] + v[1] + v[2] + v[3]) / 4, d = v.reduce((s2, y) => s2 + Math.abs(y), 0) / 4 + 1e-6;
         return v.map((y) => (y - m) / d);
-      }, [h, l, s, g] = [H2, L, S, G2].map(rel), nota = [0, 1, 2, 3].map((k) => h[k] * 1.6 + l[k] * 1.2 + s[k] * 0.35 + g[k] * 0.4);
-      return nota.indexOf(Math.max(...nota));
+      }, [h, l, s, g] = [H2, L, S, G2].map(rel), nota2 = [0, 1, 2, 3].map((k) => h[k] * 1.6 + l[k] * 1.2 + s[k] * 0.35 + g[k] * 0.4);
+      return nota2.indexOf(Math.max(...nota2));
     };
     const media = (a, b, v) => {
       let s = 0, c = 0;
@@ -13303,6 +13433,7 @@ varying vec4 vMat;
       batidas,
       firmeza: certas / batidas.length,
       montar,
+      seguir: (batida) => rastrear(batida * fps),
       bater: (toques2) => {
         const v = toques2.slice(1).map((t, i) => t - toques2[i]).sort((a, b) => a - b), alvo = v[v.length >> 1] * fps;
         let lag = alvo, mx = -1;
@@ -13332,15 +13463,15 @@ varying vec4 vMat;
     return 0;
   };
   var pronta = (id, g, audio) => {
-    const d = audio ? atrasoDoArquivo(audio, g.primeiro) : 0, passo = 60 / g.bpm / 4, t0 = g.ini + d;
+    const d = audio ? atrasoDoArquivo(audio, g.primeiro) : 0, passo2 = 60 / g.bpm / 4, t0 = g.ini + d;
     const compassos = g.compassos.map(([frase2, virada, golpes], c) => {
-      const t = t0 + c * 16 * passo;
+      const t = t0 + c * 16 * passo2;
       return {
         t,
-        dur: 16 * passo,
+        dur: 16 * passo2,
         frase: frase2,
         virada,
-        golpes: golpes.map(([p, forca, altura, dur]) => ({ passo: p, t: t + p * passo, forca, altura, dur }))
+        golpes: golpes.map(([p, forca, altura, dur]) => ({ passo: p, t: t + p * passo2, forca, altura, dur }))
       };
     });
     return {
@@ -13348,7 +13479,7 @@ varying vec4 vMat;
       titulo: g.titulo,
       bpm: g.bpm,
       duracao: g.duracao + d,
-      batidas: Array.from({ length: g.compassos.length * 4 + 1 }, (_, i) => t0 + i * passo * 4),
+      batidas: Array.from({ length: g.compassos.length * 4 + 1 }, (_, i) => t0 + i * passo2 * 4),
       compassos,
       secoes: g.secoes.map((s) => ({ ...s, t: s.t ? s.t + d : 0 })),
       quedas: g.quedas.map((t) => t + d),
@@ -13453,13 +13584,13 @@ varying vec4 vMat;
       for (let k = 0; k < 10; k++) s += energia(a + (b - a) * k / 10);
       return s / 10;
     };
-    let de = 0, nota = -9;
+    let de = 0, nota2 = -9;
     if (!m.video)
       for (const c2 of m.compassos) {
         if (c2.frase || c2.t + ALVO + 1 > m.duracao) continue;
         const v = media(c2.t + ALVO * 0.45, c2.t + ALVO * 0.93) - 0.8 * media(c2.t, c2.t + ALVO * 0.2);
-        if (v > nota + 0.01) {
-          nota = v;
+        if (v > nota2 + 0.01) {
+          nota2 = v;
           de = c2.t;
         }
       }
@@ -13539,6 +13670,336 @@ varying vec4 vMat;
   };
   var modoValido = (m) => Object.prototype.hasOwnProperty.call(MODOS, m);
 
+  // src/som/captura.js
+  var ATRASO = { aba: 0.02, microfone: 0.06 };
+  var PROCESSADOR = `registerProcessor('escuta', class extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(2048); this.n = 0; this.t = 0; }
+  process(e) {
+    const c = e[0], n = c[0]?.length || 128;
+    if (!this.n) this.t = currentTime;
+    for (let i = 0; i < n; i++) {
+      let s = 0;
+      for (const x of c) s += x[i] / c.length;
+      this.b[this.n++] = s;
+      if (this.n === 2048) { this.port.postMessage({ t: this.t, x: this.b.slice() }); this.n = 0; this.t = currentTime + (i + 1) / sampleRate; }
+    }
+    return true;
+  }
+})`;
+  var modoDeOuvir = () => {
+    const m = navigator.mediaDevices, pode = (
+      /** @type {any} */
+      m?.getSupportedConstraints?.() || {}
+    );
+    if (!m || typeof AudioWorkletNode === "undefined") return "";
+    if (m.getDisplayMedia && pode.suppressLocalAudioPlayback && !matchMedia("(pointer:coarse)").matches) return "aba";
+    return m.getUserMedia ? "microfone" : "";
+  };
+  var pedirSom = async (modo) => {
+    const cru = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    if (modo === "microfone") return navigator.mediaDevices.getUserMedia({ audio: cru });
+    const s = await navigator.mediaDevices.getDisplayMedia(
+      /** @type {any} */
+      {
+        video: { width: 320, height: 180, frameRate: 1 },
+        audio: { ...cru, suppressLocalAudioPlayback: false },
+        preferCurrentTab: true,
+        selfBrowserSurface: "include",
+        surfaceSwitching: "exclude",
+        systemAudio: "include"
+      }
+    );
+    if (s.getAudioTracks().length) return s;
+    soltar(s);
+    throw new Error("sem som");
+  };
+  var soltar = (s) => s?.getTracks().forEach((t) => t.stop());
+  var Captura = class {
+    /** @param {AudioContext} ctx @param {MediaStream} stream @param {Modo} modo */
+    constructor(ctx, stream, modo) {
+      this.ctx = ctx;
+      this.stream = stream;
+      this.atraso = ATRASO[modo] || 0;
+      this.blocos = [];
+      this.ligada = false;
+    }
+    async abrir() {
+      const url = URL.createObjectURL(new Blob([PROCESSADOR], { type: "text/javascript" }));
+      try {
+        await this.ctx.audioWorklet.addModule(url);
+      } catch (e) {
+        if (!/registered/i.test(String(e))) throw e;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      this.fonte = this.ctx.createMediaStreamSource(this.stream);
+      this.no = new AudioWorkletNode(this.ctx, "escuta");
+      this.mudo = this.ctx.createGain();
+      this.mudo.gain.value = 0;
+      this.no.port.onmessage = (e) => this.ligada && this.blocos.push(e.data);
+      this.fonte.connect(this.no).connect(this.mudo).connect(this.ctx.destination);
+    }
+    fechar() {
+      this.ligada = false;
+      this.blocos = [];
+      this.fonte?.disconnect();
+      this.no?.disconnect();
+      this.mudo?.disconnect();
+      soltar(this.stream);
+    }
+    /**
+     * Ouve `seg` segundos seguidos da música. Se ela travar no meio, começa de novo.
+     * @param {number} seg @param {()=>number|null} relogio segundo da música agora, ou null com ela parada
+     * @param {(feito:number)=>boolean} seguir recebe de 0 a 1; false abandona @returns {Promise<Trecho|null>}
+     */
+    ouvir(seg, relogio, seguir) {
+      return new Promise((ok) => {
+        let dif = [];
+        let inicio = 0;
+        const limpar = () => {
+          dif = [];
+          this.blocos = [];
+          this.ligada = false;
+        }, fim = (r) => {
+          clearInterval(k);
+          limpar();
+          ok(r);
+        }, k = setInterval(() => {
+          const v = relogio(), c = this.ctx.currentTime;
+          if (!seguir(dif.length ? Math.min(1, (c - inicio) / seg) : 0)) return fim(null);
+          if (v === null) return limpar();
+          if (!dif.length) {
+            inicio = c;
+            this.ligada = true;
+          }
+          dif.push(v - c);
+          if (c - inicio > seg + 0.25) fim(this.#juntar(dif, seg));
+        }, 30);
+      });
+    }
+    /** @param {number[]} dif @param {number} seg @returns {Trecho} */
+    #juntar(dif, seg) {
+      const fs = this.ctx.sampleRate, t0 = this.blocos[0]?.t || 0, n = Math.round(seg * fs), x = new Float32Array(n);
+      for (const b of this.blocos) {
+        const o = Math.round((b.t - t0) * fs);
+        if (o < n) x.set(b.x.subarray(0, Math.min(b.x.length, n - o)), o);
+      }
+      let topo = 0;
+      for (const v2 of x) topo = Math.max(topo, Math.abs(v2));
+      if (topo > 1e-4) for (let i = 0; i < n; i++) x[i] *= 0.9 / topo;
+      else x.fill(0);
+      const v = [...dif].sort((a, b) => a - b).slice(dif.length >> 2, dif.length - (dif.length >> 2)), media = v.reduce((s, y) => s + y, 0) / v.length;
+      return { em: t0 + media - this.atraso, audio: { sampleRate: fs, length: n, numberOfChannels: 1, getChannelData: () => x } };
+    }
+  };
+
+  // src/musica/trechos.js
+  var PASSO3 = 4e-3;
+  var subidas = (audio) => {
+    const N = 1024, fs = audio.sampleRate, x = audio.getChannelData(0), n = Math.floor((audio.length - N) / (PASSO3 * fs)), fft = criarFFT(N), mag = new Float32Array(N / 2), antes = new Float32Array(N / 2), v = new Float32Array(Math.max(0, n)), lim = Math.floor(9e3 * N / fs);
+    for (let i = 0; i < n; i++) {
+      fft(x, Math.round(i * PASSO3 * fs), mag);
+      for (let k = 1; k < lim; k++) {
+        const m = Math.log(1 + mag[k]);
+        v[i] += Math.max(0, m - antes[k]) * (k < 8 ? 3 : 1);
+        antes[k] = m;
+      }
+    }
+    if (n) v[0] = 0;
+    return v;
+  };
+  var desvio = (q, a, b) => {
+    const v = q.subidas, lado = Math.min(0.12, b / 4), n = Math.round(lado / 2e-3), soma2 = new Float32Array(2 * n + 1);
+    for (let i = Math.ceil((q.em + lado - a) / b); ; i++) {
+      const t = a + b * i - q.em;
+      if (t + lado >= v.length * PASSO3) break;
+      for (let j = -n; j <= n; j++) soma2[j + n] += v[Math.max(0, Math.round((t + j * 2e-3) / PASSO3))];
+    }
+    const lisa = soma2.map(
+      (_, i) => (soma2[Math.max(0, i - 2)] + soma2[Math.max(0, i - 1)] + soma2[i] + soma2[Math.min(2 * n, i + 1)] + soma2[Math.min(2 * n, i + 2)]) / 5
+    );
+    let k = 0, m = 0;
+    lisa.forEach((y, i) => {
+      if (y > lisa[k]) k = i;
+      m += y / lisa.length;
+    });
+    return { d: (k - n) * 2e-3, nitidez: m > 0 ? lisa[k] / m : 0 };
+  };
+  var emCima = (q, a, b) => {
+    const v = q.subidas;
+    let s = 0, n = 0;
+    for (let i = Math.ceil((q.em - a) / b); ; i++) {
+      const k = Math.round((a + b * i - q.em) / PASSO3);
+      if (k + 2 >= v.length) break;
+      if (k < 2) continue;
+      s += 0.5 * v[k - 1] + v[k] + 0.5 * v[k + 1];
+      n += 2;
+    }
+    return n ? s / n / (q.media || 1) : 0;
+  };
+  var padraoDe = (compassos) => {
+    const v = Array(16).fill(0);
+    for (const c of compassos) for (const g of c.golpes) v[g.passo] += g.forca / compassos.length;
+    const topo = Math.max(...v) || 1;
+    return v.map((y, i) => {
+      const f = 0.95 * y / topo;
+      return i ? f < 0.28 ? 0 : +f.toFixed(2) : Math.max(0.8, +f.toFixed(2));
+    });
+  };
+  var reta = (bt) => {
+    const mi = (bt.length - 1) / 2, mt = bt.reduce((s, t) => s + t, 0) / bt.length;
+    let c = 0, d = 0;
+    bt.forEach((t, i) => {
+      c += (i - mi) * (t - mt);
+      d += (i - mi) ** 2;
+    });
+    return [mt - c / d * mi, c / d];
+  };
+  var andamentos = (v) => {
+    const m = v.reduce((s, y) => s + y, 0) / v.length, forca = (f) => {
+      let re = 0, im = 0;
+      const w = 2 * Math.PI * f * PASSO3, c = Math.cos(w), s = Math.sin(w);
+      let x = 1, y = 0;
+      for (let i = 0; i < v.length; i++) {
+        re += (v[i] - m) * x;
+        im += (v[i] - m) * y;
+        [x, y] = [x * c - y * s, x * s + y * c];
+      }
+      return Math.hypot(re, im);
+    }, lista = [];
+    for (let bpm = 64; bpm < 188; bpm *= 1.0008)
+      lista.push({ b: 60 / bpm, f: forca(bpm / 60) + 0.7 * forca(bpm / 30) + 0.5 * forca(bpm / 15) });
+    const picos = lista.filter((p, i) => p.f >= (lista[i - 1]?.f ?? 0) && p.f >= (lista[i + 1]?.f ?? 0)).sort((x, y) => y.f - x.f), saida = [];
+    for (const p of picos) if (saida.length < 6 && saida.every((q) => Math.abs(q / p.b - 1) > 0.012)) saida.push(p.b);
+    return saida;
+  };
+  var NITIDA = 1.4;
+  var acharMarca = (principal, extras) => {
+    const e = ouvir(principal.audio), medir = (q) => {
+      const v = subidas(q.audio);
+      return { ...q, subidas: v, media: v.reduce((s, y) => s + y, 0) / v.length };
+    }, p0 = medir(principal), tentar = (batidas) => {
+      const [a0, b0] = reta(batidas.map((t) => t + principal.em)), meio2 = (batidas.length - 1) / 2;
+      let melhor = { batidas, a: a0, b: b0, ...desvio(p0, a0, b0) };
+      for (let k = -30; k <= 30; k++) {
+        const b2 = b0 * (1 + k * 5e-4), a2 = a0 + (b0 - b2) * meio2, r = desvio(p0, a2, b2);
+        if (r.nitidez > melhor.nitidez * 1.01) melhor = { batidas, a: a2, b: b2, ...r };
+      }
+      return melhor;
+    };
+    let g = tentar(e.batidas);
+    if (g.nitidez < 1.5)
+      for (const b2 of andamentos(p0.subidas)) {
+        const h = tentar(e.seguir(b2));
+        if (h.nitidez > g.nitidez * 1.05) g = h;
+      }
+    const n = g.batidas.length, meio = (n - 1) / 2, longe = extras.map(medir), base = g.d;
+    let { a, b } = g, nota2 = -1;
+    if (longe.length)
+      for (let k = -60; k <= 60; k++) {
+        const y = g.b * (1 + k * 5e-5), x = g.a + (g.b - y) * meio, v = [p0, ...longe].reduce((s, q) => s + emCima(q, x + base, y), 0) * (1 - Math.abs(k) * 5e-4) * (Math.abs(60 / y - Math.round(60 / y)) < 5e-3 ? 1.06 : 1);
+        if (v > nota2) [nota2, a, b] = [v, x, y];
+      }
+    const nitidez = [g.nitidez], pontos = [{ i: meio, d: 0, w: 2 }];
+    for (const q of longe) {
+      const r = desvio(q, a, b);
+      nitidez.push(r.nitidez);
+      if (r.nitidez > 1.35)
+        pontos.push({ i: (q.em + q.audio.length / q.audio.sampleRate / 2 - a) / b, d: r.d - base, w: Math.min(2, r.nitidez - 1) });
+    }
+    let escorrega = 0;
+    if (pontos.length > 1) {
+      const W2 = pontos.reduce((s, p) => s + p.w, 0), pi = pontos.reduce((s, p) => s + p.w * p.i, 0) / W2, pd = pontos.reduce((s, p) => s + p.w * p.d, 0) / W2, den = pontos.reduce((s, p) => s + p.w * (p.i - pi) ** 2, 0), db = den ? pontos.reduce((s, p) => s + p.w * (p.i - pi) * (p.d - pd), 0) / den : 0, da = pd - db * pi;
+      escorrega = Math.max(...pontos.map((p) => Math.abs(p.d - da - db * p.i)));
+      a += da;
+      b += db;
+    }
+    const redondo = 60 / Math.round(60 / b), is = pontos.map((p) => p.i), [i0, i1] = [Math.min(0, ...is), Math.max(n - 1, ...is)], centro = (i0 + i1) / 2;
+    if (Math.abs(redondo - b) * (i1 - centro) < 0.015) {
+      a += (b - redondo) * centro;
+      b = redondo;
+    }
+    const inicio = a + b * 4 * Math.ceil(-a / b / 4);
+    return {
+      marca: { inicio, batida: b, bpm: +(60 / b).toFixed(2), padrao: padraoDe(e.montar(g.batidas, "").compassos) },
+      nitidez,
+      escorrega
+    };
+  };
+
+  // src/app/detectar.js
+  var LONGO = 20.5;
+  var CURTO = 4;
+  var FOLGA = 8e-3;
+  var convence = (a) => a.nitidez[0] >= NITIDA && a.escorrega < FOLGA;
+  var nota = (a) => a.nitidez[0] - a.escorrega * 40;
+  async function detectar(stream, modo, aoAndar, valendo2) {
+    const ctx = ligarSom().ctx, c = new Captura(ctx, stream, modo), d = filme.duracao;
+    let feitos = 0, total = LONGO + 2 * CURTO;
+    const trecho2 = async (de, seg) => {
+      let mandado = performance.now();
+      filme.ir(de);
+      const r = await c.ouvir(
+        seg,
+        () => {
+          const t = filme.tempo();
+          return filme.andando && t > de + 0.15 && t < de + seg + 6 ? t : null;
+        },
+        (feito2) => {
+          if (!feito2 && performance.now() - mandado > 5e3) {
+            aoAndar({ tipo: "parado", falta: 0, feito: feitos / total });
+            if (!filme.andando) filme.continuar();
+            mandado = performance.now() - 2500;
+          } else if (feito2)
+            aoAndar({ tipo: "ouvindo", falta: Math.ceil(total - feitos - feito2 * seg), feito: (feitos + feito2 * seg) / total });
+          return valendo2();
+        }
+      );
+      feitos += seg;
+      return r;
+    };
+    const tentar = async (longo, extras) => {
+      aoAndar({ tipo: "pensando", falta: 0, feito: feitos / total });
+      await new Promise((r) => setTimeout(r, 40));
+      try {
+        return acharMarca(longo, extras);
+      } catch {
+        return null;
+      }
+    };
+    try {
+      await c.abrir();
+      filme.volume(Math.max(40, G.vol));
+      const longo = await trecho2(d * 0.3, LONGO);
+      if (!longo) return null;
+      if (!longo.audio.getChannelData(0).some((v) => v))
+        throw new Error(
+          modo === "aba" ? "Não chegou som desta aba. Ao permitir, deixe marcada a opção de compartilhar o áudio." : "O microfone não ouviu a música. Aumente o volume e tire o fone."
+        );
+      const extras = [];
+      for (const de of [d * 0.8, Math.min(6, d * 0.1)]) {
+        const e = await trecho2(Math.min(de, Math.max(0, d - CURTO - 3)), CURTO);
+        if (!e) return null;
+        extras.push(e);
+      }
+      let a = await tentar(longo, extras);
+      if (!a || !convence(a)) {
+        total += LONGO;
+        const outro = await trecho2(Math.min(d * 0.55, Math.max(0, d - LONGO - 3)), LONGO);
+        if (!outro) return null;
+        const b = await tentar(outro, extras);
+        if (b && (!a || nota(b) > nota(a))) a = b;
+      }
+      if (!a) throw new Error("Não encontrei uma batida nesta música.");
+      return a;
+    } finally {
+      c.fechar();
+      filme.parar();
+      filme.volume(G.mudo ? 0 : G.vol);
+    }
+  }
+  var firme = (a) => a.nitidez[0] >= NITIDA && a.escorrega < 0.025;
+
   // src/app/youtube.js
   function usarVideo(r) {
     jogo.guardada = r;
@@ -13559,6 +14020,12 @@ varying vec4 vMat;
       $("aviso").textContent = texto;
     }
   }
+  var COMO = {
+    aba: "Cole o link de uma música. O navegador vai pedir para ouvir esta aba: aceite com o áudio marcado, e a batida sai sozinha em cerca de 30 segundos.",
+    microfone: "Cole o link de uma música. O navegador vai pedir o microfone: deixe o volume alto e sem fone, e a batida sai sozinha em cerca de 30 segundos.",
+    "": "Cole o link de uma música, toque o vídeo e marque o ritmo junto com ele."
+  };
+  var A_MAO = "Toque o vídeo e, quando a batida entrar, marque o ritmo junto com ela. Comece no 1 do compasso (um, dois, três, quatro).";
   function abrirVideo(r = null) {
     jogo.som?.parar(0.2);
     jogo.ouvindo = null;
@@ -13567,12 +14034,15 @@ varying vec4 vMat;
     $("menu").hidden = true;
     $("yt").hidden = false;
     $("ytLink").value = r?.video ? "https://youtu.be/" + r.video : "";
-    $("ytPasso").hidden = true;
     $("ytApagar").hidden = !r;
     $("video").className = "preparo";
-    dizerVideo("Cole o link de uma música. O vídeo toca no player do YouTube e as curvas seguem o ritmo que você marcar.");
-    if (r) carregarVideo();
-    else $("ytLink").focus();
+    passo("link");
+    dizerVideo(COMO[modoDeOuvir()]);
+    if (r) carregarVideo(false);
+    else {
+      $("ytLink").focus();
+      filme.preparar().catch((e) => jogo.estado === "video" && !jogo.vd && dizerVideo(e.message));
+    }
   }
   function fecharVideo() {
     filme.parar();
@@ -13581,35 +14051,108 @@ varying vec4 vMat;
     $("video").className = "";
     irMenu();
   }
-  async function carregarVideo() {
+  function passo(p) {
+    $("ytPasso").hidden = p !== "marcar";
+    $("ytOuvindo").hidden = p !== "ouvindo";
+    $("ytUsar").hidden = $("ytZerar").hidden = p !== "marcar";
+    $("ytDetectar").hidden = p !== "marcar" || !modoDeOuvir();
+    $("ytMao").hidden = p !== "ouvindo";
+  }
+  async function carregarVideo(sozinho = true) {
     const id = idDoVideo($("ytLink").value);
     if (!id) {
       dizerVideo("Não reconheci esse link. Copie o endereço do vídeo, como youtube.com/watch?v=… ou youtu.be/…");
       return;
     }
+    const ja = jogo.estante.find((r) => r.video === id && r.marca);
+    if (sozinho && ja) {
+      fecharVideo();
+      G.musica = ja.id;
+      usarVideo(ja);
+      $("aviso").textContent = "Você já tinha essa música. A pista está pronta.";
+      return;
+    }
+    const modo = sozinho ? modoDeOuvir() : "";
+    let stream = null;
     dizerVideo("Abrindo o player…");
     $("ytAbrir").disabled = true;
     try {
+      await filme.preparar();
+      if (modo) stream = await pedirSom(modo).catch(() => null);
       await filme.abrir(id);
-      if (jogo.estado !== "video") return;
+      if (jogo.estado !== "video") return soltar(stream);
       jogo.vd = { id, toques: [], marca: null };
-      $("ytPasso").hidden = false;
       mostrarToques();
-      dizerVideo("Toque o vídeo e, quando a batida entrar, marque o ritmo junto com ela. Comece no 1 do compasso (um, dois, três, quatro).");
-      $("ytBater").focus();
+      if (stream) escutar(stream, modo);
+      else {
+        passo("marcar");
+        dizerVideo(modo ? `Sem a permissão para ouvir, a batida fica por sua conta. ${A_MAO}` : A_MAO);
+        $("ytBater").focus();
+      }
     } catch (e) {
+      soltar(stream);
       dizerVideo(e.message);
     }
     $("ytAbrir").disabled = false;
   }
+  async function escutar(stream, modo) {
+    const vd = jogo.vd;
+    vd.ouvindo = true;
+    passo("ouvindo");
+    $("ytBarra").style.transform = "scaleX(0)";
+    dizerVideo("Ouvindo a música em três pontos para achar a batida.");
+    try {
+      filme.ir(0);
+      for (let i = 0; i < 60 && filme.duracao < 1 && jogo.vd === vd; i++) await new Promise((r) => setTimeout(r, 250));
+      if (jogo.vd !== vd) return soltar(stream);
+      if (filme.duracao < 40) throw new Error("Para detectar sozinho, o vídeo precisa ter pelo menos 40 segundos.");
+      const a = await detectar(stream, modo, mostrarEscuta, () => jogo.vd === vd && vd.ouvindo);
+      if (jogo.vd !== vd) return;
+      vd.ouvindo = false;
+      if (!a) {
+        passo("marcar");
+        dizerVideo(A_MAO);
+        return;
+      }
+      vd.marca = a.marca;
+      if (firme(a)) return usarMarca();
+      passo("marcar");
+      mostrarToques();
+      dizerVideo("Achei uma batida, mas sem firmeza. Dá para usar assim, detectar de novo ou marcar o ritmo você mesmo.");
+    } catch (e) {
+      soltar(stream);
+      if (jogo.vd !== vd) return;
+      vd.ouvindo = false;
+      filme.parar();
+      passo("marcar");
+      dizerVideo(`${e.message} Você também pode marcar o ritmo: toque junto com a batida, começando no 1.`);
+    }
+  }
+  function mostrarEscuta(a) {
+    $("ytBarra").style.transform = `scaleX(${a.feito.toFixed(3)})`;
+    $("ytFalta").textContent = {
+      ouvindo: `Ouvindo. Faltam ${a.falta} segundos`,
+      pensando: "Achando a batida…",
+      parado: "Aperte o play no vídeo para eu ouvir"
+    }[a.tipo];
+  }
+  async function detectarDeNovo() {
+    const modo = modoDeOuvir(), stream = await pedirSom(modo).catch(() => null);
+    if (!jogo.vd) return soltar(stream);
+    if (stream) escutar(stream, modo);
+    else
+      dizerVideo(
+        modo === "aba" ? "Preciso da permissão com o áudio desta aba marcado para detectar sozinho." : "Preciso da permissão do microfone para detectar sozinho."
+      );
+  }
   function mostrarToques() {
     const n = jogo.vd?.toques.length || 0, m = jogo.vd?.marca;
     $("ytBpm").textContent = m ? m.bpm.toFixed(m.bpm % 1 ? 1 : 0).replace(".", ",") + " bpm" : "";
-    $("ytConta").textContent = n < 8 ? `${n} de 8 toques` : !m ? "Toques irregulares: continue no ritmo" : n < 24 ? `${n} toques. Quanto mais, mais exato` : `${n} toques. Ótimo`;
+    $("ytConta").textContent = n < 8 ? m && !n ? "detectados" : `${n} de 8 toques` : !m ? "Toques irregulares: continue no ritmo" : n < 24 ? `${n} toques. Quanto mais, mais exato` : `${n} toques. Ótimo`;
     $("ytUsar").disabled = !m;
   }
   function baterVideo(carimbo) {
-    if (!jogo.vd) return;
+    if (!jogo.vd || jogo.vd.ouvindo) return;
     if (!filme.andando) {
       filme.continuar();
       dizerVideo("Se o vídeo não começar sozinho, aperte o play nele.");
@@ -13650,7 +14193,22 @@ varying vec4 vMat;
     G.musica = r.id;
     fecharVideo();
     usarVideo(r);
-    $("aviso").textContent = "Pista pronta. O vídeo aparece no alto da tela enquanto você joga.";
+    $("aviso").textContent = `Pista pronta em ${r.marca.bpm.toFixed(r.marca.bpm % 1 ? 1 : 0).replace(".", ",")} bpm. Se as setas saírem do ritmo, use Marcar batida.`;
+  }
+  function arrumarVideo() {
+    const tem2 = !!jogo.musica?.video, mostra = tem2 && G.verVideo;
+    document.body.classList.toggle("temvideo", tem2);
+    document.body.classList.toggle("comvideo", mostra);
+    $("video").classList.toggle("oculto", tem2 && !mostra);
+    mundo.verEspelho = !mostra;
+    $("verVideo").setAttribute("aria-pressed", String(mostra));
+    $("verVideo").querySelector("span").textContent = mostra ? "Ocultar vídeo" : "Mostrar vídeo";
+  }
+  function alternarVideo() {
+    if (!jogo.musica?.video) return;
+    G.verVideo = !G.verVideo;
+    salvar();
+    arrumarVideo();
   }
   function iniciar2() {
     filme.aoFalhar = falhaVideo;
@@ -13658,7 +14216,16 @@ varying vec4 vMat;
       ligarSom();
       abrirVideo();
     };
-    $("ytAbrir").onclick = carregarVideo;
+    $("ytAbrir").onclick = () => carregarVideo();
+    $("ytDetectar").onclick = detectarDeNovo;
+    $("ytMao").onclick = () => {
+      if (jogo.vd) jogo.vd.ouvindo = false;
+    };
+    $("verVideo").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      alternarVideo();
+    });
     $("ytVoltar").onclick = fecharVideo;
     $("ytUsar").onclick = usarMarca;
     $("ytZerar").onclick = () => {
@@ -14430,7 +14997,7 @@ varying vec4 vMat;
       e.append(s);
     }
     e.style.color = c;
-    const fino = innerWidth < 700 && innerHeight > 560, base = `translate(-50%,-100%) translate(${fino ? innerWidth / 2 : Math.max(320, Math.min(innerWidth - 400, a.x)).toFixed(0)}px,${(fino ? jogo.musica.video ? 450 : 262 : Math.min(innerHeight - 14, a.y + 34)).toFixed(0)}px)`;
+    const fino = innerWidth < 700 && innerHeight > 560, base = `translate(-50%,-100%) translate(${fino ? innerWidth / 2 : Math.max(320, Math.min(innerWidth - 400, a.x)).toFixed(0)}px,${(fino ? jogo.musica.video && G.verVideo ? 450 : 262 : Math.min(innerHeight - 14, a.y + 34)).toFixed(0)}px)`;
     anim?.cancel();
     anim = e.animate(
       [
@@ -14527,6 +15094,7 @@ varying vec4 vMat;
   function atualizarPainel(t) {
     desenharChefe();
     por("pontos", num(jogo.P.pontos));
+    por("media", `Precisão ${jogo.P.julgadas ? Math.round(jogo.P.precisao * 100) + "%" : "—"}`);
     por("mult", "x" + jogo.P.multiplicador * jogo.P.fator);
     por("combo", jogo.P.combo ? `Combo ${jogo.P.combo}` : "Sem combo");
     por("metros", String(Math.round(jogo.P.distancia)));
@@ -15007,13 +15575,12 @@ varying vec4 vMat;
     jogo.P = new Partida(c.musica, c.pista, c.regua, c.fase, c.carro, reagir);
     jogo.bot = null;
     jogo.som.ajuste = ajusteDe() / 1e3;
-    document.body.classList.toggle("comvideo", !!jogo.musica.video);
     $("video").className = jogo.musica.video ? "jogo" : "";
     pintar(c.fase);
     mundo.calmo = G.calmo;
     if (mesma) mundo.reiniciar();
     else mundo.carregar(c.musica, c.pista, c.fase, c.carro);
-    mundo.verEspelho = !jogo.musica.video;
+    arrumarVideo();
     jogo.tenso = -1;
     jogo.ultimoMult = 1;
     comboAntes = 0;
@@ -15063,7 +15630,7 @@ varying vec4 vMat;
     let n = 3;
     const c = $("contagem");
     c.hidden = false;
-    const passo = () => {
+    const passo2 = () => {
       if (jogo.estado !== "volta") return;
       if (!n) {
         c.hidden = true;
@@ -15072,9 +15639,9 @@ varying vec4 vMat;
         return;
       }
       c.textContent = n--;
-      setTimeout(passo, 550);
+      setTimeout(passo2, 550);
     };
-    passo();
+    passo2();
   }
   var comboAntes = 0;
   function reagir(a) {
@@ -15503,11 +16070,11 @@ varying vec4 vMat;
   var limite = () => Math.max(0, fita2.pontos[fita2.pontos.length - 1][0] - 0.2 - DURA);
   function melhorTrecho() {
     const ate = limite();
-    let melhor = 0, nota = -1;
+    let melhor = 0, nota2 = -1;
     for (let t = Math.min(3, ate); t <= ate; t += 0.5) {
       const v = pontosEm(t + DURA) - pontosEm(t) + fita2.auges.reduce((s, a) => s + (a.t > t + 0.8 && a.t < t + DURA - 1 ? a.peso : 0), 0);
-      if (v > nota) {
-        nota = v;
+      if (v > nota2) {
+        nota2 = v;
         melhor = t;
       }
     }
@@ -15720,7 +16287,7 @@ varying vec4 vMat;
   function irMenu(voltando = false) {
     encerrar(false);
     clearTimeout(jogo.tarefaFim);
-    document.body.classList.remove("comvideo");
+    document.body.classList.remove("comvideo", "temvideo");
     $("video").className = "";
     jogo.som?.parar(0.4);
     jogo.ouvindo = null;
@@ -16141,15 +16708,15 @@ varying vec4 vMat;
     const t = jogo.ed.tocando ? jogo.som.tempo() : jogo.ed.t || 0;
     jogo.ed.t = t;
     if (t > jogo.escuta.duracao) calar();
-    const x = (s) => ((s - t) / 6 + 0.35) * w, t0 = t - 2.1, o = jogo.escuta.onda, passo = 3 * d;
+    const x = (s) => ((s - t) / 6 + 0.35) * w, t0 = t - 2.1, o = jogo.escuta.onda, passo2 = 3 * d;
     g.clearRect(0, 0, w, h);
     g.fillStyle = papel;
-    for (let p = 0; p < w; p += passo) {
+    for (let p = 0; p < w; p += passo2) {
       const s = t0 + p / w * 6;
       if (s < 0 || s > jogo.escuta.duracao) continue;
       const v = o[Math.round(s * jogo.escuta.fps)] || 0, a = Math.max(d, v ** 1.4 * h * 0.62);
       g.globalAlpha = s < t ? 0.45 : 0.8;
-      g.fillRect(p, h * 0.56 - a / 2, passo * 0.6, a);
+      g.fillRect(p, h * 0.56 - a / 2, passo2 * 0.6, a);
     }
     g.globalAlpha = 1;
     jogo.ed.batidas.forEach((b, i) => {
@@ -16304,6 +16871,10 @@ varying vec4 vMat;
       const a = TECLAS[e.code];
       if (e.code === "KeyM" && !e.repeat) {
         alternarMudo();
+        return;
+      }
+      if (e.code === "KeyV" && !e.repeat && jogo.estado === "jogando") {
+        alternarVideo();
         return;
       }
       if (e.code === "Escape" || e.code === "KeyP") {
@@ -16656,6 +17227,7 @@ ${codigo}`}`;
         else jogo.som.bandas(mundo.bandas);
         if (jogo.som.esperando !== !$("espera").hidden) $("espera").hidden = !jogo.som.esperando;
         $("video").classList.toggle("anda", !jogo.som.esperando && t > 0.5);
+        $("video").classList.toggle("preso", jogo.som.esperando);
       }
       mundo.quadroEm(jogo.P.acabou ? t : t + Math.min(dt, 0.017), dt, jogo.P);
       if (jogo.estado === "jogando") atualizarPainel(t);
@@ -16703,7 +17275,7 @@ ${codigo}`}`;
     desenharMenu();
     return correrAte(corridaDaPista(), t, o);
   };
-  var correrAte = (corrida, t, { erro = 0, falha = 0, dist = null, dt = 1 / 60, preparo = 3, passo = null, novo = false } = {}) => {
+  var correrAte = (corrida, t, { erro = 0, falha = 0, dist = null, dt = 1 / 60, preparo = 3, passo: passo2 = null, novo = false } = {}) => {
     jogo.parado = true;
     if (!novo) G.aprendeu = { lado: 9, segura: 9, pulo: 9, baixo: 9, nitro: 9, voo: 9, ceu: 9 };
     comecar(corrida);
@@ -16713,7 +17285,7 @@ ${codigo}`}`;
     jogo.contagem = 0;
     for (let x = -2; x < t && !jogo.P.acabou; x += dt) {
       b(x);
-      passo?.(jogo.P, x);
+      passo2?.(jogo.P, x);
       jogo.P.atualizar(x);
       if (x > t - preparo) {
         mundo.bandas.fill(0.6);

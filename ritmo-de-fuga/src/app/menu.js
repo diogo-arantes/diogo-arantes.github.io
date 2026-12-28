@@ -189,7 +189,7 @@ export function vitrine() {
 export function irMenu(voltando = false) {
   encerrar(false);
   clearTimeout(jogo.tarefaFim);
-  document.body.classList.remove('comvideo');
+  document.body.classList.remove('comvideo', 'temvideo');
   $('video').className = '';
   jogo.som?.parar(0.4);
   jogo.ouvindo = null;

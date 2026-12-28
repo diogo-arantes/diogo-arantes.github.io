@@ -25,7 +25,7 @@ O relatório desta versão está em `RELATORIO.html`.
 | Área | Arquivos |
 |---|---|
 | 1. Laço do jogo | `app/laco.js`, `app/partida.js`, `app/corrida.js` |
-| 2. Sincronia musical | `musica/` (compor, ouvir, marcada, prontas, corte), `som/som.js`, `jogo/intensidade.js` |
+| 2. Sincronia musical | `musica/` (compor, ouvir, trechos, marcada, prontas, corte), `som/` (som, video, captura), `app/detectar.js`, `jogo/intensidade.js` |
 | 3. Pistas e obstáculos | `jogo/pista.js`, `jogo/validador.js`, `jogo/fuga-perfeita.js`, `jogo/fases.js` |
 | 4. Física e controles | `jogo/partida.js`, `app/entrada.js` |
 | 5. Pontos e progressão | `jogo/partida.js`, `jogo/objetivos.js`, `jogo/carteira.js`, `jogo/colecao.js` |
@@ -35,6 +35,13 @@ O relatório desta versão está em `RELATORIO.html`.
 | 9. Dados e métricas | `app/estado.js`, `dados/` (recordes, metricas) |
 
 Tudo em `src/`. As músicas ficam em `musicas/`, a montagem em `ferramentas/` e os testes em `testes/` (os de tela em `testes/navegador/`).
+
+## Música do YouTube
+
+- O player do YouTube só funciona com o jogo hospedado (http ou https), não em arquivo aberto do disco nem dentro do Claude.
+- Ao abrir um link, `app/detectar.js` toca três pedaços do vídeo, ouve pela aba (Chrome e Edge de computador) ou pelo microfone (celular e outros navegadores) e acha a batida com `musica/trechos.js`. Precisa de permissão da pessoa; sem ela, vale marcar à mão.
+- O áudio fica só na memória durante a detecção. Guarda-se apenas a grade.
+- **Ocultar o vídeo:** as regras do YouTube pedem player visível, com 200 × 200 px ou mais. O botão existe na corrida; em site público, ele pode levar o YouTube a bloquear o player. Para tirar, apague `#verVideo` da página e `alternarVideo` de `app/youtube.js`.
 
 ## Caminho dos dados
 

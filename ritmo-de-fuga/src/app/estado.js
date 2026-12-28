@@ -17,10 +17,10 @@ export const CHAVE = 'ritmo-de-fuga';
  * livre: todas as pistas abertas, em vez da campanha · cores: pintura por carro · colecao: 'buzina:ID', 'placa:ID' e 'rastro:ID' ganhos na caixa ·
  * longe: segundo mais distante alcançado por pista · filmar: gravar o melhor momento ao fim da corrida ·
  * modoFuga: dificuldade escolhida para a Fuga Perfeita, '' = a sugerida · quadro: cinco melhores marcas por configuração · metas: ids das metas cumpridas · xp: experiência ·
- * nome: apelido que vai nos desafios · medir: null = ainda não respondeu se aceita as contagens · hudCompleto: painel sempre inteiro.
+ * nome: apelido que vai nos desafios · medir: null = ainda não respondeu se aceita as contagens · hudCompleto: painel sempre inteiro · verVideo: vídeo do YouTube à vista na corrida.
  * @type {{fase:string, musica:string, ultima:string, radio:boolean, mudo:boolean, cores:Record<string,string>, pinturas:string[], colecao:string[], placa:string, estiloPlaca:string, buzina:string, buzinaSua:[number,number,number][], rastro:string,
  *         modo:string, vol:number, ajuste:number, auto:boolean, calmo:boolean, vibra:boolean, vibraRitmo:boolean, filmar:boolean, longe:Record<string,number>, qualidade:string, altaPadrao:boolean, temSorteio:boolean, livre:boolean, fichas:number, caixas:number, carro:string,
- *         modoFuga:string, nome:string, medir:boolean|null, hudCompleto:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
+ *         modoFuga:string, nome:string, medir:boolean|null, hudCompleto:boolean, verVideo:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
  */
 export const G = {
   fase: 'litoral1',
@@ -51,6 +51,7 @@ export const G = {
   vibraRitmo: true,
   filmar: true,
   hudCompleto: false,
+  verVideo: true,
   medir: null,
   qualidade: 'alta',
   // progresso
@@ -127,7 +128,7 @@ if (G.fase === 'sua') {
 if (!liberada(faseDe(G.fase))) G.fase = 'litoral1'; // antes, a música do jogador era uma fase à parte
 /**
  * Estado da sessão, compartilhado pelos módulos do app. Nada daqui é salvo.
- * @typedef {{id:string, arquivo?:Blob, titulo:string, batidas:number[], densidade:number, grade?:number, video?:string, marca?:{inicio:number,batida:number,bpm:number}, duracao?:number, ajuste?:number}} Guardada
+ * @typedef {{id:string, arquivo?:Blob, titulo:string, batidas:number[], densidade:number, grade?:number, video?:string, marca?:Marca, duracao?:number, ajuste?:number}} Guardada
  *   música da pessoa; grade = versão da análise que gerou as batidas; com `video`, a grade vem de `marca` e `ajuste` é a sincronia própria dele, em ms.
  */
 export const jogo = {

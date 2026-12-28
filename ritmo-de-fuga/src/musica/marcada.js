@@ -1,7 +1,7 @@
 /*
- * MARCADA — grade feita pelos toques da pessoa, para vídeos cujo áudio o navegador não deixa analisar.
- * Garante: o primeiro toque é o "1"; bpm inteiro quando os toques permitem.
- * Nunca: promete repiques ou refrões: sem áudio, eles não são conhecidos.
+ * MARCADA — música feita só de uma grade, para vídeos: a grade vem da detecção (trechos.js) ou dos toques da pessoa.
+ * Garante: nos toques, o primeiro é o "1" e o bpm é inteiro quando eles permitem; com `padrao`, as setas seguem o desenho rítmico que foi ouvido.
+ * Nunca: promete repiques ou refrões: a música inteira não foi ouvida, então eles não são conhecidos.
  */
 
 /** Acha andamento e fase de toques feitos junto com a música; o primeiro toque é o "1". Devolve null se forem poucos ou irregulares. @param {number[]} toques @returns {{inicio:number, batida:number, bpm:number}|null} */
@@ -45,7 +45,7 @@ export const doToque = toques => {
   }
   return { inicio: a, batida: b, bpm };
 };
-/** Musica sem áudio analisável: só a grade. O desenho das curvas segue o compasso, com frases de quatro. @param {string} titulo @param {{inicio:number, batida:number, bpm:number}} g @param {number} duracao @param {string} video @returns {Musica} */
+/** Musica sem áudio analisável: só a grade. O desenho das curvas segue o compasso, com frases de quatro. @param {string} titulo @param {Marca} g @param {number} duracao @param {string} video @returns {Musica} */
 export const marcada = (titulo, g, duracao, video) => {
   let b = g.batida,
     t0 = g.inicio;
@@ -57,7 +57,8 @@ export const marcada = (titulo, g, duracao, video) => {
     compassos = [],
     secoes = [];
   for (let t = t0; t < dur; t += b) batidas.push(t);
-  const FORCA = [0.9, 0, 0.3, 0, 0.7, 0, 0.35, 0, 0.8, 0, 0.35, 0, 0.7, 0, 0.4, 0],
+  const mesma = Math.abs(b - g.batida) < 1e-6; // dobrar ou dividir o andamento desfaz o desenho ouvido
+  const FORCA = (mesma && g.padrao) || [0.9, 0, 0.3, 0, 0.7, 0, 0.35, 0, 0.8, 0, 0.35, 0, 0.7, 0, 0.4, 0],
     ENERGIA = [0.45, 0.6, 0.85, 0.95, 0.5, 0.75, 0.95];
   for (let i = 0; i + 4 < batidas.length; i += 4) {
     const k = i / 4,

@@ -2,7 +2,7 @@
 
 # Ritmo de Fuga: relatório de implementação
 
-16 de 20 atividades homologadas nos testes, 4 implementadas com pendência declarada. 19 de 19 testes passaram. Aprovação técnica não prova retenção nem viralidade.
+16 de 20 atividades homologadas nos testes, 4 implementadas com pendência declarada. 22 de 22 testes passaram. Aprovação técnica não prova retenção nem viralidade.
 
 ## Atividades
 
@@ -72,19 +72,22 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 - Passou: menos e mais setas continuam vencíveis
 - Passou: Fuga Perfeita: 450 pistas iguais a cada geração, sem beco e sem batida nas setas
 - Passou: polícia, alívio, câmera, metas, recordes, métricas, desafio e conferência
+- Passou: batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone
 - Passou: chefes derrubáveis e caixa sem repetição
-- Passou: primeira-fuga    um toque até a corrida, fim, replay, revanche, desafio, métricas (351 s)
+- Passou: primeira-fuga    um toque até a corrida, fim, replay, revanche, desafio, métricas (342 s)
 - Passou: toque            celular só com toque, nada fora da tela (160 s)
 - Passou: musica-propria   música da pessoa na Fuga Perfeita, no vídeo e no desafio (108 s)
 - Passou: latencia         sincronia alcança atraso de 0, 90 e 180 ms (269 s)
-- Passou: corrida          campanha: salto do refrão, vibração, captura e recomeço (106 s)
+- Passou: corrida          campanha: salto do refrão, vibração, captura e recomeço (105 s)
 - Passou: mudo-setas-voo   som, quantidade de setas, voo e pausa (107 s)
 - Passou: carros-menu      troca dos 15 carros (23 s)
 - Passou: personalizar     placa, buzina, rastro e vibração (190 s)
-- Passou: estante          subir, guardar, trocar e remover músicas (71 s)
-- Passou: youtube          vídeo do YouTube (player simulado) (151 s)
+- Passou: estante          subir, guardar, trocar e remover músicas (68 s)
+- Passou: youtube          vídeo do YouTube (player simulado) (155 s)
+- Passou: youtube-som      batida do vídeo detectada sozinha, pela aba e pelo microfone; mostrar e ocultar (136 s)
+- Passou: video-telas      painel com o vídeo à vista e oculto, em três tamanhos (252 s)
 - Passou: migracao         dados salvos por versões antigas (16 s)
-- Passou: fim-e-video      vídeo 9:16 com som, caixa e volta ao menu (167 s)
+- Passou: fim-e-video      vídeo 9:16 com som, caixa e volta ao menu (163 s)
 
 ## Metas para testes com jogadores
 
@@ -103,7 +106,7 @@ São hipóteses do brief. Nenhuma foi medida.
 - Nada foi testado em celular, computador com placa de vídeo ou fone sem fio de verdade. Os testes rodam em navegador sem placa de vídeo, com toques e teclas gerados por programa.
 - Nenhum jogador participou. As metas de produto são hipóteses.
 - Sem servidor não há ranking público nem soma das métricas de vários aparelhos. Cada pessoa vê só as suas.
-- O YouTube foi testado com um player simulado. Replay e vídeo dessas corridas saem sem a música.
+- O YouTube foi testado com um player simulado, tocando música de verdade. Replay e vídeo dessas corridas saem sem a música.
 - As cinco músicas prontas foram conferidas por medição, não de ouvido.
 - Os recordes antigos continuam valendo, mas agora combos pagam bônus, então ficou um pouco mais fácil passá-los.
 - O brief cita um HTML original que não veio anexado. A base foi a versão do jogo publicada no mesmo dia.

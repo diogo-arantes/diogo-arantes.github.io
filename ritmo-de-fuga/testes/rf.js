@@ -28,6 +28,7 @@ const m = await Promise.all(
     'jogo/intensidade',
     'jogo/validador',
     'musica/corte',
+    'musica/trechos',
     'nucleo/sorteio'
   ].map(f => import(`../src/${f}.js`))
 );

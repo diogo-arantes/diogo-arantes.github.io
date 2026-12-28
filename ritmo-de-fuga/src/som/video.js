@@ -1,7 +1,7 @@
 /*
  * VIDEO — toca um vídeo do YouTube no player oficial e informa em que segundo ele está.
  * Garante: só o player embutido do YouTube reproduz; `tempo()` nunca anda com o vídeo parado, em anúncio ou carregando.
- * Nunca: baixa, extrai ou analisa o áudio; move o player no documento (isso o recarregaria); conhece regras do jogo.
+ * Nunca: baixa ou lê o áudio (quem ouve a música, com permissão, é captura.js); move o player no documento (isso o recarregaria); conhece regras do jogo.
  */
 
 const ERROS = {
@@ -62,6 +62,15 @@ export const Video = class {
     this.em = 0;
     this.quer = false;
     this.vol = 80;
+  }
+  /** Carrega só a API, para saber cedo se o YouTube funciona nesta página. Rejeita com a frase para a pessoa. */
+  async preparar() {
+    await carregar();
+  }
+  /** Vai para o segundo `t` e toca. @param {number} t */
+  ir(t) {
+    this.p?.seekTo?.(t, true);
+    this.p?.playVideo?.();
   }
   /** Prepara o vídeo sem tocar. @param {string} id @returns {Promise<void>} */
   async abrir(id) {

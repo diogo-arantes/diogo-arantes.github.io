@@ -1028,3 +1028,99 @@
     top: 162px;
   }
 }
+
+/* média de acerto, embaixo dos pontos: o que vem depois do placar desce uma linha */
+#media {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#missao,
+#raspou,
+#radio,
+#rival {
+  margin-top: 20px;
+}
+
+/* mostrar ou ocultar o vídeo do YouTube */
+#verVideo {
+  position: absolute;
+  z-index: 1;
+  right: max(2.5vw, 14px);
+  top: 84px;
+  height: 48px;
+  padding: 0 14px;
+  display: none;
+  align-items: center;
+  gap: 9px;
+  background: var(--painel);
+  pointer-events: auto;
+  touch-action: manipulation;
+  transform: skewX(-8deg);
+  font: 700 17px/1 var(--t);
+}
+.temvideo #verVideo {
+  display: flex;
+}
+#verVideo svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#verVideo[aria-pressed='true'] .of {
+  display: none;
+}
+@media (max-width: 700px), (max-height: 560px) {
+  #verVideo {
+    top: 76px;
+    padding: 0;
+    width: 48px;
+    justify-content: center;
+  }
+  #verVideo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 700px) and (min-height: 561px) {
+  /* com o vídeo à vista, fica ao lado do pausar */
+  .comvideo #verVideo {
+    top: 246px;
+    right: 68px;
+  }
+  .comvideo #hud.completo #verVideo {
+    right: 122px;
+  }
+  #chefe {
+    top: 200px;
+  }
+  .comvideo #chefe {
+    top: 358px;
+  }
+}
+@media (max-height: 560px) and (min-width: 561px) {
+  .temvideo:not(.comvideo) #chefe,
+  body:not(.temvideo) #chefe {
+    top: 126px;
+  }
+  .comvideo #hud:not(.completo) #retro {
+    right: 84px !important;
+  }
+  .comvideo #chefe {
+    top: 50px;
+    left: auto;
+    right: 84px;
+    width: min(230px, 28vw);
+    transform: skewX(-8deg);
+  }
+}
+@media (min-width: 701px) and (min-height: 561px) {
+  .comvideo #chefe {
+    top: 246px;
+  }
+}

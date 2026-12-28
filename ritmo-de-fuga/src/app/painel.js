@@ -56,7 +56,7 @@ export function dizer(txt, sub, c) {
   }
   e.style.color = c;
   const fino = innerWidth < 700 && innerHeight > 560,
-    base = `translate(-50%,-100%) translate(${fino ? innerWidth / 2 : Math.max(320, Math.min(innerWidth - 400, a.x)).toFixed(0)}px,${(fino ? (jogo.musica.video ? 450 : 262) : Math.min(innerHeight - 14, a.y + 34)).toFixed(0)}px)`;
+    base = `translate(-50%,-100%) translate(${fino ? innerWidth / 2 : Math.max(320, Math.min(innerWidth - 400, a.x)).toFixed(0)}px,${(fino ? (jogo.musica.video && G.verVideo ? 450 : 262) : Math.min(innerHeight - 14, a.y + 34)).toFixed(0)}px)`;
   anim?.cancel();
   anim = e.animate(
     [
@@ -169,6 +169,7 @@ const por = (id, v) => {
 export function atualizarPainel(t) {
   desenharChefe();
   por('pontos', num(jogo.P.pontos));
+  por('media', `Precisão ${jogo.P.julgadas ? Math.round(jogo.P.precisao * 100) + '%' : '—'}`);
   por('mult', 'x' + jogo.P.multiplicador * jogo.P.fator);
   por('combo', jogo.P.combo ? `Combo ${jogo.P.combo}` : 'Sem combo');
   por('metros', String(Math.round(jogo.P.distancia)));

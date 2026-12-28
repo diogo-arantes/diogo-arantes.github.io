@@ -19,6 +19,7 @@ import { irMenu, pintar } from './menu.js';
 import { terminar } from './fim.js';
 import { encerrar, marcarAuge, rebobinar } from '../compartilhar/replay.js';
 import { tocarBuzina } from './personalizar.js';
+import { arrumarVideo } from './youtube.js';
 
 let toques = [];
 /** @param {Corrida} c @param {boolean} [rapido] é a mesma corrida de novo: reaproveita a cena e encurta a contagem */
@@ -40,13 +41,12 @@ export function comecar(c, rapido = false) {
   jogo.P = new Partida(c.musica, c.pista, c.regua, c.fase, c.carro, reagir);
   jogo.bot = null;
   jogo.som.ajuste = ajusteDe() / 1000;
-  document.body.classList.toggle('comvideo', !!jogo.musica.video);
   $('video').className = jogo.musica.video ? 'jogo' : '';
   pintar(c.fase);
   mundo.calmo = G.calmo;
   if (mesma) mundo.reiniciar();
   else mundo.carregar(c.musica, c.pista, c.fase, c.carro);
-  mundo.verEspelho = !jogo.musica.video;
+  arrumarVideo();
   jogo.tenso = -1;
   jogo.ultimoMult = 1;
   comboAntes = 0;
