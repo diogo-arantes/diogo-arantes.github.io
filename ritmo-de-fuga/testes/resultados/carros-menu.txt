@@ -1,0 +1,4 @@
+trocas ['brisa', 'faisca', 'sucuarana', 'maresia', 'trovao', 'jagunco', 'vagalume', 'jatoba', 'carcara', 'boitata', 'tatu', 'caravela', 'cangaco', 'coronel', 'romeira']
+['garagem', 'Romeira']
+Carro: Maresia, conversível de praia
+['jogando', 'jatoba', 'jatoba']

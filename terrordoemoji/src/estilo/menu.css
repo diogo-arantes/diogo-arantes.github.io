@@ -1,0 +1,1095 @@
+#menu,
+#garagem {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#menu > *,
+#garagem > * {
+  pointer-events: auto;
+}
+#capa {
+  padding: clamp(18px, 4vh, 48px) max(4vw, 18px) 0;
+  align-self: flex-start;
+}
+#capa h1 {
+  font: italic 800 clamp(58px, min(11vw, 16vh), 150px)/0.8 var(--t);
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 26px rgb(30 8 24/0.55);
+}
+#topo {
+  position: absolute;
+  right: max(4vw, 16px);
+  top: clamp(16px, 3vh, 32px);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.chapa {
+  background: var(--painel);
+  padding: 0 18px;
+  min-height: 44px;
+  font: italic 700 21px/1 var(--t);
+  transform: skewX(-8deg);
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+}
+.moeda {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #ffc23a;
+  box-shadow: inset 0 0 0 3px #d98f14;
+  flex: none;
+}
+#base,
+#baseG {
+  background: var(--painel);
+  padding: clamp(12px, 2.2vh, 22px) max(4vw, 16px) clamp(14px, 2.4vh, 24px);
+}
+#pistas {
+  display: flex;
+  gap: 26px;
+  align-items: flex-end;
+}
+#rotas {
+  display: grid;
+  gap: 3px;
+  flex: none;
+}
+#rotas button {
+  font: 700 17px/1 var(--t);
+  min-height: 33px;
+  padding: 0 14px;
+  background: var(--painel2);
+}
+#rotas button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#mapa {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.regiao h2 {
+  font:
+    600 15px/1 Barlow,
+    sans-serif;
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+.regiao > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.regiao button {
+  background: var(--painel2);
+  text-align: left;
+  padding: 5px 7px 6px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-content: center;
+  align-items: center;
+  min-height: 52px;
+  transition: background 0.2s;
+}
+.regiao button b {
+  font: italic 800 23px/1 var(--t);
+}
+.regiao .nome {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.regiao .nome {
+  font: 600 clamp(14px, 1.16vw, 16px)/1.02 var(--t);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.regiao .est {
+  font-size: 12px;
+  line-height: 1.1;
+  display: flex;
+  gap: 1px;
+  margin-top: 2px;
+}
+.regiao .est svg {
+  width: 11px;
+  height: 11px;
+}
+.regiao .est i {
+  font-style: normal;
+}
+.regiao button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+.regiao button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  flex: none;
+}
+svg.tem {
+  fill: #ffc23a;
+  stroke: #d98f14;
+}
+#carros {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 26px;
+  align-items: center;
+  margin-top: 12px;
+}
+#carroT {
+  grid-column: 1/-1;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+#frotaM {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+#frotaM button,
+#pintarM {
+  font: 700 17px/1 var(--t);
+  min-height: 40px;
+  padding: 0 3px;
+  background: var(--painel2);
+  white-space: nowrap;
+}
+#frotaM button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#pintarM {
+  grid-column: 1;
+  grid-row: 2;
+  background: none;
+  padding: 0 12px;
+  box-shadow: inset 0 0 0 2px var(--papel);
+}
+#pintarM:hover {
+  background: var(--papel);
+  color: var(--painel);
+}
+#ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px clamp(20px, 4vw, 56px);
+  align-items: end;
+  margin-top: clamp(12px, 2.2vh, 20px);
+}
+#fNome {
+  font: italic 800 clamp(34px, 4.4vw, 56px)/0.95 var(--t);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 0.1em 0.1em 0;
+}
+#fInfo {
+  font-size: 16px;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+#metas,
+#fimMetas {
+  list-style: none;
+  padding: 0;
+  margin: 9px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  font-weight: 600;
+  font-size: 15px;
+}
+#metas li,
+#fimMetas li {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#metas svg,
+#fimMetas svg {
+  width: 18px;
+  height: 18px;
+}
+#metas .obs {
+  font-weight: 500;
+  opacity: 0.8;
+}
+#partir {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+#acoesF {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+}
+#acoesF .vazio {
+  white-space: nowrap;
+}
+#partir .cheio {
+  font-size: 40px;
+  padding: 14px 48px;
+  flex: 1;
+}
+#musica {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 12px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+#estante {
+  display: contents;
+}
+#musica button,
+#fontes button {
+  font: 700 18px/1 var(--t);
+  padding: 0 15px;
+  background: var(--painel2);
+  white-space: nowrap;
+}
+#musica button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#fontes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+#fontes button {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--papel);
+}
+#fontes button:hover {
+  background: var(--papel);
+  color: var(--painel);
+}
+#dela {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+#dela[hidden] {
+  display: none;
+}
+#setas {
+  display: flex;
+  gap: 2px;
+}
+#dela button {
+  font: 700 17px/1 var(--t);
+  padding: 0 13px;
+  min-height: 44px;
+  background: var(--painel2);
+}
+#dela button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#conferir {
+  background: none !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#modos {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+#modos button {
+  flex: 1 0 auto;
+  font: 700 18px/1 var(--t);
+  padding: 0 14px;
+  background: var(--painel2);
+}
+#modos button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#aviso {
+  font-weight: 600;
+  margin-top: 10px;
+}
+#aviso:empty {
+  display: none;
+}
+kbd {
+  font:
+    600 15px/1 Barlow,
+    sans-serif;
+  border: 2px solid currentColor;
+  padding: 4px 7px;
+  min-width: 28px;
+  text-align: center;
+  border-radius: 4px;
+}
+#carregando {
+  position: fixed;
+  left: max(4vw, 18px);
+  bottom: 28px;
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .teclado {
+    display: none !important;
+  }
+}
+#baseG {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(210px, 0.8fr) minmax(0, 1.1fr) auto;
+  gap: 14px clamp(20px, 3.4vw, 52px);
+  align-items: end;
+}
+#frota {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * max(4vw, 16px));
+  padding-inline: max(4vw, 16px);
+}
+#frota button {
+  flex: 1 0 auto;
+  font: 700 19px/1 var(--t);
+  padding: 0 15px;
+  background: var(--painel2);
+}
+#frota button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#cEstilo {
+  font-weight: 600;
+  font-size: 15px;
+}
+#cNome {
+  font: italic 800 clamp(44px, 6vw, 80px)/0.88 var(--t);
+}
+#cDom {
+  font-size: 17px;
+  line-height: 1.35;
+  margin-top: 8px;
+}
+#cFalta {
+  font-weight: 600;
+  font-size: 15px;
+  min-height: 1.4em;
+  margin-top: 6px;
+}
+#atr {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 15px;
+}
+#atr li {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+#atr i {
+  height: 9px;
+  background: var(--painel2);
+  overflow: hidden;
+}
+#atr u {
+  display: block;
+  height: 100%;
+  background: var(--papel);
+  transform-origin: 0 0;
+}
+#tintas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#tintas button {
+  width: 46px;
+  height: 44px;
+  min-height: 44px;
+  background: var(--c);
+  position: relative;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255/0.22);
+}
+#tintas button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--painel),
+    0 0 0 5px var(--papel);
+}
+#tintas span {
+  position: absolute;
+  inset: auto 0 0;
+  background: rgb(0 0 0/0.72);
+  color: #fff;
+  font:
+    600 13px/1.3 Barlow,
+    sans-serif;
+  text-align: center;
+}
+/* Telas pequenas: a cena fica em cima, o painel rola inteiro e o botão de jogar não sai da tela. */
+:root {
+  --cena: clamp(124px, 23dvh, 280px);
+}
+@media (max-height: 700px) {
+  :root {
+    --cena: 118px;
+  }
+}
+@media (max-width: 1180px), (max-height: 560px) {
+  #menu,
+  #garagem {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #capa {
+    height: var(--cena);
+    padding-top: 64px;
+    box-sizing: border-box;
+    overflow: visible;
+    pointer-events: none;
+  }
+  #capa h1 {
+    font-size: clamp(27px, min(13vw, calc((var(--cena) - 72px) / 1.8)), 84px);
+  }
+  #topo {
+    left: max(4vw, 12px);
+    right: max(4vw, 12px);
+    top: 12px;
+    gap: 6px;
+  }
+  .chapa {
+    padding: 0 12px;
+    font-size: 18px;
+    white-space: nowrap;
+    flex: none;
+  }
+  #base {
+    min-height: calc(100dvh - var(--cena));
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #ficha,
+  #ficha > :first-child {
+    display: contents;
+  }
+  #pistas,
+  #carros {
+    order: 1;
+  }
+  #carros {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    margin-top: 9px;
+  }
+  #carroT {
+    grid-column: 1;
+    margin: 0;
+  }
+  #pintarM {
+    grid-column: 2;
+    grid-row: 1;
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding: 0 2px;
+    min-height: 30px;
+  }
+  #frotaM {
+    grid-column: 1/-1;
+    grid-row: 2;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #frotaM button {
+    font-size: clamp(14px, 4.1vw, 18px);
+  }
+  #musicaT {
+    order: 2;
+    margin: 10px 0 5px;
+  }
+  #fontes {
+    order: 3;
+    margin-top: 10px;
+  }
+  #fontes button {
+    flex: 1;
+  }
+  #musica {
+    order: 2;
+    margin-top: 6px;
+  }
+  #dela {
+    order: 4;
+  }
+  #aviso {
+    order: 5;
+  }
+  #fNome {
+    order: 6;
+    margin-top: 14px;
+    overflow: visible;
+  }
+  #fInfo {
+    order: 7;
+  }
+  #metas {
+    order: 8;
+    margin-bottom: 4px;
+  }
+  #partir {
+    order: 9;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    background: var(--painel);
+    margin: auto calc(-1 * max(4vw, 16px)) 0;
+    padding: 8px max(4vw, 16px) max(12px, env(safe-area-inset-bottom));
+    gap: 12px;
+    box-shadow: 0 -10px 14px -6px var(--painel);
+  }
+  #partir .cheio {
+    font-size: 32px;
+    padding: 8px 14px;
+    min-height: 52px;
+  }
+  #modos button {
+    padding: 0 clamp(8px, 2.6vw, 26px);
+    font-size: clamp(16px, 4.4vw, 19px);
+    min-height: 52px;
+  }
+  #pistas {
+    display: block;
+  }
+  #rotas {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 10px;
+  }
+  #rotas button {
+    min-height: 42px;
+    font-size: 19px;
+  }
+  #mapa {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .regiao {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .regiao h2 {
+    margin: 0;
+    font-size: 14px;
+  }
+  .regiao button {
+    min-height: 44px;
+    padding-block: 3px;
+  }
+  .regiao button b {
+    grid-row: span 2;
+    font-size: 25px;
+  }
+  .regiao .nome {
+    font-size: 15px;
+    grid-column: auto;
+    grid-row: auto;
+    white-space: normal;
+  }
+  #musica {
+    max-height: none;
+    overflow: visible;
+  }
+  #dela {
+    gap: 6px 10px;
+  }
+  #dela > span {
+    width: auto;
+  }
+  #dela button {
+    padding: 0 11px;
+  }
+  #topo2 {
+    height: clamp(150px, 34dvh, 360px);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+  #baseG {
+    min-height: calc(100dvh - clamp(150px, 34dvh, 360px));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    padding-bottom: 0;
+  }
+  #frota {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  #frota button {
+    padding: 0 2px;
+    font-size: clamp(14px, 4.1vw, 18px);
+  }
+  #cPintar {
+    grid-column: 1/-1;
+  }
+  #cVoltar {
+    position: fixed;
+    left: max(4vw, 14px);
+    top: 12px;
+    min-height: 44px;
+    font-size: 22px;
+    padding: 6px 20px;
+  }
+  #baseG {
+    padding-bottom: 20px;
+  }
+  #cNome {
+    font-size: clamp(38px, 9vw, 64px);
+  }
+}
+@media (max-width: 560px) {
+  #baseG {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  #cDom {
+    margin-top: 4px;
+    font-size: 16px;
+  }
+  #atr {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+  }
+  #atr li {
+    grid-template-columns: 76px 1fr;
+  }
+  #tintas button {
+    width: calc((100% - 30px) / 7);
+  }
+  #metas {
+    display: grid;
+    gap: 4px;
+  }
+  #fNome {
+    font-size: 34px;
+  }
+}
+@media (max-height: 560px) and (min-width: 561px) {
+  #capa {
+    height: 66px;
+  }
+  #capa h1 {
+    display: none;
+  }
+  #base {
+    min-height: calc(100dvh - 66px);
+  }
+  .regiao button b {
+    grid-row: auto;
+    font-size: 20px;
+  }
+  .regiao .nome {
+    grid-column: 1/-1;
+    grid-row: 2;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .regiao button {
+    padding-inline: 5px 2px;
+  }
+  #rotas {
+    margin-bottom: 7px;
+  }
+  #mapa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+  }
+  #frotaM {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  #frotaM button {
+    font-size: 15px;
+  }
+  #topo2 {
+    height: 130px;
+  }
+  #baseG {
+    min-height: calc(100dvh - 130px);
+  }
+  #frota {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  #frota button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .chapa {
+    padding: 0 9px;
+    font-size: 16px;
+  }
+  #topo {
+    gap: 4px;
+  }
+  .regiao {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .regiao button {
+    padding: 4px 5px;
+    column-gap: 4px;
+  }
+  .regiao button b {
+    font-size: 21px;
+  }
+  .regiao .nome {
+    font-size: 15px;
+  }
+  #dela button,
+  #fontes button {
+    font-size: 16px;
+    padding: 0 10px;
+  }
+  #modos button {
+    padding: 0 7px;
+    font-size: 15px;
+  }
+  #partir {
+    gap: 9px;
+  }
+}
+@media (max-width: 420px) {
+  .chapa {
+    padding: 0 9px;
+    font-size: 16px;
+  }
+  #topo {
+    gap: 4px;
+  }
+}
+@media (max-width: 340px) {
+  .chapa {
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 1181px) and (min-height: 561px) {
+  #frotaM {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+  }
+  #frotaM button {
+    font-size: clamp(14px, 1.16vw, 18px);
+    letter-spacing: -0.01em;
+    padding: 0;
+  }
+  #carros {
+    column-gap: 14px;
+  }
+  #fontes,
+  #dela {
+    display: inline-flex;
+    vertical-align: top;
+  }
+  #fontes {
+    margin-right: 26px;
+  }
+}
+#conferir {
+  padding: 0 2px !important;
+}
+#yt {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--painel);
+  --pv: max(200px, min(46dvh, 56.25vw, 400px));
+}
+#yt > div {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: calc(var(--pv) + 18px) max(4vw, 16px) 24px;
+}
+#yt h2 {
+  font: italic 800 clamp(30px, 5vw, 46px)/1 var(--t);
+  margin-bottom: 12px;
+}
+#ytLinha {
+  display: flex;
+  gap: 12px;
+}
+#ytLink {
+  flex: 1;
+  min-height: 48px;
+  font:
+    600 16px Barlow,
+    sans-serif;
+  padding: 0 12px;
+  border: 2px solid var(--papel);
+  background: var(--painel2);
+  color: var(--papel);
+  border-radius: 0;
+}
+#ytLink::placeholder {
+  color: var(--papel);
+  opacity: 0.6;
+}
+#ytAviso {
+  margin-top: 10px;
+  font-size: 16px;
+  max-width: 38em;
+}
+#ytPasso {
+  margin-top: 14px;
+}
+#ytBater {
+  width: 100%;
+  min-height: clamp(84px, 17dvh, 140px);
+  background: var(--papel);
+  color: var(--painel);
+  font: italic 800 34px/1 var(--t);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ytPasso p {
+  margin-top: 8px;
+  font-weight: 600;
+}
+#ytBpm {
+  font: italic 800 30px/1 var(--t);
+  color: var(--acento);
+  margin-right: 10px;
+}
+#yt .acoes {
+  margin-top: 18px;
+  gap: 12px;
+}
+#video {
+  display: none;
+  position: fixed;
+  background: #000;
+}
+#video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#video.preparo {
+  display: block;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: max(200px, min(46dvh, 56.25vw, 400px));
+  width: min(100vw, calc(max(200px, min(46dvh, 56.25vw, 400px)) * 16 / 9));
+}
+#video.jogo {
+  display: block;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 200px;
+  width: min(356px, calc(100vw - 16px));
+}
+#video.jogo.anda {
+  pointer-events: none;
+}
+@media (max-height: 560px) and (min-width: 561px) {
+  #yt > div {
+    margin: 0;
+    width: auto;
+    padding: 14px 16px 20px calc(min(46vw, 460px) + 20px);
+  }
+  #video.preparo {
+    left: 8px;
+    top: 14px;
+    transform: none;
+    width: min(46vw, 460px);
+    height: max(200px, calc(min(46vw, 460px) * 0.5625));
+  }
+  #video.jogo {
+    left: 8px;
+    top: 14px;
+    transform: none;
+    width: min(300px, 36vw);
+  }
+}
+.cheio kbd {
+  font-size: 16px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.cheio:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: skewX(-8deg);
+}
+
+/* música: escolha e o que está tocando */
+#musicaT {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 12px 0 6px;
+}
+#musica {
+  margin-top: 0;
+}
+#prontas {
+  display: contents;
+}
+#musica .tocando {
+  box-shadow: inset 0 -4px 0 var(--acento);
+}
+
+/* garagem: abas de personalização */
+#abas {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+#abas button {
+  flex: 1 1 auto;
+  font: 700 18px/1 var(--t);
+  padding: 0 12px;
+  min-height: 42px;
+  background: var(--painel2);
+}
+#abas button[aria-selected='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+.aba {
+  min-height: 150px;
+}
+.aba label,
+#comporT {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.opcoes button {
+  font: 700 18px/1 var(--t);
+  padding: 0 13px;
+  background: var(--painel2);
+  position: relative;
+}
+.opcoes button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--painel),
+    0 0 0 5px var(--papel);
+}
+.opcoes .trancado {
+  opacity: 0.55;
+}
+.opcoes small {
+  display: block;
+  font:
+    600 13px/1.1 Barlow,
+    sans-serif;
+  margin-top: 2px;
+}
+#placaTexto {
+  width: 100%;
+  max-width: 340px;
+  min-height: 48px;
+  font: 800 30px/1 var(--t);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--papel);
+  background: var(--painel2);
+  border: 2px solid var(--papel);
+  border-radius: 6px;
+  margin-bottom: 9px;
+}
+#rastros button {
+  padding-bottom: 7px;
+}
+#rastros button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--r);
+}
+#compor {
+  margin-top: 10px;
+}
+#teclas {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 6px;
+}
+#teclas button {
+  min-height: 52px;
+  background: var(--papel);
+  color: var(--painel);
+  font: 800 20px/1 var(--t);
+}
+#teclas button:active {
+  background: var(--acento);
+}
+#comporOuvir,
+#comporApagar {
+  font: 700 17px/1 var(--t);
+  padding: 0 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

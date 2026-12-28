@@ -1,0 +1,21 @@
+música: Música: Giro Vermelho, drum and bass
+{'fugiu': False, 'caixas': 2, 'filme': 'gravando', 'filmando': True, 't0': 26, 'pontos': [350580, 23840, 34]}
+durante: {'t': 30.8658, 'pontos': 42357, 'k': 0.9046678040442885, 'exp': 1.0793346351986495, 'w': 720, 'h': 1280, 'rt': [720, 1280], 'acabou': False}
+filme: ['pronto', 'blob:null/99ae8229-c', True]
+video/mp4 1013403
+[STREAM]
+codec_name=vp9
+width=720
+height=1280
+nb_read_frames=24
+[/STREAM]
+[STREAM]
+codec_name=opus
+nb_read_frames=247
+[/STREAM]
+[FORMAT]
+duration=14.838250
+[/FORMAT]
+
+prêmio: Buzina · Comum |  | Trem |  | Usar agora | Abrir outra [1, ['placa:cereja', 'rastro:fogo', 'buzina:charanga', 'buzina:trem'], [], 4082]
+menu: menu Música: Fumaça de Pneu, phonk de drift

@@ -1,0 +1,213 @@
+/* CASA — a primeira tela: uma ação grande, o resto pequeno em volta. Nunca põe painel fechado na frente do carro. */
+#casa {
+  padding: clamp(60px, 12vh, 130px) max(4vw, 18px) max(clamp(18px, 4vh, 40px), env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--painel) 0, transparent); /* navegadores sem color-mix */
+  background: linear-gradient(to top, var(--painel) 0, color-mix(in srgb, var(--painel) 82%, transparent) 45%, transparent);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px clamp(24px, 5vw, 80px);
+  align-items: end;
+}
+#jogar {
+  font-size: clamp(46px, 6.4vw, 88px);
+  text-transform: uppercase;
+  padding: 0.24em 0.62em 0.28em;
+  transform-origin: 0 100%;
+  white-space: nowrap;
+}
+#jogar.espera,
+#fugir.espera {
+  animation: espera 0.7s ease-in-out infinite alternate;
+}
+@keyframes espera {
+  to {
+    opacity: 0.6;
+  }
+}
+#jogarL {
+  grid-column: 1;
+  font-weight: 600;
+  font-size: 17px;
+}
+#jogarL button {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 0 6px;
+}
+#carteira {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  text-align: right;
+  width: min(440px, 100%);
+  font-size: 16px;
+}
+#casaMeta {
+  font-weight: 600;
+  font-size: 18px;
+}
+.trilho {
+  height: 7px;
+  background: var(--painel2);
+  overflow: hidden;
+  margin-top: 7px;
+}
+.trilho u {
+  display: block;
+  height: 100%;
+  background: #ffc23a;
+  transform-origin: 0 0;
+  transform: scaleX(0);
+}
+#casaMais {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+}
+#casaMais button {
+  font: 700 19px/1 var(--t);
+  background: var(--painel2);
+  padding: 0 18px;
+  white-space: nowrap;
+}
+#casaMais button:hover {
+  background: var(--papel);
+  color: var(--painel);
+}
+#convite,
+#conviteErro {
+  grid-column: 1 / -1;
+  background: var(--papel);
+  color: var(--painel);
+  padding: 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  align-items: baseline;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+#convite b {
+  font: italic 800 30px/1.05 var(--t);
+}
+#convite button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+#fechaBase {
+  display: none;
+}
+.curta #fechaBase {
+  display: inline-block;
+  background: var(--painel);
+  font: italic 700 21px/1 var(--t);
+  padding: 0 20px;
+  transform: skewX(-8deg);
+}
+#capa.curta h1 {
+  display: none;
+}
+#variacoes {
+  flex: 1;
+  display: flex;
+  gap: 10px 26px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+#variacoes p {
+  max-width: 34em;
+  flex: 1 1 260px;
+}
+#variacoes > div {
+  display: flex;
+  gap: 3px;
+}
+#variacoes button {
+  font: 700 18px/1 var(--t);
+  background: var(--painel2);
+  padding: 0 16px;
+}
+#variacoes button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+@media (max-width: 860px) and (min-height: 561px) {
+  #casa {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #jogar {
+    width: calc(100% - 12px);
+    font-size: clamp(44px, 14.5vw, 88px);
+    padding-inline: 0.2em;
+  }
+  #jogarL,
+  #carteira,
+  #casaMais {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+    text-align: left;
+  }
+  #jogarL {
+    text-align: center;
+  }
+  #carteira {
+    width: auto;
+    margin-block: 4px;
+  }
+  #casaMais {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #casaMais button {
+    padding: 0 8px;
+  }
+}
+@media (max-height: 560px) {
+  #casa {
+    padding-top: 34px;
+    padding-bottom: 14px;
+  }
+  #jogar {
+    font-size: 52px;
+  }
+  #casaMeta {
+    font-size: 16px;
+  }
+  #carteira {
+    font-size: 14px;
+  }
+  #casaMais button {
+    font-size: 16px;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 860px), (max-height: 560px) {
+  #menu:has(#casa:not([hidden])) {
+    display: flex;
+  }
+  #menu:has(#casa:not([hidden])) #capa {
+    height: auto;
+  }
+  #casa {
+    margin-top: auto;
+  }
+}
+@media (max-width: 1180px), (max-height: 560px) {
+  #rotas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #rotas button {
+    padding: 0 6px;
+    font-size: clamp(16px, 4.3vw, 19px);
+    white-space: nowrap;
+  }
+}

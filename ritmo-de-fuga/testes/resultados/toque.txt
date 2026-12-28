@@ -1,0 +1,6 @@
+fora dos lados: []
+dica: Toque no lado da seta quando as hastes fecharem | botões na corrida: ['buzinar', 'pausar']
+fim: Você escapou 222.978 | zonas acesas: ['esq', 'dir', 'alto'] | nitro pelo botão: 4 | fora: [] | largura [412, 412]
+#desafiar []
+#quadro []
+escolha []

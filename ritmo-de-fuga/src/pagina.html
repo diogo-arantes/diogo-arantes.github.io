@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ritmo de Fuga</title>
+<meta name="claude:search" content="Jogo de ritmo e corrida em 3D no navegador, com campanha de doze fases ao pôr do sol. O jogador dirige um carro em fuga e vira, salta, abaixa e derrapa no compasso da música, desvia de tráfego, óleo, obras e viaturas na contramão, junta fichas e compra carros. Litoral, serra, deserto e capital, com luz realista. Também monta a pista a partir de um MP3. Rhythm racing game, lane runner, music game.">
+<!--FONTES-->
+<!--ESTILO-->
+</head>
+<body>
+<canvas id="tela" aria-label="Estrada em 3D"></canvas>
+<div id="campo" hidden></div>
+
+<p id="carregando">Montando a estrada…</p>
+<main id="menu" hidden>
+  <div id="capa"><h1>Ritmo<br>de Fuga</h1><button id="fechaBase">Voltar</button></div>
+  <div id="topo"><button class="chapa mudo" title="Som (M)"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg><span></span></button><span class="chapa" title="Estrelas da campanha"><svg viewBox="0 0 20 20" class="tem"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg><span id="total" class="num"></span></span><button id="abrirG" class="chapa"><i class="moeda"></i><span id="saldo" class="num"></span> Garagem</button><button id="ajustar" class="chapa">Ajustes</button></div>
+  <div id="casa" hidden>
+    <p id="conviteErro" role="status" hidden>O link do desafio veio incompleto. Peça para mandarem de novo.</p>
+    <div id="convite" hidden><b id="conviteT"></b><span id="conviteS"></span><button id="recusar">Dispensar</button></div>
+    <button id="jogar" class="cheio">Jogar agora</button>
+    <p id="jogarL"><span id="jogarInfo"></span> <button id="mudar">Mudar</button></p>
+    <div id="carteira"><p id="casaMeta"></p><p id="casaNivel"></p><div class="trilho"><u id="casaXp"></u></div></div>
+    <nav id="casaMais" aria-label="Outros caminhos"><button id="irCampanha">Campanha</button><button id="irLivre">Modo livre</button><button id="verQuadro">Recordes e metas</button><button id="tenhoDesafio">Tenho um desafio</button></nav>
+  </div>
+  <div id="base" hidden>
+    <div id="pistas"><div id="rotas" role="group" aria-label="Modo de jogo"><button id="fuga">Fuga Perfeita</button><button id="livre">Modo livre</button><button id="campanha">Campanha</button></div><div id="mapa" aria-label="Pistas"></div><div id="variacoes" hidden><p>Uma corrida curta, com começo leve, auge no refrão e um salto final. Cada música tem a sua pista oficial.</p><div><button id="oficial">Pista oficial</button><button id="sortearPista">Outra pista</button></div></div></div>
+    <div id="carros"><p id="carroT">Carro: <span id="carroN"></span></p><div id="frotaM" role="group" aria-label="Carro"></div><button id="pintarM">Pintar e comparar</button></div>
+    <div id="ficha"><div><p id="fNome"></p><p id="fInfo"></p><ul id="metas"></ul><p id="musicaT"></p><div id="musica" role="group" aria-label="Música"><div id="prontas"></div><div id="estante"></div></div><div id="fontes"><button id="subir">Subir arquivo</button><button id="ytNovo">Link do YouTube</button></div><div id="dela"><span>Setas</span><div id="setas" role="group" aria-label="Quantidade de setas"><button data-n=".5">Menos</button><button data-n="1">Automático</button><button data-n="2">Mais</button></div><button id="conferir">Ajustar batida</button></div><p id="aviso" role="status"></p></div><div id="partir"><div id="modos" role="group" aria-label="Dificuldade"></div><div id="acoesF"><button id="fugir" class="cheio">Fugir</button></div></div></div>
+  </div>
+  <input type="file" id="arquivo" accept="audio/*" hidden>
+</main>
+<section id="yt" hidden aria-label="Música do YouTube"><div>
+  <h2>Link do YouTube</h2>
+  <div id="ytLinha"><input id="ytLink" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" aria-label="Link do vídeo"><button id="ytAbrir" class="vazio">Abrir</button></div>
+  <p id="ytAviso" role="status"></p>
+  <div id="ytPasso" hidden><button id="ytBater">Marcar o ritmo <kbd class="teclado">Espaço</kbd></button><p><b id="ytBpm" class="num"></b> <span id="ytConta" class="num"></span></p></div>
+  <div class="acoes"><button id="ytUsar" class="cheio" disabled>Usar este ritmo</button><button id="ytZerar" class="vazio">Recomeçar toques</button><button id="ytApagar" class="vazio">Remover da lista</button><button id="ytVoltar" class="vazio">Voltar</button></div>
+</div></section>
+<div id="video"></div>
+<section id="garagem" hidden aria-label="Garagem">
+  <div id="topo2" style="align-self:flex-end;padding:clamp(16px,3vh,32px) max(4vw,16px)"><span class="chapa"><i class="moeda"></i><span id="saldoG" class="num"></span> fichas</span></div>
+  <div id="baseG"><div id="frota" role="group" aria-label="Carros"></div><div id="cFicha"><p id="cEstilo"></p><p id="cNome"></p><p id="cDom"></p></div><ul id="atr"></ul><div id="cPintar">
+    <div id="abas" role="tablist" aria-label="Personalizar"><button role="tab" data-a="pintura">Pintura</button><button role="tab" data-a="placa">Placa</button><button role="tab" data-a="buzina">Buzina</button><button role="tab" data-a="rastro">Rastro</button></div>
+    <div id="a-pintura" class="aba"><div id="tintas" role="group" aria-label="Pintura"></div></div>
+    <div id="a-placa" class="aba" hidden><label for="placaTexto">Escreva até 8 letras ou números</label><input id="placaTexto" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><div id="placas" class="opcoes" role="group" aria-label="Estilo da placa"></div></div>
+    <div id="a-buzina" class="aba" hidden><div id="buzinas" class="opcoes" role="group" aria-label="Buzina"></div><div id="compor" hidden><p id="comporT"></p><div id="teclas" role="group" aria-label="Notas"></div><button id="comporOuvir">Ouvir</button><button id="comporApagar">Apagar</button></div></div>
+    <div id="a-rastro" class="aba" hidden><div id="rastros" class="opcoes" role="group" aria-label="Cor das chamas do nitro e do voo"></div></div>
+    <p id="cFalta" role="status"></p></div><button id="cVoltar" class="cheio">Pronto</button></div>
+</section>
+
+<section id="hud" hidden aria-label="Painel da fuga">
+  <div id="clarao"></div>
+  <div id="borda"></div>
+  <div id="aneis" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="tarjas" aria-hidden="true"><i></i><i></i></div>
+  <div id="zonas" aria-hidden="true"><i class="esq"></i><i class="dir"></i><i class="alto"></i><i class="baixo"></i></div>
+  <div id="rota"></div>
+  <div id="retro"><div id="espelho"></div><div id="viatura"><span class="num">Viatura a <b id="metros">60</b> m</span><div><u></u></div></div></div>
+  <div id="placar"><b class="num" id="pontos">0</b><div id="combo">Sem combo</div><div id="fBarra"><i id="febre"></i></div><div id="mult">x1</div></div>
+  <div id="veloz"><b class="num" id="kmh">0</b>km/h</div>
+  <button id="tanque" tabindex="-1"><b>Nitro <kbd class="teclado">Shift</kbd></b><div><u></u></div></button>
+  <button id="voar" tabindex="-1"><b>Voar <kbd class="teclado">X</kbd></b><div id="cargas"><i></i><i></i><i></i></div></button>
+  <ul id="efeitos"></ul>
+  <div id="chefe" hidden><b></b><div><u></u></div></div>
+  <button id="buzinar" tabindex="-1" aria-label="Buzinar"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l9 5V5L6 10zM15 12h5M19 8l2-2M19 16l2 2"/></svg><kbd class="teclado">W</kbd></button>
+  <button id="pausar" aria-label="Pausar"><i></i><i></i></button><button id="mudoH" class="mudo" title="Som (M)" tabindex="-1"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <div id="missao" hidden></div><div id="rival" class="num"></div><div id="raspou"></div><div id="radio" hidden><b></b><span></span></div>
+  <div id="recordeVivo" class="num" hidden></div><div id="grande"><b></b><span></span></div>
+  <div id="carta"><p id="cartaT"></p><p id="cartaM"></p></div>
+  <div id="juizo"></div>
+  <div id="dica" hidden></div>
+  <div id="contagem" hidden></div><div id="espera" hidden>Esperando o vídeo começar. Se não andar, aperte o play nele.</div>
+</section>
+
+<section id="pausa" class="folha" hidden><div><h2>Fuga pausada</h2><div class="acoes"><button id="voltar" class="cheio">Continuar</button><button id="recomecar" class="vazio">Recomeçar</button><button id="ajustar2" class="vazio">Ajustes</button><button class="vazio mudo"><svg class="fala" viewBox="0 0 24 24"><path class="cx" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6"/><path class="of" d="M16.5 9.5l5 5m0-5l-5 5"/></svg><span></span></button><button id="sair" class="vazio">Trocar de pista</button></div></div></section>
+<dialog id="batida"><h2 id="bTit"></h2>
+  <div id="bLinha"><p id="bConf" role="status"></p><p><b id="bBpm" class="num"></b> bpm</p></div>
+  <canvas id="bOnda" aria-label="Trecho da música com as batidas marcadas. Clique para ouvir outro ponto."></canvas>
+  <div class="fila"><button id="bTocar" class="vazio">Parar</button><label><input type="checkbox" id="bClique" checked> Clique em cada batida</label></div>
+  <h3>O clique não bate com a música?</h3>
+  <div class="fila"><button id="bMetade" class="vazio">Metade</button><button id="bDobro" class="vazio">Dobro</button><button id="bContra" class="vazio">Contratempo</button><button id="bUm" class="vazio">Mudar o tempo 1</button><button id="bAuto" class="vazio">Voltar ao automático</button></div>
+  <h3>Ou marque você: toque no ritmo aqui, ou na barra de espaço, umas 8 vezes</h3>
+  <div class="fila"><button id="bBater">Marcar o ritmo</button><span id="bToques" class="num"></span></div>
+  <div id="bFim" class="fila"><span class="fila"><button id="bCancelar" class="vazio">Cancelar</button><button id="bRemover" class="vazio">Remover da lista</button></span><button id="bOk" class="cheio">Usar esta batida</button></div>
+</dialog>
+<section id="fim" class="folha" hidden><div>
+  <div id="brinde">
+    <div id="caixa" data-e="fechada" hidden><button id="caixaB"><i id="cubo"><u></u><u></u></i><span><b id="caixaT"></b>Toque para abrir</span></button><p id="chances"></p>
+      <div id="premio"><i></i><p id="premioR"></p><p id="premioN"></p><p id="premioS"></p><div class="linha"><button id="usar"></button><button id="outraCaixa">Abrir outra</button></div></div></div>
+    <div id="filme" data-e="convite" hidden><canvas id="gravura" width="720" height="1280"></canvas><video id="filmeV" controls playsinline loop></video><div id="filmeC"><p id="filmeT"></p><div id="filmeB"><u id="filmeP"></u></div><div class="linha"><button id="filmeMandar">Compartilhar</button><button id="filmeBaixar">Baixar vídeo</button><button id="filmeVer">Ver replay</button><button id="filmeGravar">Gravar vídeo</button><button id="filmeParar">Parar</button></div><label id="minhaL" hidden><input type="checkbox" id="minha"> A música é minha ou tenho autorização: incluir no vídeo</label></div></div>
+  </div>
+  <div id="nota" aria-label="Nota"></div>
+  <div id="fimCorpo"><h2 id="fimTit"></h2><p id="fimTxt"></p><p id="duelo" hidden></p>
+  <div id="fimMarca"><b id="fimPontos" class="num"></b><span id="fimRec"></span></div>
+  <div class="acoes"><button id="deNovo" class="cheio">Tentar de novo <kbd class="teclado">R</kbd></button><button id="proxima" class="vazio">Próxima fase</button><button id="sugestao" class="vazio" hidden></button><button id="desafiarB" class="vazio">Desafiar alguém</button><button id="outra" class="vazio">Menu</button></div>
+  <div id="trilha" hidden></div>
+  <div id="proximaMeta" hidden><p>Próxima meta: <b></b> <span class="num"></span></p><div class="trilho"><u></u></div></div>
+  <ul id="feitas"></ul>
+  <div id="momentosL"><p>Melhores momentos</p><div id="momentos"></div></div>
+  <div id="numeros"></div><ul id="fimMetas"></ul><div id="barra"></div><div id="legenda"></div>
+  <div id="fimNivel"><p id="nivelT"></p><div class="trilho"><u id="nivelB"></u></div></div>
+  <div id="pedido" hidden><p>Posso contar neste aparelho quantas corridas você começa e termina? Nada é enviado, e dá para ver e apagar em Ajustes.</p><div><button id="pedidoSim">Pode</button><button id="pedidoNao">Não</button></div></div></div>
+</div></section>
+<dialog id="painel"><h2>Ajustes</h2>
+  <label for="vol">Volume <output id="volV"></output></label><input type="range" id="vol" min="0" max="100" step="5">
+  <label class="liga"><input type="checkbox" id="radioA"> Música na tela inicial</label>
+  <label class="liga"><input type="checkbox" id="auto"> Ajustar a sincronia sozinho enquanto eu jogo</label>
+  <label for="sin">Sincronia <output id="sinV"></output></label><input type="range" id="sin" min="-150" max="350" step="5"><p>Fones sem fio atrasam o som. O jogo mede seus toques e corrige aos poucos; a calibração resolve de uma vez.</p>
+  <button id="calibrar" class="vazio">Calibrar com cliques</button>
+  <label for="qual">Imagem</label><select id="qual"><option value="alta">Alta</option><option value="auto">Automática (reduz se travar)</option><option value="media">Média</option><option value="leve">Leve</option></select>
+  <label class="liga"><input type="checkbox" id="vibra"> Vibrar nos acertos e batidas</label>
+  <label class="liga"><input type="checkbox" id="vibraR"> Vibrar no ritmo dobrado da música</label>
+  <p id="vibraNao">Este navegador não deixa sites vibrarem o aparelho. No iPhone é sempre assim; no Android, use o Chrome.</p>
+  <label class="liga"><input type="checkbox" id="filmar"> Gravar o melhor momento no fim da corrida</label>
+  <label class="liga"><input type="checkbox" id="calmo"> Reduzir tremor, clarões e luzes piscando</label>
+  <label class="liga"><input type="checkbox" id="completo"> Mostrar o painel completo na corrida</label>
+  <label class="liga"><input type="checkbox" id="medir"> Contar minhas corridas neste aparelho</label>
+  <p>São só números, e nada é enviado. Desligar apaga tudo.</p>
+  <button id="verMedidas" class="vazio">Ver as contagens</button><pre id="contagens" hidden></pre>
+  <button id="fechar" class="cheio">Pronto</button></dialog>
+<dialog id="desafiar" class="folhinha"><h2>Desafiar alguém</h2>
+  <label for="dNome">Seu apelido (opcional)</label><input id="dNome" maxlength="16" autocomplete="off" spellcheck="false">
+  <p id="dAviso"></p>
+  <label for="dTexto">Mensagem</label><textarea id="dTexto" rows="5" readonly></textarea>
+  <p id="dEstado" role="status"></p>
+  <div class="fila"><button id="dCopiar" class="cheio">Copiar</button><button id="dMandar" class="vazio">Compartilhar</button><button id="dImagem" class="vazio">Imagem do resultado</button><button id="dFechar" class="vazio">Fechar</button></div></dialog>
+<dialog id="colar" class="folhinha"><h2>Tenho um desafio</h2>
+  <label for="cCodigo">Cole a mensagem que você recebeu</label><textarea id="cCodigo" rows="5" maxlength="4000" spellcheck="false"></textarea>
+  <p id="cAviso" role="status"></p>
+  <div class="fila"><button id="cAbrir" class="cheio">Abrir</button><button id="cFechar" class="vazio">Fechar</button></div></dialog>
+<dialog id="quadro" class="folhinha"><h2>Recordes e metas</h2>
+  <p>Só as corridas deste aparelho.</p><div id="qLista"></div>
+  <h3>Metas</h3><ul id="qMetas"></ul>
+  <h3>Níveis de piloto</h3><p id="qNivel"></p><ul id="qNiveis"></ul>
+  <div class="fila"><button id="qFechar" class="cheio">Fechar</button></div></dialog>
+<dialog id="calibra"><h2>Calibrar</h2><p id="calTxt"></p><div id="calBola" class="num"></div><button id="calFechar" class="cheio">Fechar</button></dialog>
+
+<!--JOGO-->
+</body>
+</html>

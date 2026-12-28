@@ -1,0 +1,98 @@
+:root {
+  color-scheme: dark;
+  --papel: #fff1dc;
+  --acento: #2ff0dd;
+  --painel: #33142b;
+  --painel2: #54264a;
+  --ceu: #c8683f;
+  --t: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ceu);
+  color: var(--papel);
+  font:
+    500 16px/1.45 Barlow,
+    system-ui,
+    sans-serif;
+  overscroll-behavior: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+#tela,
+#campo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#campo {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.cheio {
+  background: var(--acento);
+  color: var(--painel);
+  font: italic 800 30px/1 var(--t);
+  padding: 12px 30px;
+  min-height: 60px;
+  transform: skewX(-8deg);
+  transition: transform 0.15s;
+}
+.cheio:hover {
+  transform: skewX(-8deg) scale(1.03);
+}
+.cheio:active {
+  transform: skewX(-8deg) scale(0.97);
+}
+.vazio {
+  border: 2px solid var(--papel);
+  font: italic 700 21px/1 var(--t);
+  padding: 10px 20px;
+  transform: skewX(-8deg);
+}
+.vazio:hover {
+  background: var(--papel);
+  color: var(--painel);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

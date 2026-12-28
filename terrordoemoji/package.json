@@ -1,0 +1,32 @@
+{
+  "name": "ritmo-de-fuga",
+  "version": "13.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo de ritmo e perseguição em 3D, em português, para navegador.",
+  "scripts": {
+    "montar": "node ferramentas/montar.js",
+    "testar": "node testes/tudo.js",
+    "formatar": "prettier --write \"src/**/*.{js,css}\" \"testes/**/*.js\" \"ferramentas/*.js\"",
+    "musicas": "cd musicas && python3 faixas.py",
+    "conferir": "eslint .",
+    "telas": "python3 testes/navegador/todos.py",
+    "relatorio": "node ferramentas/relatorio.js"
+  },
+  "prettier": {
+    "printWidth": 140,
+    "singleQuote": true,
+    "arrowParens": "avoid",
+    "trailingComma": "none",
+    "tabWidth": 2
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "three": "^0.128.0"
+  }
+}

@@ -1,0 +1,99 @@
+/*
+ * MARCADA — grade feita pelos toques da pessoa, para vídeos cujo áudio o navegador não deixa analisar.
+ * Garante: o primeiro toque é o "1"; bpm inteiro quando os toques permitem.
+ * Nunca: promete repiques ou refrões: sem áudio, eles não são conhecidos.
+ */
+
+/** Acha andamento e fase de toques feitos junto com a música; o primeiro toque é o "1". Devolve null se forem poucos ou irregulares. @param {number[]} toques @returns {{inicio:number, batida:number, bpm:number}|null} */
+export const doToque = toques => {
+  if (toques.length < 8) return null;
+  const v = toques
+      .slice(1)
+      .map((t, i) => t - toques[i])
+      .sort((a, b) => a - b),
+    m = v[v.length >> 1];
+  if (!(m > 0.2)) return null;
+  let a = toques[0],
+    b = m,
+    ix = [];
+  for (let volta = 0; volta < 4; volta++) {
+    ix = [0];
+    for (let i = 1; i < toques.length; i++) ix.push(ix[i - 1] + Math.max(1, Math.round((toques[i] - toques[i - 1]) / b)));
+    const n = ix.length,
+      mi = ix.reduce((s, y) => s + y, 0) / n,
+      mt = toques.reduce((s, y) => s + y, 0) / n;
+    let c = 0,
+      d = 0;
+    for (let i = 0; i < n; i++) {
+      c += (ix[i] - mi) * (toques[i] - mt);
+      d += (ix[i] - mi) ** 2;
+    }
+    b = c / d;
+    a = mt - b * mi;
+  }
+  const res = toques.map((t, i) => t - a - b * ix[i]),
+    dp = Math.sqrt(res.reduce((s, y) => s + y * y, 0) / res.length);
+  if (dp > b * 0.16) return null;
+  // quase toda música gravada com metrônomo tem bpm inteiro: arredonda quando o erro dos toques permite
+  const mi = ix.reduce((s, y) => s + y, 0) / ix.length,
+    incerto = (dp / Math.sqrt(ix.reduce((s, y) => s + (y - mi) ** 2, 0)) / b) * (60 / b);
+  let bpm = 60 / b;
+  if (Math.abs(bpm - Math.round(bpm)) < Math.max(0.2, 2.2 * incerto)) {
+    bpm = Math.round(bpm);
+    b = 60 / bpm;
+    a = toques.reduce((s, t, i) => s + t - b * ix[i], 0) / ix.length;
+  }
+  return { inicio: a, batida: b, bpm };
+};
+/** Musica sem áudio analisável: só a grade. O desenho das curvas segue o compasso, com frases de quatro. @param {string} titulo @param {{inicio:number, batida:number, bpm:number}} g @param {number} duracao @param {string} video @returns {Musica} */
+export const marcada = (titulo, g, duracao, video) => {
+  let b = g.batida,
+    t0 = g.inicio;
+  while (60 / b > 180) b *= 2;
+  while (60 / b < 62) b /= 2;
+  const dur = Math.min(420, duracao);
+  while (t0 - b * 4 > 0) t0 -= b * 4;
+  const batidas = [],
+    compassos = [],
+    secoes = [];
+  for (let t = t0; t < dur; t += b) batidas.push(t);
+  const FORCA = [0.9, 0, 0.3, 0, 0.7, 0, 0.35, 0, 0.8, 0, 0.35, 0, 0.7, 0, 0.4, 0],
+    ENERGIA = [0.45, 0.6, 0.85, 0.95, 0.5, 0.75, 0.95];
+  for (let i = 0; i + 4 < batidas.length; i += 4) {
+    const k = i / 4,
+      frase = k % 4,
+      virada = frase === 3 ? (k % 8 === 7 ? 8 : 12) : 16;
+    if (k % 8 === 0) secoes.push({ t: k ? batidas[i] : 0, nome: 'Trecho', energia: ENERGIA[(k / 8) % ENERGIA.length] });
+    compassos.push({
+      t: batidas[i],
+      dur: b * 4,
+      frase,
+      virada,
+      golpes: FORCA.map((f, s) => ({
+        passo: s,
+        t: batidas[i] + (s * b) / 4,
+        forca: s >= virada && s % 2 === 0 ? 0.8 : f,
+        altura: 60 + ((k * 7 + s * 5) % 11) - 5,
+        dur: b / 2
+      })).filter(x => x.forca)
+    });
+  }
+  const pulso = [b * 2, b, b / 2].reduce((m, p) => (Math.abs(Math.log2(p / 0.42)) < Math.abs(Math.log2(m / 0.42)) ? p : m));
+  return {
+    id: 'sua',
+    titulo,
+    pulso,
+    densidade: 1,
+    bpm: Math.round(60 / b),
+    duracao: dur,
+    batidas,
+    compassos,
+    secoes,
+    notas: [],
+    repiques: [],
+    audio: null,
+    video,
+    quedas: [],
+    escala: { raiz: 9, menor: true }
+  };
+};

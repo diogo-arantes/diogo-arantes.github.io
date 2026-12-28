@@ -1,0 +1,7 @@
+ok    todas as pistas têm saída
+ok    setas em cima dos ataques nas músicas prontas
+ok    voo pousa na faixa certa
+ok    menos e mais setas continuam vencíveis
+ok    Fuga Perfeita: 450 pistas iguais a cada geração, sem beco e sem batida nas setas
+ok    polícia, alívio, câmera, metas, recordes, métricas, desafio e conferência
+ok    chefes derrubáveis e caixa sem repetição

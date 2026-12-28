@@ -1,0 +1,8 @@
+5 aberturas: ['Última Volta', 'Giro Vermelho', 'tema de Beira-mar', 'Fumaça de Pneu', 'Giro Vermelho']
+placa: ['DIOGO-7 ', 'DIOGO-7 ']
+trancada: Ouro vem garantida no nível 15 de piloto, ou antes, na caixa surpresa (lendária). preta
+própria: ['sua', '[[0,60,0.2],[0.183,64,0.2],[0.368,67,0.2],[0.551,72,0.2]]']
+tocou: caminhao nota nota nota nota sua
+W na pista: pontos 0 -> 30 pulou? False Buzina no tempo +30
+vibração: {'n': 29, 'bpm': 174, 'intervalo': 172, 'atraso': 9, 'forcas': [24, 8, 15]}
+desligada: 0

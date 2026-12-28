@@ -1,0 +1,19 @@
+bloqueado: Nesta página o player do YouTube é bloqueado. O link funciona na versão do jogo hospedada no seu site.
+inválido: Não reconheci esse link. Copie o endereço do vídeo, como youtube.com/watch?v=… ou youtu.be/…
+ids ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', None]
+toques: 117 bpm | 24 toques. Ótimo
+guardada: ['menu', 'Canção de Teste (Clipe)', 117, 95, 'erro da grade ms: início 10 fim 10', 'um certo: -2', '▶ Canção de Teste (Clip…']
+esperando: [False, '-0.01']
+relógio x vídeo (ms): ['-15', '-14', '-8']
+player no jogo: [356, 200, 'none']
+pausa segura: [5.27, 5.25, 5.27, 5.25]
+voltou: ['jogando', '-0.029']
+fim: ['fim', True, False]
+menu: ['menu', '', 'none', 'Som']
+volta à fase: ['Litoral', True]
+campanha: ['centro2', 'litoral1', 11]
+livre: 0
+recarregou: ['Canção de Teste (Clipe)', 117]
+127.0.0.1 - - [28/Dec/2026 13:19:57] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 13:20:22] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 13:21:17] "GET /index.html HTTP/1.1" 200 -

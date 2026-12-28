@@ -1,0 +1,287 @@
+/*
+ * MUSICAS — qual música vale agora: sorteada, da fase, pronta ou da estante da pessoa.
+ * Garante: `G.musica` é a única escolha ('sorteio', 'fase', 'p:ID' ou o id da estante) e só muda quando a pessoa troca; arquivos ficam só no IndexedDB deste navegador.
+ * Nunca: analisa áudio (isso é de musica/ouvir.js).
+ */
+import { $, CHAVE, G, jogo, noMenu, salvar } from './estado.js';
+import { compor } from '../musica/compor.js';
+import { desenharMenu, vitrine } from './menu.js';
+import { ligarSom } from './audio.js';
+import { marcada } from '../musica/marcada.js';
+import { ouvir } from '../musica/ouvir.js';
+import { PRONTAS, pronta } from '../musica/prontas.js';
+import { cortarDaPessoa, cortarPronta } from '../musica/corte.js';
+import { temaDaFuga } from '../jogo/fuga-perfeita.js';
+import { usarVideo } from './youtube.js';
+
+// ---------- escolha ----------
+
+/** A escolha já com o sorteio resolvido: 'fase', 'p:ID' ou o id da estante. */
+export const valendo = () => (G.musica === 'sorteio' ? jogo.sorteada : G.musica);
+/** A música é da estante da pessoa e já está carregada. */
+export const usaSua = () => !!jogo.sua && jogo.guardada?.id === valendo();
+const idPronta = () => (valendo().startsWith('p:') && prontas.has(valendo().slice(2)) ? valendo().slice(2) : '');
+
+/** @type {Record<string, Musica>} */ const compostas = {};
+/** Prontas já decodificadas, da mais antiga à mais nova; cada uma ocupa uns 35 MB de memória. @type {Map<string, Musica>} */ const prontas =
+  new Map();
+
+/** @param {Fase} f @returns {Musica} */
+export const musicaDa = f => {
+  const p = idPronta(),
+    m = usaSua() ? jogo.sua : p ? prontas.get(p) : (compostas[f.id] = compostas[f.id] || compor(f.id, f.receita));
+  m.densidade = jogo.setas;
+  return m;
+};
+/** Chave de recorde: cada combinação de fase, música, quantidade de setas e modo tem o seu. @param {Fase} f */
+export const chaveRec = f => {
+  const p = idPronta();
+  return `${f.id}${usaSua() ? ':' + jogo.sua.titulo : p ? ':' + p : ''}${jogo.setas === 1 ? '' : '×' + jogo.setas}/${G.modo}`;
+};
+/** Nome e estilo da música que está valendo, para a tela inicial. */
+export const nomeDaMusica = () => {
+  if (usaSua()) return jogo.sua.titulo;
+  const p = PRONTAS.find(x => 'p:' + x.id === valendo());
+  return p ? `${p.nome}, ${p.estilo}` : `tema de ${jogo.fase.nome}`;
+};
+
+// ---------- músicas prontas ----------
+
+/** @type {Record<string, any>|null} */ let grades = null;
+/** O áudio vem embutido depois do jogo: espera o trecho terminar de chegar. @param {string} id @returns {Promise<string>} */
+const textoDoAudio = id =>
+  new Promise(ok => {
+    const ver = () => {
+      const e = $('mp3-' + id);
+      if (e && (e.nextElementSibling || document.readyState !== 'loading')) ok(e.textContent);
+      else setTimeout(ver, 120);
+    };
+    ver();
+  });
+/** Decodifica uma pronta e a deixa em memória (guarda as duas últimas). @param {string} id */
+async function abrirPronta(id) {
+  if (prontas.has(id)) return;
+  const bin = atob((await textoDoAudio(id)).trim()),
+    bytes = Uint8Array.from(bin, c => c.charCodeAt(0)),
+    audio = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes.buffer);
+  grades = grades || JSON.parse($('grades').textContent);
+  prontas.set(id, pronta(id, grades[id], audio));
+  for (const velho of prontas.keys()) if (prontas.size > 2 && 'p:' + velho !== valendo()) prontas.delete(velho);
+}
+/** Enquanto a música escolhida não chega. O JOGAR AGORA não trava: ele sabe esperar e tem plano B. */
+const travar = v => {
+  for (const i of ['fugir', 'subir']) $(i).disabled = v;
+};
+let vezMusica = 0;
+/** Carrega a música que está valendo, se for pronta, e atualiza a vitrine. */
+async function carregarValendo() {
+  const v = valendo(),
+    vez = ++vezMusica;
+  if (!v.startsWith('p:') || idPronta()) return mostrarNova();
+  $('aviso').textContent = 'Carregando a música…';
+  travar(true);
+  try {
+    await abrirPronta(v.slice(2));
+  } catch {
+    if (vez === vezMusica) G.musica = 'fase';
+  }
+  if (vez !== vezMusica) return;
+  $('aviso').textContent = '';
+  travar(false);
+  mostrarNova();
+}
+function mostrarNova() {
+  if (!noMenu()) return;
+  desenharMenu();
+  vitrine();
+}
+
+// ---------- versão curta, para a Fuga Perfeita ----------
+
+/** Último corte feito: o áudio de um só ocupa uns 26 MB. @type {{de:any, musica:Musica}|null} */ let corte = null;
+/** @param {string} id 'tema', 'sua' ou o id de uma pronta @returns {Promise<Musica>} */
+export async function musicaCurta(id) {
+  if (id === 'tema') return temaDaFuga();
+  if (id !== 'sua') await abrirPronta(id);
+  const de = id === 'sua' ? jogo.sua : prontas.get(id);
+  if (!de) throw new Error('música ausente');
+  if (corte?.de !== de) corte = { de, musica: id === 'sua' ? cortarDaPessoa(de) : cortarPronta(id, grades[id], de.audio) };
+  return corte.musica;
+}
+
+// ---------- sorteio ----------
+
+const SORTEAVEIS = ['fase', ...PRONTAS.map(p => 'p:' + p.id)];
+/** Próxima música do sorteio, nunca igual à anterior; as prontas têm preferência sobre o tema da fase. */
+const sortear = () => {
+  const v = [...SORTEAVEIS, ...SORTEAVEIS.slice(1)].filter(x => x !== G.ultima);
+  G.ultima = v[Math.floor(Math.random() * v.length)];
+  salvar();
+  return G.ultima;
+};
+/** Deixa a próxima sorteada decodificada enquanto a pessoa lê o resultado. */
+export function prepararSorteio() {
+  if (G.musica !== 'sorteio' || jogo.proxima) return;
+  jogo.proxima = sortear();
+  if (jogo.proxima.startsWith('p:')) abrirPronta(jogo.proxima.slice(2)).catch(() => (jogo.proxima = 'fase'));
+}
+/** Passa para a próxima sorteada. Devolve quando ela puder tocar. */
+export async function virarSorteio() {
+  if (G.musica !== 'sorteio') return;
+  jogo.sorteada = jogo.proxima || sortear();
+  jogo.proxima = '';
+  jogo.setas = 1;
+  await carregarValendo();
+}
+
+// ---------- música da pessoa ----------
+
+/** Uma transação no banco do navegador; cada música é um registro com a grade pronta. */
+const banco = (modo, acao) =>
+  new Promise((ok, erro) => {
+    const a = indexedDB.open(CHAVE, 1);
+    a.onupgradeneeded = () => a.result.createObjectStore('musica');
+    a.onerror = () => erro(a.error);
+    a.onsuccess = () => {
+      const r = acao(a.result.transaction('musica', modo).objectStore('musica'));
+      r.onsuccess = () => {
+        ok(r.result);
+        a.result.close();
+      };
+      r.onerror = () => erro(r.error);
+    };
+  });
+/** Sem espaço ou sem permissão, vale só nesta visita. @param {Guardada} r */
+export const guardar = r => {
+  banco('readwrite', s => s.put(r, r.id)).catch(() => {});
+};
+/** @param {string} id */
+export const esquecer = id => {
+  jogo.estante = jogo.estante.filter(r => r.id !== id);
+  banco('readwrite', s => s.delete(id)).catch(() => {});
+};
+export const CABEM = 20;
+
+/** Lê o arquivo, acha a batida e já troca a pista. Com `salva`, reaproveita a grade guardada. @param {Blob} arq @param {Guardada|null} [salva] */
+async function importar(arq, salva = null) {
+  const vez = ++vezMusica,
+    titulo = salva?.titulo || /** @type {File} */ (arq.name || 'Sua música').replace(/\.[^.]+$/, '');
+  $('aviso').textContent = salva ? `Carregando ${titulo}…` : `Ouvindo ${titulo} para achar a batida…`;
+  travar(true);
+  try {
+    const audio = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await arq.arrayBuffer());
+    await new Promise(r => setTimeout(r, 40)); // deixa o aviso aparecer antes da análise
+    if (vez !== vezMusica) return;
+    const escuta = ouvir(audio),
+      igual = jogo.estante.findIndex(r => r.titulo === titulo),
+      id = igual < 0 ? 'm' + Date.now().toString(36) : jogo.estante[igual].id,
+      reg = salva || { id, arquivo: arq, titulo, batidas: escuta.batidas, densidade: 1, grade: 2 };
+    if (reg.grade !== 2) Object.assign(reg, { batidas: escuta.batidas, grade: 2 }); // grades antigas podiam errar o "1" do compasso: ouve de novo
+    jogo.escuta = escuta;
+    jogo.guardada = reg;
+    jogo.setas = 1;
+    if (igual < 0) jogo.estante.unshift(reg);
+    else jogo.estante[igual] = reg;
+    if (jogo.estante.length > CABEM) esquecer(jogo.estante[jogo.estante.length - 1].id);
+    $('aviso').textContent = salva
+      ? ''
+      : escuta.firmeza > 0.55
+        ? 'Pista pronta. O arquivo fica só neste navegador.'
+        : 'Pista pronta, mas a batida desta música é pouco marcada. Se as setas saírem do ritmo, use Ajustar batida.';
+    adotar(reg.batidas);
+  } catch (e) {
+    if (vez !== vezMusica) return;
+    if (!usaSua()) {
+      G.musica = 'fase';
+      desenharMenu();
+    }
+    $('aviso').textContent = e instanceof DOMException ? 'Não consegui ler esse arquivo. Tente um MP3, WAV, M4A ou OGG.' : e.message;
+  }
+  travar(false);
+}
+/** Monta a música carregada com esta grade e mostra a pista. @param {number[]} batidas */
+export function adotar(batidas) {
+  const g = jogo.guardada;
+  if (!g || (!jogo.escuta && !g.video)) return;
+  g.batidas = batidas;
+  guardar(g);
+  jogo.sua =
+    g.video && g.marca
+      ? marcada(g.titulo, g.marca, g.duracao || 180, g.video)
+      : /** @type {Escuta} */ (jogo.escuta).montar(batidas, g.titulo);
+  G.musica = g.id;
+  salvar();
+  mostrarNova();
+}
+
+/** Troca a música escolhida: 'sorteio', 'fase', 'p:ID' ou um id da estante. @param {string} id */
+export function trocarMusica(id) {
+  const r = jogo.estante.find(x => x.id === id);
+  if (id !== 'sorteio' && id === G.musica && (!r || usaSua())) return;
+  vezMusica++;
+  travar(false);
+  jogo.setas = 1;
+  $('aviso').textContent = '';
+  G.musica = r || id === 'sorteio' || id.startsWith('p:') ? id : 'fase';
+  salvar();
+  desenharMenu();
+  if (id === 'sorteio') virarSorteio();
+  else if (r?.video) usarVideo(r);
+  else if (r && jogo.guardada?.id !== id) importar(/** @type {Blob} */ (r.arquivo), r);
+  else carregarValendo();
+}
+
+/** Lê a estante guardada; registros antigos não têm id nem densidade. */
+async function abrirEstante() {
+  const v = await banco('readonly', s => s.getAll()),
+    k = await banco('readonly', s => s.getAllKeys());
+  jogo.estante.push(
+    ...v
+      .map((r, i) => ({ densidade: 1, ...r, id: String(k[i]) }))
+      .filter(r => (r.arquivo || r.video) && !jogo.estante.some(x => x.id === r.id))
+      .reverse()
+  );
+}
+
+/** Liga os elementos da página a este módulo e carrega a música escolhida na última visita. */
+export function iniciar() {
+  $('arquivo').addEventListener('change', e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (f) importar(f);
+  });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => {
+    e.preventDefault();
+    const f = e.dataTransfer?.files[0];
+    if (f && jogo.estado === 'menu') importar(f);
+  });
+  $('subir').onclick = () => {
+    ligarSom();
+    $('arquivo').click();
+  };
+  $('musica').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    ligarSom().efeito('clique', 3);
+    trocarMusica(b.dataset.m);
+  });
+  $('setas').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    ligarSom().efeito('clique', 2);
+    jogo.setas = +b.dataset.n;
+    desenharMenu();
+    vitrine();
+  });
+  if (G.musica === 'sorteio') virarSorteio();
+  else if (G.musica.startsWith('p:')) carregarValendo();
+  abrirEstante()
+    .catch(() => {}) // sem IndexedDB: nada guardado
+    .then(() => {
+      const r = jogo.estante.find(x => x.id === G.musica);
+      if (!r && !['sorteio', 'fase'].includes(G.musica) && !G.musica.startsWith('p:')) trocarMusica('sorteio');
+      else if (jogo.estado === 'menu') desenharMenu();
+      if (r && !jogo.sua) r.video ? usarVideo(r) : importar(r.arquivo, r);
+    });
+}

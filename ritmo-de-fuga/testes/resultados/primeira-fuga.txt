@@ -1,0 +1,20 @@
+até poder jogar: 15.4 s
+toque -> corrida: 0.3 s ['Fuga Perfeita', 'passeio', 'Retrovisor', 75.25502702702701]
+painel no começo: rota retro placar veloz pausar dica | dica: ← → Linha larga: vire e segure até ela acabar
+fim: Você escapou |  | Cruzou a fronteira com 100 m de vantagem. |  | 225.326 | Sua primeira marca nesta configuração | TENTAR DE NOVO R | Subir para Fuga | Desafiar alguém | Menu |  | Próxima meta: Chegue a 100 de combo 86/100 |  | Use o nitro 3 vezes · +120 fichas | Derrube o chefe do refrão · +150 fichas | Passe raspando por 15 obstáculos · +80 fichas | Passe raspando por 40 obstáculos · +180 fichas | e mais 13 metas · +2230 fichas | Nível 2: Placa Cereja | Nível 3: 150 fichas | Nível 4: Rastro Fogo | Nível 5: Buzina Charanga |  | Melhores momentos |  | Salto do refrão aos 0:26 | Chefe derrubado aos 0:55 | Combo 75 aos 1:04 | 100% | Precisão | 86 | Maior combo | 86 | Perfeitos seguidos | 10/10 | Sequências | 52 | Raspões | 1/1 | Chefes | +3.089 | Fichas | Perfeito 86 | Bom 0 | Fora do tempo 0 | Errou 0 |  | Pé na tábua, nível 5 · +830 de experiência · próximo prêmio: Placa Alto-mar |  | Posso contar neste aparelho quantas corridas você começa e termina? Nada é enviado, e dá para ver e apagar em Ajustes. |  | PodeNão
+conferência da fita: gravando 52498
+fita confere: {'ok': True, 'motivo': '', 'pontos': 225326}
+foco:  | salvo: [830, ['escapar', 'limpa', 'semErro', 'combo15', 'combo30', 'combo60', 'cinco5', 'cinco10', 'cinco20', 'precisao80', 'precisao90', 'precisao95', 'nitro1', 'nitro3', 'chefe', 'raspao15', 'raspao40'], ['fp13:retrovisor/passeio'], 2, 3239]
+assistindo: ['vendo', '20.0', 11222]
+métricas gravadas: {"passos":{"abriu":1,"comecou":1,"tutorial":1,"terminou":1,"fugiu":1,"replay":1},"dias":["2026-12-28"],"primeiraEm":19}
+desafio: Fiz 225.326 pontos no Ritmo de Fuga (Passeio, 100%). Me passa? / Abra o jogo, toque em "Tenho um desafio" e cole: / RF1.WzEz ... 330 letras | Quem abrir corre exatamente a mesma pista que você.
+tentar de novo: 61 ms ['jogando', 225326]
+segunda: Pegaram você | Seu recorde: 225.326 · esta foi sua 2ª melhor | foi pego em 22.2 | quadro [2]
+menu: menu True
+código ruim: Este código não é válido. Copie de novo a mensagem inteira que você recebeu.
+convite: Ana bxb desafiou você: 225.326 pontos | Passeio, 100% de precisão, combo 86. | Dispensar | ACEITAR DESAFIO
+ao vivo: +14 à frente
+duelo: Faltaram 115 pontos para passar Ana bxb. | pontos 225326 225211 | sem permissão, métricas gravadas: None
+pelo endereço: True | endereço limpo: True
+endereço estragado: True False
+pedidos para fora: [] | erros: 0
