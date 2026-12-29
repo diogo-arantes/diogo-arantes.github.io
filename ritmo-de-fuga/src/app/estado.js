@@ -18,10 +18,10 @@ export const CHAVE = 'ritmo-de-fuga';
  * longe: segundo mais distante alcançado por pista ·
  * modoFuga: dificuldade escolhida para a Fuga Perfeita, '' = a sugerida · quadro: cinco melhores marcas por configuração · metas: ids das metas cumpridas · xp: experiência ·
  * rota: tela de escolha em uso, 'perfeita' ou 'pista' · setas: 0.5 menos, 1 automático, 2 mais · telefone: último número usado no WhatsApp ·
- * nome: apelido que vai nos desafios · medir: null = ainda não respondeu se aceita as contagens · hudCompleto: painel sempre inteiro · verVideo: vídeo do YouTube à vista na corrida.
+ * nome: apelido que vai nos desafios · medir: null = ainda não respondeu se aceita as contagens · hudCompleto: painel sempre inteiro.
  * @type {{fase:string, musica:string, ultima:string, radio:boolean, mudo:boolean, cores:Record<string,string>, pinturas:string[], colecao:string[], placa:string, estiloPlaca:string, buzina:string, buzinaSua:[number,number,number][], rastro:string,
  *         modo:string, vol:number, ajuste:number, auto:boolean, calmo:boolean, vibra:boolean, vibraRitmo:boolean, longe:Record<string,number>, qualidade:string, altaPadrao:boolean, temSorteio:boolean, livre:boolean, fichas:number, caixas:number, carro:string,
- *         modoFuga:string, rota:string, setas:number, capital:boolean, telefone:string, nome:string, medir:boolean|null, hudCompleto:boolean, verVideo:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
+ *         modoFuga:string, rota:string, setas:number, capital:boolean, telefone:string, nome:string, medir:boolean|null, hudCompleto:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
  */
 export const G = {
   rota: 'perfeita',
@@ -54,7 +54,6 @@ export const G = {
   vibra: true,
   vibraRitmo: true,
   hudCompleto: false,
-  verVideo: true,
   medir: null,
   qualidade: 'alta',
   // progresso
@@ -103,6 +102,7 @@ try {
     s.capital = true;
   }
   delete s.filmar;
+  delete s.verVideo;
   if (s.carros) {
     s.fichas = (s.fichas || 0) + s.carros.reduce((a, c) => a + ({ faisca: 600, jagunco: 1500, carcara: 3000 }[c] || 0), 0);
     delete s.carros;
@@ -142,8 +142,8 @@ if (G.fase === 'sua') {
 if (!liberada(faseDe(G.fase))) G.fase = 'litoral1'; // antes, a música do jogador era uma fase à parte
 /**
  * Estado da sessão, compartilhado pelos módulos do app. Nada daqui é salvo.
- * @typedef {{id:string, arquivo?:Blob, titulo:string, batidas:number[], densidade:number, grade?:number, video?:string, marca?:Marca, duracao?:number, ajuste?:number}} Guardada
- *   música da pessoa; grade = versão da análise que gerou as batidas; com `video`, a grade vem de `marca` e `ajuste` é a sincronia própria dele, em ms.
+ * @typedef {{id:string, arquivo?:Blob, titulo:string, batidas:number[], densidade:number, grade?:number, video?:string, marca?:Marca, duracao?:number, ajuste?:number, conhecida?:boolean, afinada?:boolean}} Guardada
+ *   música da pessoa; grade = versão da análise que gerou as batidas; com `video`, a grade vem de `marca` `ajuste` é a sincronia própria dele, em ms; conhecida = andamento achado no catálogo; afinada = false enquanto faltam os toques que dizem onde cai a batida.
  */
 export const jogo = {
   /** @type {any} contagens do funil (ver dados/metricas.js) */
@@ -166,6 +166,8 @@ export const jogo = {
   guardada: null,
   /** música que saiu no sorteio, e a próxima, já carregada: 'fase' ou 'p:ID' */
   sorteada: 'fase',
+  /** pula a cena do fim; null fora dela @type {(()=>void)|null} */
+  pularFim: null,
   proxima: '',
   /** o que toca no menu (áudio ou id da composição); null = silêncio, e a vitrine anda em `tLivre` */
   ouvindo: null,

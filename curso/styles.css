@@ -1,0 +1,922 @@
+/* Importação de Fonte */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bungee&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Nunito Sans', sans-serif;
+}
+
+body, html {
+    width: 100%;
+    overflow-x: hidden;
+    background-color: #000;
+    color: #ffffff;
+    line-height: 35px;
+    background-image: url('bg.jpg');
+    background-repeat: repeat;
+    background-size: contain;
+}
+
+.text-shadow {
+    text-shadow: 0 0 4px #0000002b;
+}
+
+/* Cabeçalho */
+header {
+    max-width: 100%;
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 100px;
+    line-height: 50px;
+    text-align: center;
+}
+
+.bg-black {
+  background-color: #000;
+}
+
+.logo img {
+    width: 70%;
+}
+
+header h1 {
+    font-size: 45px;
+    color: #e4e4e4;
+    font-family: 'Bungee';
+    font-weight: 400;
+    font-style: normal;
+    text-shadow: 0 0 5px #0000002b;
+}
+
+.animated-bg {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* Seção Conteúdo */
+.conteudo {
+    background-color: #3c3c3c;
+    text-align: left;
+    padding: 80px 150px 80px 150px;
+}
+
+.conteudo .codes-button {
+    position: absolute;
+    right: 20px;
+    top: -45px;
+    font-size: 16px;
+    color: #1a7f40;
+    border: 1px solid #1a7f40;
+    padding: 0px 4px 0 4px;
+    border-radius: 30px;
+    background-color: #1a7f401c;
+}
+
+
+.conteudo h2 {
+    font-size: 55px;
+    margin-bottom: 40px;
+    font-family: 'Raleway';
+}
+
+.conteudo h3 {
+    font-size: 25px;
+    margin-top: 15px;
+    font-family: 'Raleway';
+}
+
+.conteudo p {
+    font-size: 17px;
+}
+
+.conteudo ul {
+    padding-left: 20px;
+}
+
+/* Call to Action */
+.cta {
+    text-align: center;
+    padding: 80px 150px 80px 150px;
+}
+
+.cta h3 {
+    font-size: 30px;
+    margin-bottom: 45px;
+    font-family: 'Raleway';
+}
+
+.botao {
+    display: inline-block;
+    background-color: #1a7f40;
+    color: #d0f2e1;
+    text-shadow: 0 0 4px #000000;
+    font-weight: bold;
+    padding: 15px 30px;
+    font-size: 18px;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.botao:hover {
+    background-color: #146b34;
+}
+
+/* Seção do Autor */
+.autor {
+    text-align: center;
+    padding: 80px 150px 80px 150px;
+}
+
+.autor h2 {
+    color: #fff;
+    font-size: 50px;
+    margin-bottom: 20px;
+    font-family: 'Raleway';
+}
+
+.autor p {
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.conteudo-detalhado {
+    padding: 80px 150px 80px 150px;
+    text-align: left;
+    background-color: #000;
+}
+
+.conteudo-detalhado h1 {
+  font-size: 40px;
+  color: #fff;
+  margin-bottom: 15px;
+  font-family: 'Raleway';
+}
+
+.conteudo-detalhado .descricao {
+  font-size: 20px;
+  color: #1a7f40;
+  margin-bottom: 15px;
+  font-family: 'Raleway';
+}
+
+.conteudo-detalhado h2 {
+    font-size: 23px;
+    color: #fff;
+    margin-bottom: 15px;
+    font-family: 'Raleway';
+}
+
+.conteudo-detalhado ul {
+    list-style-type: square;
+    margin-left: 30px;
+}
+
+.conteudo-detalhado li {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #ccc;
+}
+
+/* Guarantee Section */
+.guarantee {
+  color: white;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.guarantee .stars {
+    text-align: center;
+    margin: 20px 0;
+    font-size: 25px;
+    margin-bottom: 50px;
+    color: gold;
+}
+
+.guarantee .small-star {
+    font-size: 25px;
+}
+
+.guarantee .big-star {
+    font-size: 50px;
+}
+
+.guarantee h1 {
+  font-size: 70px;
+  letter-spacing: 8px;
+  font-weight: bold;
+  margin-bottom: 50px;
+}
+
+.guarantee h2 {
+  font-size: 30px;
+  margin-bottom: 40px;
+}
+
+.guarantee p {
+  font-size: 18px;
+  opacity: 0.8;
+}
+
+
+/* Pricing Section */
+.pricing {
+  background-color: #e69a1d;
+  padding: 60px 0 70px 0;
+  color: #fff;
+  text-align: center;
+  font-size: 20px;
+}
+
+.pricing .devices {
+  color: #fff;
+  text-align: center;
+  font-weight: 400;
+  font-size: 25px;
+}
+
+.devices .small {
+  font-size: 25px;
+  margin: 15px;
+}
+
+.devices .big {
+  font-size: 50px;
+  margin: 20px;
+}
+
+.pricing .subtitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.price-box {
+  background-color: #111;
+  color: white;
+  padding: 80px;
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: 4px;
+}
+
+.price-box .small-text {
+  font-size: 25px;
+  opacity: 0.7;
+}
+
+.price-box .price {
+  font-size: 80px;
+  font-weight: bold;
+  margin: 40px 0 40px;
+}
+
+.buy-button {
+  display: inline-block;
+  background-color: #1a7f40;
+  color: #d0f2e1;
+  text-shadow: 0 0 4px #000000;
+  padding: 15px 30px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  font-size: 18px;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.buy-button:hover {
+  background-color: #146b34;
+}
+
+.secure-text {
+  font-size: 20px;
+  margin-top: 20px;
+  opacity: 0.7;
+}
+
+
+/* FAQ Section */
+.faq {
+  padding: 100px;
+  text-align: left;
+}
+
+.faq .faq-item {
+  margin-bottom: 10px;
+}
+
+.faq-title {
+  font-size: 60px;
+  font-weight: bold;
+  padding-bottom: 30px;
+  font-family: 'Raleway';
+  padding-bottom: 40px;
+}
+
+.faq-question {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 15px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #555;
+  border-radius: 5px;
+  color: white;
+}
+
+.faq-question .arrow {
+  font-size: 13px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.faq-question.active .arrow {
+  transform: rotate(90deg);
+}
+
+.faq-question:hover {
+  background-color: #333;
+}
+
+/* Estilizando o conteúdo escondido */
+.faq-answer {
+  background-color: #1a1a1a;
+  padding: 15px;
+  display: none;
+  font-size: 16px;
+  color: #9de048;
+  text-align: left;
+  max-height: 0;
+  overflow: hidden; /* Esconde o conteúdo */
+  transition: max-height 0.5s ease-in-out, padding 0.3s ease-in-out;
+}
+
+.faq-answer ul, .faq-answer ol {
+  padding-left: 20px;
+}
+
+.faq-answer li {
+  margin-bottom: 5px;
+}
+
+/* Setinha do dropdown */
+.arrow {
+  font-size: 20px;
+  transition: transform 0.5s ease;
+}
+
+.open .arrow {
+  transform: rotate(180deg);
+}
+
+/* Codes Section */
+.codes {
+  padding: 40px;
+  text-align: left;
+}
+
+.codes .content {
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+.codes .terminal-title {
+    display: flex;
+    align-items: center;
+}
+
+.codes .title {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 30px;
+    text-align: left;
+    color: #4CAF50;
+    font-weight: bold;
+}
+
+.codes .terminal-icon i {
+  font-size: 3rem;
+  color: #4CAF50;
+}
+
+.codes .code-box {
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.codes .snippet {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ccc;
+  margin-bottom: 10px;
+  font-size: 25px;
+}
+
+.codes .snippet .arrow {
+    margin-right: 10px;
+    transition: transform 0.3s ease; /* Smooth rotation */
+}
+
+.codes .snippet.open .arrow {
+    transform: rotate(90deg); /* Rotate arrow down */
+}
+
+.codes .terminal {
+  background-color: #1e1e1e;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 0;
+  margin-top: 10px;
+  text-align: left;
+  position: relative;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+  font-family: "Courier New", monospace;
+  max-height: 0; /* Start collapsed */
+  overflow-y: auto;
+}
+
+/* When open, it expands */
+.codes .terminal.open {
+  height: 500px; /* Adjust depending on your content */
+  padding: 15px;
+}
+
+.codes .terminal pre,
+.codes .terminal code,
+pre[class*="language-"],
+code[class*="language-"] {
+    font-family: "Fira Code", "JetBrains Mono", "Courier New", monospace !important;
+    font-size: 14px !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    background-color: inherit;
+}
+
+.codes .copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #4CAF50; /* Green button */
+  color: #ffffff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.3s ease; /* Smooth hover effect */
+}
+
+.codes .download-btn {
+  position: absolute;
+  top: 10px;
+  right: 70px;
+  background-color: #4CAF50; /* Green button */
+  color: #ffffff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.3s ease; /* Smooth hover effect */
+}
+
+.codes .run-btn {
+    position: absolute;
+    top: 10px;
+    right: 170px;
+    background-color: #4CAF50; /* Green button */
+    color: #ffffff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background-color 0.3s ease; /* Smooth hover effect */
+  }
+
+.codes .copy-btn:hover {
+  background-color: #45a049; /* Darker green on hover */
+}
+
+
+
+
+
+
+
+.outros-conteudos {
+  padding: 50px;
+  background: #222;
+  color: white;
+  text-align: center;
+}
+
+.outros-conteudos h2 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+
+.conteudos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.conteudo-item {
+    background: #3333338c;
+    backdrop-filter: blur(3px);
+    padding: 20px;
+    border-radius: 8px;
+    text-align: left;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.conteudo-item p {
+    color: #aaa;
+    font-weight: 500;
+  }
+
+.conteudo-item a {
+  color: #1DB954;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.conteudo-item a:hover {
+  text-decoration: underline;
+}
+
+
+
+
+/* Estilos do modal */
+.conteudo-completo-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6); /* Fundo escuro translúcido */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    overflow: none;
+    z-index: 10;
+    transition: opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;
+}
+
+/* Quando ativo, o modal aparece */
+.conteudo-completo-container.ativo {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Corpo do modal - texto sobreposto */
+.conteudo-completo {
+    background: rgba(255, 255, 255, 0.1); /* Fundo transparente */
+    color: #fff; /* Texto branco */
+    padding: 30px;
+    width: 100%;
+    border-radius: 10px;
+    text-align: left;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    height: 100%;
+    overflow-y: auto;
+    transition: transform 0.3s ease-in-out;
+    backdrop-filter: blur(15px); /* Efeito de desfoque no fundo */
+}
+
+/* Botão de fechar */
+.fechar-conteudo {
+    position: fixed;
+    font-weight: bold;
+    font-size: 25px;
+    z-index: 9999;
+    top: 30px;
+    right: 30px;
+    font-size: 24px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: white;
+}
+
+.fechar-conteudo:hover {
+    color: #fcd913;
+}
+
+/* Bloqueia a rolagem da página ao abrir o modal */
+body.modal-aberto {
+    overflow: hidden;
+}
+
+/* Ajusta o estilo do conteúdo no modal */
+.conteudo-completo h3 {
+    font-size: 20px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.conteudo-completo p, li {
+    color: #ccc;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.conteudo-oculto {
+  display: none;
+}
+
+
+
+
+.conteudos-ocultos {
+    text-align: center;
+    color: white;
+    padding: 15px;
+    margin-top: 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.conteudos-ocultos h1, h2 {
+  color: #4CAF50;
+  margin: 20px 0 10px 0;
+}
+.conteudos-ocultos h1 {
+  margin: 0 0 20px 0;
+  color: #fff;
+  font-size: 35px;
+}
+.conteudos-ocultos p {
+    line-height: 2;
+    font-weight: 400;
+    color: #e9e9e9;
+}
+.conteudos-ocultos ul {
+    padding-left: 40px;
+    color: #e9e9e9;
+}
+.conteudos-ocultos .highlight {
+    width: fit-content;
+    background: #4c6aaf;
+    margin: 8px 0px 8px 0px;
+    padding: 5px 16px 5px 16px;
+    border-radius: 5px;
+}
+
+
+
+
+.split-screen {
+    display: flex;
+    width: auto;
+    height: 500px;
+}
+.code-container, .video-container {
+    width: 75%;
+    overflow: auto;
+    overflow: hidden;
+}
+.code-container {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    font-family: monospace;
+}
+.video-container video {
+    width: 35%;
+    height: 100%;
+}
+
+
+
+
+/* Responsividade para telas menores */
+@media (max-width: 1024px) {
+  header {
+      flex-direction: column;
+      text-align: center;
+      padding: 50px 20px;
+  }
+
+  .logo img {
+      width: 50%;
+      margin-bottom: 20px;
+  }
+
+  .conteudo, .cta, .autor, .conteudo-detalhado, .faq {
+      padding: 40px 80px 40px 80px;
+  }
+
+  .conteudo p, .conteudo-detalhado p, .faq-question, .faq-answer {
+      font-size: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .logo img {
+      width: 60%;
+  }
+
+  .conteudo, .cta, .autor, .conteudo-detalhado, .faq {
+      padding: 40px 80px 40px 80px;
+  }
+
+  .conteudo h2, .autor h2, .cta h3, .conteudo-detalhado h1, .faq-title {
+      font-size: 40px;
+      margin-bottom: 30px;
+  }
+
+  .pricing {
+      padding: 20px 30px 30px 30px;
+  }
+
+  .price-box {
+      padding: 40px;
+  }
+
+  .price-box .price {
+      font-size: 50px;
+  }
+
+  .conteudos-grid {
+      grid-template-columns: 1fr;
+  }
+
+  .codes {
+      margin: 5px -60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo img {
+      width: 50%;
+  }
+
+  header h1 {
+      font-size: 24px;
+  }
+
+  header .codes-button {
+    /* top: 290px; */
+  }
+
+  .conteudo, .cta, .autor, .conteudo-detalhado, .faq, .outros-conteudos {
+      padding: 20px 40px 20px 40px;
+  }
+
+  .pricing {
+      padding: 20px 30px 30px 30px;
+  }
+
+  .conteudo h2, .autor h2, .cta h3, .conteudo-detalhado h1, .faq-title {
+      font-size: 30px;
+      margin-bottom: 15px;
+  }
+
+  .conteudo p, .conteudo-detalhado p, .faq-question, .faq-answer {
+      font-size: 14px;
+  }
+
+  .guarantee h1 {
+      font-size: 50px;
+  }
+
+  .price-box {
+      padding: 30px;
+  }
+
+  .price-box .price {
+      font-size: 40px;
+  }
+
+  .conteudos-grid {
+      grid-template-columns: 1fr;
+  }
+
+  .codes .title {
+      font-size: 25px;
+  }
+
+  .codes {
+      margin: 5px -60px;
+  }
+}
+
+
+
+body::-webkit-scrollbar {
+    width: 6px;
+}
+
+body::-webkit-scrollbar-track {
+    background: #2c2c2c;
+    border-radius: 10px;
+}
+
+body::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+body::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+
+.conteudo-completo::-webkit-scrollbar {
+    width: 6px;
+}
+
+.conteudo-completo::-webkit-scrollbar-track {
+    background: #2c2c2c;
+    border-radius: 10px;
+}
+
+.conteudo-completo::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.conteudo-completo::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+
+
+
+.codes .terminal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.codes .terminal::-webkit-scrollbar-track {
+  background: #2c2c2c;
+  border-radius: 10px;
+}
+
+.codes .terminal::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.codes .terminal::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+
+.leitor::-webkit-scrollbar {
+  width: 6px;
+}
+
+.leitor::-webkit-scrollbar-track {
+  background: #2c2c2c;
+  border-radius: 10px;
+}
+
+.leitor::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.leitor::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+
+
+a {
+    color: inherit; /* Remove a cor padrão dos links e deixa herdado */
+    text-decoration: none; /* Remove o sublinhado padrão */
+}
+a:hover {
+    text-decoration: none; /* Adiciona sublinhado ao passar o mouse */
+}

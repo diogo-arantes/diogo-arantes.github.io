@@ -1,19 +1,18 @@
 bloqueado: Nesta página o player do YouTube é bloqueado. O link funciona na versão do jogo hospedada no seu site.
 inválido: Não reconheci esse link. Copie o endereço do vídeo, como youtube.com/watch?v=… ou youtu.be/…
-ids ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', None]
-toques: 117 bpm | 24 toques. Ótimo
-guardada: ['menu', 'Canção de Teste (Clipe)', 117, 95, 'erro da grade ms: início 7 fim 7', 'um certo: -2', '▶ Canção de Teste (Clip…']
-esperando: [True, '0.50']
-relógio x vídeo (ms): ['-13', '-11', '-1']
-player no jogo: [356, 200, 'none']
-pausa segura: [6.33, 6.32, 6.33, 6.32]
-voltou: ['jogando', '-0.013']
-fim: ['fim', True, False]
-menu: ['menu', '', 'block', '\n          \n            \n            \n            Som']
-volta à fase: ['Centro', True]
-campanha: ['centro2', 'litoral1', 11]
-livre: 0
-recarregou: ['Canção de Teste (Clipe)', 117]
-127.0.0.1 - - [29/Dec/2026 12:28:36] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [29/Dec/2026 12:29:09] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [29/Dec/2026 12:30:18] "GET /index.html HTTP/1.1" 200 -
+ids ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', None]
+procurou: ['Banda Azul - Noite Alta'] | Ritmo encontrado: 148 bpm. Na primeira corrida, toque 8 vezes junto com a música para acertar a largada.
+em silêncio: [0, 'permissões 0', 'bpm 148', 'afinada false']
+toques: ['video', 'Entre no ritmo', 'toque aqui, no ritmo', '8']
+tocou 8 vezes
+grade: {'bpm': 148, 'erro_ms_comeco': 11, 'erro_ms_fim': 11, 'um_certo': True}
+relógio x vídeo (ms): -4
+vídeo à vista: ['0', False]
+pausa segura: True
+voltou: ['jogando', True]
+fim: ['fim', False]
+de novo sem toques: True
+recarregou: ['Banda Azul - Noite Alta (Official Video)', 148, True]
+desconhecida: Não achei o ritmo pelo título. Na primeira corrida, toque 24 vezes junto com a música e ele fica pronto.
+tocou 24 vezes
+bpm achado: 117

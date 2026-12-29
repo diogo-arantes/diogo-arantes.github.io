@@ -30,16 +30,6 @@ const ALTURA = 4;
 const CARGAS = 3; // segundos; metros; voos guardados
 const VALE = { perfeito: 100, bom: 60, cedo: 15, erro: 0 };
 /** Quanto o cerco de 1, 2 ou 3 viaturas aproxima a polícia. */ const PRESSAO = [0, 0.7, 0.95, 1.1];
-/** Notas do fim da corrida, da melhor para a pior: [precisão mínima em %, nome]. */ export const NOTAS =
-  /** @type {[number,string][]} */ ([
-    [95, 'Si'],
-    [88, 'Lá'],
-    [80, 'Sol'],
-    [70, 'Fá'],
-    [60, 'Mi'],
-    [45, 'Ré'],
-    [0, 'Dó']
-  ]);
 const PESO = { perfeito: 1, bom: 0.7, cedo: 0.25, erro: 0 };
 export const Partida = class {
   /** @param {Musica} musica @param {Pista} pista @param {Regua} regua @param {Fase} fase @param {Carro} carro @param {(a:Aviso)=>void} avisar */
@@ -199,10 +189,6 @@ export const Partida = class {
       n += this.conta[k];
     }
     return n ? s / n : 1;
-  }
-  get nota() {
-    const p = this.precisao;
-    return NOTAS.find(n => p * 100 >= n[0])[1];
   }
   /** @returns {number} progresso da missão, na mesma unidade da meta */
   get progresso() {

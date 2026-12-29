@@ -57,7 +57,7 @@ export function dizer(txt, sub, c) {
   }
   e.style.color = c;
   const fino = innerWidth < 700 && innerHeight > 560,
-    base = `translate(-50%,-100%) translate(${fino ? innerWidth / 2 : Math.max(320, Math.min(innerWidth - 400, a.x)).toFixed(0)}px,${(fino ? (jogo.musica.video && G.verVideo ? 450 : 262) : Math.min(innerHeight - 14, a.y + 34)).toFixed(0)}px)`;
+    base = `translate(-50%,-100%) translate(${fino ? innerWidth / 2 : Math.max(320, Math.min(innerWidth - 400, a.x)).toFixed(0)}px,${(fino ? 262 : Math.min(innerHeight - 14, a.y + 34)).toFixed(0)}px)`;
   anim?.cancel();
   anim = e.animate(
     [

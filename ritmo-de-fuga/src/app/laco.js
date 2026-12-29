@@ -3,12 +3,12 @@
  * Garante: o tempo da partida vem sempre de `Som.tempo()`; a imagem é desenhada um quadro à frente.
  * Nunca: trata entrada fora de `lerControle`.
  */
-import { $, G, cobre, filme, jogo, mundo, noMenu, salvar } from './estado.js';
+import { $, G, filme, jogo, mundo, noMenu, salvar } from './estado.js';
 import { atualizarPainel } from './painel.js';
 import { desenharOnda } from './batida.js';
 import { lerControle } from './entrada.js';
 import { pausar } from './partida.js';
-import { telaDoMenu, vitrine } from './menu.js';
+import { recuar, vitrine } from './menu.js';
 import { marcarPontos } from '../compartilhar/marcos.js';
 import { vibrarNoRitmo } from './audio.js';
 
@@ -22,14 +22,14 @@ const pulsar = (b, t) => {
   const x = (Math.max(0, t) * jogo.musica.bpm) / 60;
   for (let i = 0; i < 8; i++) b[i] = 0.3 + 0.5 * Math.exp(-3 * ((x * (i % 3 ? 2 : 1) + i * 0.25) % 1));
 };
-/** Diz o que o vídeo está esperando; ele só fica clicável quando a pessoa precisa apertar o play. @param {number} t */
-function avisarVideo(t) {
+/** Diz o que a música do YouTube está esperando. */
+function avisarVideo() {
   const { aviso, pesado } = jogo.som,
     pede = aviso?.tipo === 'play';
   $('espera').hidden = !aviso;
   if (aviso) {
     const frase = pede
-      ? 'Esperando o vídeo começar. Se não andar, aperte o play nele.'
+      ? 'Toque na tela para soltar a música'
       : aviso.tipo === 'voltando'
         ? `Voltando em ${aviso.n}`
         : 'Carregando a música';
@@ -38,8 +38,6 @@ function avisarVideo(t) {
     $('esperaB').parentElement.hidden = aviso.tipo !== 'carregando';
     if (aviso.tipo === 'carregando') $('esperaB').style.transform = `scaleX(${aviso.parte.toFixed(3)})`;
   }
-  $('video').classList.toggle('anda', !pede && (t > 0.5 || !!aviso));
-  $('video').classList.toggle('preso', pede);
   // o vídeo parou com trecho de sobra já baixado: alivia a imagem até o fim da visita
   if (pesado) {
     jogo.som.pesado = 0;
@@ -75,7 +73,7 @@ export function quadro(agora) {
   } else {
     let t;
     if (jogo.P.acabou) {
-      if (!jogo.P.fugiu) jogo.ritmoLivre = Math.max(0, jogo.ritmoLivre - dt * 0.75);
+      jogo.ritmoLivre = jogo.P.fugiu ? mundo.final.ritmo : Math.max(0, jogo.ritmoLivre - dt * 0.75);
       jogo.tLivre += dt * jogo.ritmoLivre;
       t = jogo.tLivre;
     } else {
@@ -85,7 +83,7 @@ export function quadro(agora) {
       if (jogo.estado === 'jogando' && t > 0) vibrarNoRitmo(t, jogo.P.noRefrao || !!jogo.P.chefe || jogo.P.emFebre);
       if (jogo.musica.video) pulsar(mundo.bandas, t);
       else jogo.som.bandas(mundo.bandas);
-      if (jogo.musica.video) avisarVideo(t);
+      if (jogo.musica.video) avisarVideo();
     }
     mundo.quadroEm(jogo.P.acabou ? t : t + Math.min(dt, 0.017), dt, jogo.P);
     if (jogo.estado === 'jogando') atualizarPainel(t); // desenha um quadro à frente: é quando a imagem aparece
@@ -116,7 +114,7 @@ export function iniciar() {
     ultimo = performance.now();
   });
   new ResizeObserver(() => {
-    mundo.recuo = cobre(jogo.estado === 'garagem' ? 'baseG' : telaDoMenu()) || mundo.recuo;
+    if (noMenu()) recuar();
     mundo.medir();
   }).observe($('tela'));
 }

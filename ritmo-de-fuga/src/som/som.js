@@ -8,7 +8,26 @@ import { sorteio } from '../nucleo/sorteio.js';
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 /** Segundos da contagem enquanto baixa; some quando o vídeo já está pronto da partida anterior. */ const CONTAGEM = 5;
 /** Segundos baixados antes de voltar, se a rede falhar no meio. */ const RESERVA_MEIO = 12;
+/** Quanto a estrada acelera se a música acabar antes da chegada. */ const ARRANCADA = 1.3;
 /** Parada do player, em ms, que o relógio atravessa sem congelar o jogo. */ const SOLUCO = 160;
+/** Segundo em que a música se cala de vez: depois dele só resta silêncio até `duracao`. @param {Musica} m */
+const calaEm = m => {
+  if (m.cala !== undefined) return m.cala;
+  if (!m.audio) return (m.cala = m.notas.reduce((f, n) => Math.max(f, n.t + n.dur + 0.4), 0) || m.duracao);
+  const a = m.audio.getChannelData(0),
+    fs = m.audio.sampleRate,
+    w = Math.round(fs / 10),
+    forca = i => {
+      let s = 0;
+      for (let k = i; k < i + w && k < a.length; k += 4) s += a[k] * a[k];
+      return Math.sqrt((s * 4) / w);
+    };
+  let pico = 0;
+  for (let i = 0; i < a.length; i += w * 7) pico = Math.max(pico, forca(i));
+  let i = a.length - w;
+  while (i > 0 && forca(i) < pico * 0.035) i -= w;
+  return (m.cala = Math.min(m.duracao, (i + w) / fs));
+};
 export const Som = class {
   /** @param {BaseAudioContext} [ctx] permite renderizar offline nos testes */
   constructor(ctx) {
@@ -134,6 +153,10 @@ export const Som = class {
     this.tocando = true;
     this.ultimo = desde - espera;
     this.guia = null;
+    /** a música acabou e o carro arranca até a chegada */ this.arrancada = false;
+    this.cala = musica.video ? Infinity : calaEm(musica);
+    /** quanto a música está aberta, 0 a 1: sobe com acertos; fora da corrida toca inteira */ this.brio = volume < 1 ? 1 : 0.5;
+    this.escorrega = 0;
     this.visto = performance.now();
     this.mesa = c.createGain();
     if (volume < 1) {
@@ -142,7 +165,7 @@ export const Som = class {
     }
     this.filtro = c.createBiquadFilter();
     this.filtro.type = 'lowpass';
-    this.filtro.frequency.value = 19000;
+    this.filtro.frequency.value = this.#aberto();
     // cadeia final: abafador, passa-altas (tensão antes da queda) e reforço de graves e brilho (febre)
     this.alta = c.createBiquadFilter();
     this.alta.type = 'highpass';
@@ -287,6 +310,7 @@ export const Som = class {
   }
   /** Segundos da música que o jogador está ouvindo agora (suavizado entre blocos de áudio). */
   tempo() {
+    if (this.arrancada) return this.#arrancar();
     if (this.fita) return this.#tempoVideo();
     const c = this.ctx,
       ag = performance.now(),
@@ -295,7 +319,22 @@ export const Som = class {
     if (c.state !== 'running') return this.ultimo;
     const prev = this.ultimo + dt,
       erro = this.#bruto(ag) - prev;
-    return (this.ultimo = Math.abs(erro) > 0.08 ? prev + erro : Math.max(this.ultimo, prev + erro * 0.08));
+    this.ultimo = Math.abs(erro) > 0.08 ? prev + erro : Math.max(this.ultimo, prev + erro * 0.08);
+    if (this.tocando && this.ultimo > this.cala && this.ultimo < this.musica.duracao - 0.4) this.#calar();
+    return this.ultimo;
+  }
+  /** A música terminou e ainda há estrada: silencia o que sobrou e solta o relógio, mais rápido. */
+  #calar() {
+    this.arrancada = true;
+    if (this.fita) this.filme.parar();
+    else this.mesa?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+  }
+  #arrancar() {
+    const ag = performance.now(),
+      dt = (ag - this.visto) / 1000;
+    this.visto = ag;
+    if (this.parado || this.ctx.state !== 'running') return this.ultimo;
+    return (this.ultimo = Math.min(this.musica.duracao, this.ultimo + dt * ARRANCADA));
   }
   /** Relógio de vídeo: conta até a largada, espera o player andar e o segue sem saltos. */
   #tempoVideo() {
@@ -305,7 +344,10 @@ export const Som = class {
     this.visto = ag;
     if (this.parado || this.enchendo) return this.ultimo;
     if (ag < this.partida) return (this.ultimo = this.desde - (this.partida - ag) / 1000);
-    if (v.acabou) return (this.ultimo = this.musica?.duracao || this.ultimo);
+    if (v.acabou) {
+      this.#calar();
+      return this.ultimo;
+    }
     if (!v.andando) {
       this.travou = this.travou || ag;
       const ha = ag - this.travou;
@@ -363,7 +405,7 @@ export const Som = class {
     if (this.fita) {
       this.parado = false;
       this.travou = 0;
-      if (this.enchendo) return this.ctx.resume();
+      if (this.enchendo || this.arrancada) return this.ctx.resume();
       if (this.ultimo < this.desde) this.#largar((this.desde - this.ultimo) * 1000);
       else this.filme.continuar();
     }
@@ -371,7 +413,7 @@ export const Som = class {
   }
   /** @param {number} some segundos de fade */
   parar(some) {
-    this.tocando = false;
+    this.tocando = this.arrancada = false;
     clearInterval(this.relogio);
     if (this.fita) {
       this.fita = false;
@@ -401,14 +443,45 @@ export const Som = class {
       some * 1000 + 80
     );
   }
-  /** Abafa a música por um instante após um erro. */
-  abafar() {
-    if (!this.mesa) return;
-    const f = this.filtro.frequency,
-      t = this.ctx.currentTime;
+  /** Corte do filtro para o brio atual: sem brio a música soa abafada, com brio cheio soa inteira. */
+  #aberto() {
+    return 2600 * 7.6 ** Math.min(1, this.brio * 1.15);
+  }
+  /** Os gestos mexem na música: cada acerto a abre mais um pouco, com um sopro de brilho; o perfeito vale o dobro. @param {boolean} perfeito */
+  abrir(perfeito) {
+    this.brio = Math.min(1, this.brio + (perfeito ? 0.07 : 0.035));
+    if (!this.mesa || this.arrancada) return;
+    const t = this.ctx.currentTime,
+      f = this.filtro.frequency;
     f.cancelScheduledValues(t);
-    f.setValueAtTime(420, t);
-    f.exponentialRampToValueAtTime(19000, t + 0.9);
+    f.setTargetAtTime(this.#aberto(), t, 0.05);
+    const b = this.brilho.gain,
+      base = this.febril ? 3.5 : 0;
+    b.cancelScheduledValues(t);
+    b.setTargetAtTime(base + (perfeito ? 5 : 2.5), t, 0.008);
+    b.setTargetAtTime(base, t + 0.05, 0.09);
+  }
+  /** O erro abafa e afunda a música por um instante; ela volta menos aberta do que estava. @param {boolean} [batida] bateu: afunda mais e demora mais */
+  abafar(batida = false) {
+    this.brio = Math.max(0.12, this.brio - (batida ? 0.3 : 0.16));
+    if (!this.mesa || this.arrancada) return;
+    const t = this.ctx.currentTime,
+      dura = batida ? 0.95 : 0.5,
+      f = this.filtro.frequency;
+    f.cancelScheduledValues(t);
+    f.setValueAtTime(batida ? 300 : 520, t);
+    f.exponentialRampToValueAtTime(this.#aberto(), t + dura);
+    if (!this.fonte) return;
+    // o disco escorrega: freia e depois recupera o mesmo tanto, para terminar no lugar certo da música
+    if (t < this.escorrega) return;
+    const p = this.fonte.playbackRate,
+      q = batida ? 0.13 : 0.065,
+      m = dura * 0.42;
+    this.escorrega = t + m * 2 + 0.02;
+    p.setValueAtTime(1, t);
+    p.linearRampToValueAtTime(1 - q, t + m * 0.5);
+    p.linearRampToValueAtTime(1 + q, t + m * 1.5);
+    p.linearRampToValueAtTime(1, t + m * 2);
   }
   /** Tira os graves aos poucos até a queda e devolve tudo, com impacto, no instante exato. @param {number} queda segundos da música @param {number} dur duração da tensão */
   tensao(queda, dur) {
@@ -448,6 +521,7 @@ export const Som = class {
   }
   /** Liga ou desliga o reforço da febre. @param {boolean} v */
   febre(v) {
+    this.febril = v;
     if (!this.mesa) return;
     const t = this.ctx.currentTime;
     this.corpo.gain.setTargetAtTime(v ? 4 : 0, t, 0.12);

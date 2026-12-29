@@ -1,0 +1,108 @@
+/* YOUTUBE — a tela do link e a dos toques. O player existe, mas nunca aparece. */
+#video {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 220px;
+  height: 200px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+#video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#yt {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--painel);
+  display: grid;
+  align-items: center;
+}
+#yt > div {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 28px max(4vw, 18px);
+}
+#yt h2 {
+  font: italic 800 clamp(40px, 9vw, 68px)/0.95 var(--t);
+  margin-bottom: 16px;
+}
+#ytLinha {
+  display: flex;
+  gap: 14px;
+}
+#ytLink {
+  flex: 1;
+  min-height: 54px;
+  font:
+    600 17px Barlow,
+    sans-serif;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--papel);
+  color: var(--painel);
+}
+#ytLink::placeholder {
+  color: var(--painel);
+  opacity: 0.6;
+}
+#ytAbrir {
+  font-size: 25px;
+  min-height: 54px;
+  padding: 0 24px;
+}
+#yt[data-p='procurando'] :is(#ytLinha, #ytAviso) {
+  display: none;
+}
+#ytAviso {
+  margin-top: 14px;
+  font-size: 17px;
+  max-width: 36em;
+}
+#ytAviso:empty {
+  display: none;
+}
+#ytFalta {
+  font-weight: 600;
+  font-size: 20px;
+}
+#ytOuvindo .trilho {
+  height: 14px;
+}
+#ytBarra {
+  transition: transform 0.3s;
+}
+#ytBater {
+  width: 100%;
+  min-height: min(44dvh, 320px);
+  margin-top: 18px;
+  background: var(--papel);
+  color: var(--painel);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ytBater b {
+  font: italic 800 clamp(96px, 26vw, 150px)/0.86 var(--t);
+}
+#ytBater span {
+  font-weight: 600;
+  font-size: 19px;
+}
+#ytBater kbd {
+  margin-top: 8px;
+}
+#yt .acoes {
+  margin-top: 20px;
+  gap: 12px;
+}

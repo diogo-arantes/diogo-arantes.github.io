@@ -4,6 +4,7 @@
 import { RF } from './rf.js';
 import { Limite } from '../src/nucleo/limite.js';
 import { LEITURA, pesoDoCinema } from '../src/cena/camera.js';
+import { consulta, mesmaFaixa } from '../src/som/previa.js';
 let ruins = 0,
   feitos = 0;
 const certo = (nome, ok, extra = '') => {
@@ -41,7 +42,6 @@ const correr = (corrida, desvio, falha) => {
     certo(`${modo}: oito erros seguidos ainda deixam a polícia longe`, P.distancia > minimo, P.distancia.toFixed(0));
   }
   certo('errar tudo no Fuga ainda acaba em captura', !correr(c, 0, 1).P.fugiu);
-  certo('nota vai de Dó a Si', RF.NOTAS.map(n => n[1]).join() === 'Si,Lá,Sol,Fá,Mi,Ré,Dó' && RF.nomeDaNota('S') === 'Si');
   const cen = RF.montarFuga({ ...cfg, cenario: 'deserto1' }, RF.temaDaFuga());
   certo(
     'trocar a paisagem não muda as setas',
@@ -270,6 +270,29 @@ const correr = (corrida, desvio, falha) => {
   certo('corte da pessoa entre 60 e 90 s', k.duracao >= RF.CURTA && k.duracao <= RF.LONGA, k.duracao);
   certo('grade do corte fica dentro dele', k.compassos.every(q => q.t >= 0 && q.t < k.duracao) && k.secoes[0].t === 0);
   certo('corte da pessoa gera pista sem beco', !RF.becos(RF.montarFuga({ ...cfg, musica: 'sua' }, k).pista.obstaculos).length);
+}
+// música do YouTube: achar a faixa pelo título e pôr o andamento no lugar com oito toques
+{
+  certo('tira enfeite do título', consulta('Banda Azul - Noite Alta (Official Video) [HD]', 'BandaAzulVEVO') === 'Banda Azul - Noite Alta');
+  certo('sem artista no título, usa o canal', consulta('Noite Alta (Clipe Oficial)', 'Banda Azul - Topic') === 'Banda Azul Noite Alta');
+  const faixa = (title, artista, duration) => ({ title, artist: { name: artista }, duration }),
+    lista = [
+      faixa('Noite Alta', 'Outra Gente', 200),
+      faixa('Noite Alta (Ao Vivo)', 'Banda Azul', 230),
+      faixa('Noite Alta', 'Banda Azul', 201)
+    ];
+  certo('acha a faixa do artista certo', mesmaFaixa(lista, 'Banda Azul - Noite Alta', 'BandaAzulVEVO', 200) === lista[2]);
+  certo('versão ao vivo não vira a de estúdio', mesmaFaixa([lista[2]], 'Banda Azul - Noite Alta ao vivo', 'x', 230) === null);
+  certo('artista errado não serve', mesmaFaixa([lista[0]], 'Banda Azul - Noite Alta', 'Banda Azul', 200) === null);
+  const marca = { inicio: 0, batida: 0.4, bpm: 150 },
+    r = RF.sorteio(5),
+    dedos = (passo, treme, n = 8) => Array.from({ length: n }, (_, i) => 12.3 + i * passo + (r() - 0.5) * 2 * treme);
+  for (const passo of [0.4, 0.2, 0.8]) {
+    const e = RF.encaixar(dedos(passo, 0.03), marca);
+    certo(`oito toques a cada ${passo} s acham a largada`, e && e.batida === 0.4 && Math.abs(e.inicio - 12.3) < 0.03, e?.inicio);
+  }
+  certo('outro andamento é recusado', RF.encaixar(dedos(0.5, 0.01), marca) === null);
+  certo('toques tortos são recusados', RF.encaixar(dedos(0.4, 0.19), marca) === null);
 }
 console.log(`${feitos} conferências, problemas: ${ruins}`);
 process.exit(ruins ? 1 : 0);

@@ -6,8 +6,11 @@
  * Cor: tudo é linear e em HDR até o passo final, que aplica brilho, raios de sol, tom ACES e converte para sRGB.
  */
 import * as M from './modelos/index.js';
-import { CORES_ACAO, MOMENTOS, NOMES_COR, REGIOES } from './regioes.js';
+import { CORES_ACAO, MOMENTOS, NOMES_COR, REGIOES, URBANAS } from './regioes.js';
+import { montarFuturo } from './regiao-futuro.js';
+import { montarNeve } from './regiao-neve.js';
 import { D0, DP, FRENTE, G_FRAG, G_VERT, LUZES, LUZES_AMB, NB, passe } from './shaders.js';
+import { Final } from './final.js';
 import { Policia } from './policia.js';
 import { pesoDoCinema, posicionar } from './camera.js';
 import { ITENS } from '../jogo/catalogo.js';
@@ -18,8 +21,11 @@ import { sorteio } from '../nucleo/sorteio.js';
 const T = /** @type {any} */ (globalThis).THREE,
   cor = M.cor;
 
+/** Velocidade visual na largada (1 = 124 km/h) e quanto o nitro soma a ela. */ const LARGADA = 1.025,
+  NITRO = 0.34;
 /** Postes de luz: metros entre eles, em lados alternados, e distância da lâmpada ao eixo. */
-const POSTES = { centro: [17, 7], serra: [44, 6.6] };
+const POSTES = { centro: [17, 7], serra: [44, 6.6], futuro: [21, 7.2] };
+/** Cor da luz dos postes; as outras regiões usam a de sódio. */ const LUZ_POSTE = { futuro: [0.42, 0.85, 1] };
 export const Mundo = class {
   /** @param {HTMLCanvasElement} tela @param {HTMLElement} espelho elemento que marca a posição do retrovisor */
   constructor(tela, espelho) {
@@ -27,7 +33,7 @@ export const Mundo = class {
     this.espelho = espelho;
     this.calmo = false;
     this.verEspelho = false;
-    this.recuo = 0; /* px cobertos pela interface embaixo, no menu */
+    /** px cobertos pela interface no menu: embaixo e à direita */ this.recuo = this.recuoLado = 0;
     const r = (this.r = new T.WebGLRenderer({ canvas: tela, antialias: false, powerPreference: 'high-performance', stencil: false }));
     r.autoClear = false;
     this.hdr = !!r.extensions.get('EXT_color_buffer_float') || !!r.extensions.get('EXT_color_buffer_half_float');
@@ -60,6 +66,8 @@ export const Mundo = class {
       uCarroX: v(0),
       uLamp: v(0),
       uPoste: v(new T.Vector2()),
+      uPosteC: v(new T.Vector3(1, 0.68, 0.36)),
+      uFloco: v(0),
       uTempo: v(0),
       uBanda: v(new Float32Array(8)),
       uRuido: v(this.tx.ruido),
@@ -339,7 +347,7 @@ export const Mundo = class {
             float r=acos(clamp(s,-1.,1.)),px=fwidth(r);c+=vec3(1.,.72,.42)*sol*(1.-smoothstep(.034,.034+px*1.5+.001,r))*(9.*forca)*(1.-chuva)*(1.-.35*smoothstep(.0,.034,r));
             vec2 q=vec2(az*60.,el*60.),i=floor(q);float st=h2(i);vec2 f=fract(q)-.5-(vec2(h2(i+3.),h2(i+7.))-.5)*.7;c+=vec3(.8,.88,1.)*step(.93,st)*smoothstep(.09,.0,length(f))*noite*(1.-chuva)*(.5+.5*sin(tempo*3.+st*90.))*smoothstep(.12,.5,el)*1.4;
             {float lu=length(vec2(az+.62,(el-.30)));vec2 lp=vec2(az+.62,el-.30);float ld=smoothstep(.0215,.0195,lu)*smoothstep(.0205,.0225,length(lp-vec2(.0115,.006)));c+=vec3(1.,.95,.86)*ld*noite*(1.-chuva)*2.6;}
-            if(uFebre>.001){float n1=textureLod(ruido,vec2(az*.13+tempo*.016,tempo*.011),0.).r,n2=textureLod(ruido,vec2(az*.21-tempo*.021,.4+tempo*.013),0.).a,fi=.62+.38*sin(az*46.+n2*26.+tempo*2.2)*sin(az*19.-tempo*1.3);
+            if(uFebre>.001){float aw=mod(az+3.14159,6.28318)-3.14159;aw*=1.-smoothstep(1.9,3.14159,abs(aw));float n1=textureLod(ruido,vec2(aw*.13+tempo*.016,tempo*.011),0.).r,n2=textureLod(ruido,vec2(aw*.21-tempo*.021,.4+tempo*.013),0.).a,fi=.62+.38*sin(aw*46.+n2*26.+tempo*2.2)*sin(aw*19.-tempo*1.3);
               float b1=el-.05-n1*.34,b2=el-.16-n2*.42;vec3 au=uFebA*exp(-max(b1,0.)*7.)*smoothstep(-.03,.02,b1)*fi+uFebB*exp(-max(b2,0.)*5.5)*smoothstep(-.03,.025,b2)*(1.35-fi)+mix(uFebA,uFebB,.5)*.12;
               c=mix(c,c*vec3(.34,.3,.5)+au*(1.15+.55*uPulso),uFebre);}
             float w=fwidth(el);vec3 nv=mix(nev,nevSol,pow(max(s,0.),6.));nv=mix(nv,nv*.3+mix(uFebA,uFebB,.5+.5*sin(az*3.))*.3,uFebre*.85);for(int k=0;k<4;k++){float fk=float(k),h=crista(a+giro*(1.+fk*.12)+fk*3.7+20.,1.6+fk*.8,fk*.23+.05)*(.17-fk*.034)-.002;vec3 m=mix(serra*(.35+.3*max(s,0.)),nv,.62-fk*.16);m=mix(m,nv,smoothstep(.06,-.01,el)*.6);c=mix(c,m,1.-smoothstep(h-w,h+w,el));vec2 vq=vec2(az*170.,el*230.);float vh=h2(floor(vq)+fk*9.);c+=vec3(1.,.66,.3)*step(.965-.05*step(2.5,tipo),vh)*smoothstep(.42,.1,length(fract(vq)-.5))*step(el,h-.004)*step(.004,el)*step(.5,fk)*smoothstep(.35,.95,noite)*1.3;}
@@ -381,7 +389,7 @@ export const Mundo = class {
     this.escuro = Math.max(0, m - 2);
     u.forca.value = Math.min(1, 0.35 + mix('forca') * 0.28);
     U.uChuva.value = chuva;
-    const limpo = { litoral: 0.53, serra: 0.52, deserto: 0.56, centro: 0.51 }[this.fase.regiao];
+    const limpo = { litoral: 0.53, serra: 0.52, deserto: 0.56, centro: 0.51, neve: 0.5, futuro: 0.6 }[this.fase.regiao];
     u.cob.value = limpo + (0.28 - limpo) * chuva;
     U.uSolCor.value.copy(u.sol.value).multiplyScalar(forca);
     U.uNevoa.value.copy(u.nev.value).lerp(u.hor.value, 0.25).multiplyScalar(0.82);
@@ -394,8 +402,10 @@ export const Mundo = class {
       U.uNevoa.value.lerp(p, 0.6);
       U.uNevoaSol.value.lerp(cor('#ffb060'), 0.5);
     }
+    if (c === 'nevasca') U.uNevoa.value.lerp(cor('#c8d4e8'), 0.5);
     if (c === 'neblina') U.uNevoa.value.lerp(cor('#c9b8a4'), 0.35);
-    const ar = { '': 0.0021, neblina: 0.0115, poeira: 0.0085, chuva: 0.0045 }[c] * (this.fase.regiao === 'serra' && !c ? 1.15 : 1);
+    const ar =
+      { '': 0.0021, neblina: 0.0115, poeira: 0.0085, chuva: 0.0045, nevasca: 0.0078 }[c] * (this.fase.regiao === 'serra' && !c ? 1.15 : 1);
     U.uDens.value = ar + Math.max(0, 0.0045 - ar) * chuva;
     this.solL.color.copy(u.sol.value);
     this.solL.intensity = forca * 0.8;
@@ -459,6 +469,7 @@ export const Mundo = class {
       uRes: v(new T.Vector2(1, 1)),
       molhado: v(0),
       cidade: v(0),
+      nevada: v(0),
       falha: v(0),
       c0: C(),
       c1: C(),
@@ -469,7 +480,7 @@ export const Mundo = class {
       uniforms: this.uChao,
       extensions: { derivatives: true },
       vertexShader: `${G_VERT}varying float vX,vD,vS;varying vec3 vMv,vW,vN;void main(){vec4 w=vec4(position,1.);vX=w.x;vD=-w.z;vS=(vD-${FRENTE.toFixed(1)})/uK+uS;w.y=terra(vX,vS);vN=normalize(vec3(terra(vX-1.5,vS)-terra(vX+1.5,vS),3.,terra(vX,vS+1.5)-terra(vX,vS-1.5)));w.xy+=dobra(vD);vW=w.xyz;vec4 mv=viewMatrix*w;vMv=mv.xyz;gl_Position=projectionMatrix*mv;}`,
-      fragmentShader: `precision highp float;precision highp sampler2D;${G_FRAG}varying float vX,vD,vS;varying vec3 vMv,vW,vN;uniform sampler2D tab,uRefl;uniform float tw,bd,nitro,molhado,cidade,falha,uMar,uChuva,uReflOn;uniform vec2 uRes;uniform vec3 c0,c1,mt,ac;
+      fragmentShader: `precision highp float;precision highp sampler2D;${G_FRAG}varying float vX,vD,vS;varying vec3 vMv,vW,vN;uniform sampler2D tab,uRefl;uniform float tw,bd,nitro,molhado,cidade,nevada,falha,uMar,uChuva,uReflOn;uniform vec2 uRes;uniform vec3 c0,c1,mt,ac;
         vec4 le(float t){float f=max(0.,(t-(${T0}.))/${PASSO});float i=floor(f);vec4 a=texelFetch(tab,ivec2(int(mod(i,tw)),int(i/tw)),0),b=texelFetch(tab,ivec2(int(mod(i+1.,tw)),int((i+1.)/tw)),0);return mix(a,b,f-i);}
         float fx(float d,float h,float w){return 1.-smoothstep(h-w*.5,h+w*.5,abs(d));}
         void main(){float t=vS/${V}.;vec4 q=le(t);float b=q.y,ax=abs(vX),wx=fwidth(vX)*1.2,wd=fwidth(vD)*1.2,dist=length(vMv);vec3 V=normalize(cameraPosition-vW);vec2 pe=vec2(vX,vS);
@@ -498,6 +509,7 @@ export const Mundo = class {
           float db=(fract(b+.5)-.5)*bd,forte=step(mod(floor(b+.5),4.),.5);
           a=mix(a,tinta,fx(ax-1.7,.065,wx)*step(.5,fract(b))*gas);a=mix(a,tinta,fx(ax-5.25,.075,wx)*gas);a=mix(a,mix(vec3(.62,.6,.55),vec3(.7,.42,.05),0.)*.8,fx(db,mix(.09,.2,forte),wd)*gas*step(ax,5.2)*.45*exp(-dist*.012));
           float olho=exp(-pow((ax-1.7)*9.,2.)-db*db*7.)+exp(-pow((ax-5.55)*9.,2.)-db*db*7.);emi+=mix(vec3(1.,.72,.35),ac,.55)*olho*(.7+2.2*uPulso)*exp(-dist*.012);
+          if(nevada>.5){te=mix(te,vec3(.8,.86,.95),.72)*(.92+.16*n2.a);float lim=smoothstep(3.6,6.2,ax+(n2.r-.5)*3.4+(n3.a-.5)*.9),tri=smoothstep(.35,.8,abs(fract((vX+5.1)/3.4)-.5)*2.)*smoothstep(.5,.68,n1.r+(n3.g-.5)*.3);a=mix(a,vec3(.74,.8,.9)*(.85+.25*n3.a),clamp(lim+tri*.55,0.,.94));}
           al=mix(te,a,pista);
           // reflexo do céu e do sol no asfalto
           float poca=molhado*smoothstep(.5,.62,n1.r*.55+n2.r*.5);liso=mix(.35,mix(.7,1.,poca),molhado);vec3 Np=normalize(N+vec3((n4.g-.5),0.,(n4.a-.5))*.3*(1.-liso)*perto+vec3(n2.r-.5,0.,n2.a-.5)*.05*(1.-poca));
@@ -569,7 +581,7 @@ export const Mundo = class {
       alt = this.uC.solD.value.y,
       on = this.nivel
         ? Math.max(0, Math.min(1, (alt + 0.02) / 0.05)) *
-          { '': 1, neblina: 0.45, poeira: 0.5, chuva: 0 }[this.fase.clima] *
+          { '': 1, neblina: 0.45, poeira: 0.5, chuva: 0, nevasca: 0.4 }[this.fase.clima] *
           (1 - U.uChuva.value)
         : 0;
     U.uSombOn.value = on;
@@ -601,7 +613,7 @@ export const Mundo = class {
   /** Desenha a cena espelhada no plano da estrada; o chão usa o resultado como reflexo. */
   #refletir() {
     const u = this.uChao,
-      on = !this.nivel ? 0 : this.nivel > 1 && this.fase.regiao === 'centro' ? 1 : Math.min(1, u.molhado.value * 3);
+      on = !this.nivel ? 0 : this.nivel > 1 && URBANAS.includes(this.fase.regiao) ? 1 : Math.min(1, u.molhado.value * 3);
     u.uReflOn.value = on;
     if (on < 0.01) return;
     const W = this.rt.width >> 1,
@@ -617,7 +629,7 @@ export const Mundo = class {
     }
     u.uRefl.value = null;
     const r = this.r,
-      some = [this.mCeu, this.mChao, this.gotas, this.mira, ...this.hastes].map(m => [m, m.visible]),
+      some = [this.mCeu, this.mChao, this.gotas, this.flocos, this.mira, ...this.hastes].map(m => [m, m.visible]),
       s = this.U.uSombOn.value;
     for (const [m] of some) m.visible = false;
     this.U.uSombOn.value = 0;
@@ -924,12 +936,19 @@ export const Mundo = class {
   momento(tipo, t, dura) {
     this.momentoAtual = { tipo, t, dura };
   }
+  /** Material das peças vistas pelos dois lados. */
+  duasFaces() {
+    const m = this.#solido();
+    m.side = T.DoubleSide;
+    return m;
+  }
   /** Volta ao começo da mesma pista sem remontar a cena. */
   reiniciar() {
+    this.final.limpar();
     this.ch = null;
     this.tiros = [];
     for (const k in this.chefesM) this.chefesM[k].visible = false;
-    this.k = 0.85;
+    this.k = LARGADA;
     this.rumo = 0;
     this.x = 0;
     this.embalo = 0;
@@ -1005,6 +1024,26 @@ export const Mundo = class {
     this.gotas.frustumCulled = false;
     this.gotas.visible = false;
     this.cena.add(this.gotas);
+    // flocos: descem devagar, balançando, e passam pelo carro na velocidade da pista
+    const nf = 1700,
+      pf = new Float32Array(nf * 3);
+    for (let i = 0; i < nf; i++) pf.set([(r() - 0.5) * 44, r() * 16, r() * 60], i * 3);
+    const gf = new T.BufferGeometry();
+    gf.setAttribute('position', new T.BufferAttribute(pf, 3));
+    this.flocos = new T.Points(
+      gf,
+      new T.ShaderMaterial({
+        uniforms: { ...this.U, forca: { value: 0 }, alt: { value: 700 } },
+        transparent: true,
+        depthWrite: false,
+        vertexShader:
+          'uniform float uTempo,uS,uK,forca,alt;varying float a;void main(){vec3 p=position;float f=fract(p.x*7.31);p.x+=sin(uTempo*(.7+f)+p.z)*.7;p.y=mod(p.y-uTempo*(1.5+f*1.4),16.)-.4;p.z=9.-mod(p.z-uS*uK*.8,60.);vec4 m=viewMatrix*vec4(p,1.);a=(.35+.6*f)*smoothstep(-.8,-3.,m.z)*smoothstep(-52.,-34.,m.z)*step(fract(p.x*13.7+f),forca);gl_Position=projectionMatrix*m;gl_PointSize=a<=0.?0.:clamp((.05+.06*f)*alt/-m.z,1.2,16.);}',
+        fragmentShader:
+          'varying float a;uniform vec3 uAmb;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uAmb*1.5+.35,a*smoothstep(.5,.12,d));}'
+      })
+    );
+    this.flocos.frustumCulled = this.flocos.visible = false;
+    this.cena.add(this.flocos);
   }
 
   // ---------- montagem da fase ----------
@@ -1036,12 +1075,14 @@ export const Mundo = class {
     U.uFebB.value.copy(cor(R.febre[1]));
     h.bd.value = (60 / musica.bpm) * V;
     this.chuva = null;
-    h.cidade.value = fase.regiao === 'centro' ? 1 : 0;
+    h.cidade.value = URBANAS.includes(fase.regiao) ? 1 : 0;
+    h.nevada.value = U.uFloco.value = fase.regiao === 'neve' ? 1 : 0;
+    U.uPosteC.value.set(...(LUZ_POSTE[fase.regiao] || [1, 0.68, 0.36]));
     h.falha.value = fase.falha ? 1 : 0;
     U.uTerra.value = R.terra;
     U.uPoste.value.set(...(POSTES[fase.regiao] || [0, 0]));
     U.uMar.value = fase.regiao === 'litoral' ? 1 : 0;
-    this.uC.tipo.value = { litoral: 0, serra: 1, deserto: 2, centro: 3 }[fase.regiao];
+    this.uC.tipo.value = { litoral: 0, serra: 1, deserto: 2, centro: 3, neve: 1, futuro: 3 }[fase.regiao];
     const w = 512,
       alt = Math.ceil(pista.amostras / w) + 1,
       dados = new Float32Array(w * alt * 4);
@@ -1290,6 +1331,7 @@ export const Mundo = class {
     U.uBS.value = (60 / musica.bpm) * V;
     this.tun = tn ? [tn[0] * V, tn[1] * V] : null;
     this.pupila = 1;
+    this.final = new Final(this, fase.regiao, musica.duracao);
     this.#cenario(fase.regiao);
     // peças únicas presas a um ponto da estrada: bocas do túnel, turbos e radares
     this.marcos = [];
@@ -1305,7 +1347,9 @@ export const Mundo = class {
           litoral: ['#6a5148', '#66703a'],
           serra: ['#5c564c', '#45592f'],
           deserto: ['#a5583a', '#8a5a3c'],
-          centro: ['#5a5254', '#4a5a38']
+          centro: ['#5a5254', '#4a5a38'],
+          neve: ['#5c6780', '#e9f1fc'],
+          futuro: ['#2a2d44', '#343a5e']
         }[fase.regiao],
         g = M.portal(ro, ma),
         mt = this.#solido({ porS: false });
@@ -1329,7 +1373,7 @@ export const Mundo = class {
       return g;
     });
     this.#marcar();
-    this.k = 0.85;
+    this.k = LARGADA;
     this.rumo = 0;
     this.x = 0;
     this.embalo = 0;
@@ -1521,6 +1565,10 @@ export const Mundo = class {
     this.grupo.add(g);
     if (this.lanca.length) this.#marcar();
   }
+  /** Trem que vai e volta ao lado da pista. @param {any} geo @param {number} n vagões @param {number} x @param {number} y @param {number} ritmo */
+  #comboio(geo, n, x, y, ritmo) {
+    return { malha: this.#inst(geo, this.mSolido, n, this.grupo), n, x, y, ritmo };
+  }
   /** Cenário reciclável: cada camada é uma malha instanciada cujos elementos reaparecem à frente. */
   #cenario(id) {
     const L = (this.camadas = []),
@@ -1561,7 +1609,7 @@ export const Mundo = class {
       batS = (V * 60) / this.musica.bpm;
     const liso = this.#solido({ porS: true, plano: true }),
       povo = this.#solido({ porS: true, danca: true }),
-      urbano = id === 'centro',
+      urbano = URBANAS.includes(id),
       letra = (tex, br = 0.8) => this.#dobrar(new T.MeshBasicMaterial({ map: tex, color: new T.Color(br, br, br) }), { porS: true });
     const placa = (tipo, passo, x) => {
       const q = new T.PlaneGeometry(1.05, 1.05);
@@ -1607,6 +1655,10 @@ export const Mundo = class {
       );
     if (!urbano)
       camada([[M.baliza(), solido]], batS, (r, g) => [lado(g) * 6.7, 0, 0, 1], { luz: (x, S) => [x, 0.7, S, 1.4, 0.7, 0.25, 0.55] });
+    /** Nenhum salto de refrão passa por `S`: ali cabe algo por cima da pista. */
+    const livre = S => this.pista.quedas.every(q => S < q * V - 6 || S > (q + 1.8) * V);
+    this.trem = null;
+    const oficina = { camada, solido, liso, janelas: null, sombra, gente, letra, quadra, some, lado, dens, batS, livre };
     const capim = (x0, x1, passo, so = 0) =>
       camada([[M.capim(), fC]], passo * dens, (r, g) => [(so || lado(g)) * (x0 + r() ** 1.6 * (x1 - x0)), 0, r() * 6, 0.7 + r() * 0.9], {
         alcance: 320
@@ -1777,14 +1829,18 @@ export const Mundo = class {
       camada([[M.cataventoTorre(), solido]], 120, (r, g) => [lado(g) * (95 + r() * 60), -2, 0, 1]);
       camada([[M.cataventoPas(), solido]], 120, (r, g) => [lado(g) * (95 + r() * 60), -2, 0, 1], { gira: 1, seme: L.length - 1 });
       camada([[M.trilho(12), liso]], 12, () => [-24, 1, 0, 1], { liso: 1 });
-      this.trem = this.#inst(M.trem(), this.mSolido, 9, G);
+      this.trem = this.#comboio(M.trem(), 9, -24, 1.3, 0.11);
       camada([[M.posteFio(40), solido]], 40, () => [12.5, 0, 0, 1], { liso: 1 });
       camada([[M.balao(), solido]], 120, (r, g) => [lado(g) * (40 + r() * 70), 16 + r() * 26, r() * 6, 1.1 + r() * 0.5]);
       camada([[M.moita(), fF]], 7 * dens, (r, g) => [lado(g) * (8 + r() ** 2 * 36), 0, r() * 6, 0.45 + r() * 0.5]);
       capim(7, 18, 2.2);
     }
-    if (id !== 'deserto') this.trem = null;
-    if (urbano) {
+    if (id === 'neve') montarNeve(oficina);
+    if (id === 'futuro') {
+      montarFuturo({ ...oficina, janelas: this.#solido({ porS: true, janelas: true }) });
+      this.trem = this.#comboio(M.bala(), 7, -12.4, 9.8, 0.2);
+    }
+    if (id === 'centro') {
       const mPr = this.#solido({ porS: true, janelas: true }),
         pr = [[M.predio(0), mPr]],
         pr1 = [[M.predio(1), mPr]],
@@ -1819,9 +1875,8 @@ export const Mundo = class {
         { alcance: 360, luz: (x, S) => [x, 1, S, 2, 1.1, 0.4, 0.7] }
       );
       // sem passarela onde o grande salto levaria a câmera por dentro dela
-      const livre = g => this.pista.quedas.every(q => g * 260 + 120 < q * V - 6 || g * 260 + 120 > (q + 1.8) * V);
-      camada([[M.passarela(), solido]], 260, (r, g) => (livre(g) ? [0, 0, 0, 1] : some), { liso: 1, desl: 120 });
-      gente(260, (r, g) => (livre(g) ? [(r() - 0.5) * 9, 6.75, 0, 1] : some), 1);
+      camada([[M.passarela(), solido]], 260, (r, g) => (livre(g * 260 + 120) ? [0, 0, 0, 1] : some), { liso: 1, desl: 120 });
+      gente(260, (r, g) => (livre(g * 260 + 120) ? [(r() - 0.5) * 9, 6.75, 0, 1] : some), 1);
       for (let i = L.length - 4; i < L.length; i++) {
         L[i].liso = 1;
         L[i].desl = 120;
@@ -1919,11 +1974,14 @@ export const Mundo = class {
     const idx = Math.max(0, Math.min(P.amostras - 2, Math.floor((t - T0) / PASSO))),
       en = P.tabela[idx * 4 + 3],
       bat = P.tabela[idx * 4 + 1] + (P.tabela[idx * 4 + 5] - P.tabela[idx * 4 + 1]) * Math.min(1, (t - T0) / PASSO - idx);
+    this.final.quadro(S, dt, p.acabou && p.fugiu && !o.menu && !o.garagem ? t - p.t : -1, this.calmo);
+    const fecho = this.final.ativo ? this.final : null;
     const pulso = (1 - (bat - Math.floor(bat))) ** 3,
       nitro = p.emNitro ? 1 : 0,
       preso = p.acabou && !p.fugiu;
     this.embalo = suave(this.embalo, preso ? 0 : nitro ? 1.35 : Math.min(1, p.combo / 48), nitro ? 4 : 1.6);
-    this.k = suave(this.k, 0.82 + en * 0.2 + this.embalo * 0.42, 1.8);
+    // largada 25% mais rápida; o nitro também passa do que era em 25%
+    this.k = suave(this.k, LARGADA + en * 0.2 + Math.min(1, this.embalo) * 0.42 + nitro * NITRO, nitro ? 3.2 : 1.8);
     U.uS.value = S;
     U.uK.value = this.k;
     U.uPulso.value = pulso;
@@ -1942,7 +2000,7 @@ export const Mundo = class {
     this.nL = 0;
     const dob = U.uDobra.value,
       z0 = -D0 / DP,
-      amostra = (a, d) => a[Math.max(0, Math.min(P.amostras - 1, Math.round(((S + d / this.k) / V - T0) / PASSO)))];
+      amostra = (a, d) => a[Math.max(0, Math.round(((S + d / this.k) / V - T0) / PASSO))] || 0; // depois da fronteira a estrada é reta
     for (const s of [1, -1]) {
       let hx = 0,
         hy = 0,
@@ -1967,7 +2025,7 @@ export const Mundo = class {
     // o sol desce e a chuva vem e vai com a música; na garagem é sempre a hora da largada
     const hora = o.garagem ? 0 : t,
       chuva = o.garagem ? 0 : chuvaEm(this.fase, this.chuva, t);
-    this.uChao.molhado.value = o.garagem ? 0 : molhadoEm(this.fase, this.chuva, t);
+    this.uChao.molhado.value = o.garagem ? 0 : Math.max(this.fase.regiao === 'futuro' ? 0.42 : 0, molhadoEm(this.fase, this.chuva, t));
     if (!o.seco) {
       const [cedo, tarde] = this.fase.luz,
         m = luzEm(this.fase, hora, this.musica.duracao),
@@ -1993,7 +2051,7 @@ export const Mundo = class {
     this.x = suave(this.x, alvo, 17);
     this.vx = suave(this.vx, dt ? (this.x - xa) / dt : 0, 20);
     const der = p.derrapando ? (p.derrapando.acao === 'dir' ? 1 : -1) : 0,
-      y = o.menu ? Math.min(1.4, p.altura) : p.altura,
+      y = fecho ? fecho.altura : o.menu ? Math.min(1.4, p.altura) : p.altura,
       bx = p.rebaixo,
       ol = Math.min(1, (t - p.tOleo) / 0.9),
       furo = t - p.tFuro < 1.6 ? 1 : 0;
@@ -2004,6 +2062,7 @@ export const Mundo = class {
       -this.vx * 0.012 - this.giro + (ol < 1 ? (1 - (1 - ol) ** 2) * 6.283 : 0) + furo * Math.sin(t * 17) * 0.09,
       -this.vx * 0.006
     );
+    if (fecho) J.rotation.x = fecho.nariz;
     // voo do X: sobe de bico, dá um giro completo e desce reto; asas abertas só no ar
     const noCeu = p.emVoo && !o.garagem && !o.menu,
       sub = noCeu ? p.subida : 0;
@@ -2056,7 +2115,7 @@ export const Mundo = class {
     }
     J.sombra.position.set(0, 0.035 - y, 0.6);
     J.sombra.scale.setScalar(1 + y * 0.12);
-    J.visible = !(t - p.tBatida < 0.6 && Math.floor(t * 16) % 2 && !this.calmo && t > 0);
+    J.visible = !fecho?.some && !(t - p.tBatida < 0.6 && Math.floor(t * 16) % 2 && !this.calmo && t > 0);
     const tz = this.E.traseira,
       pos = (x, z) => {
         const c = Math.cos(J.rotation.y),
@@ -2089,7 +2148,7 @@ export const Mundo = class {
     if (bx > 0.5 && rnd() < dt * 120) this.faiscas(3, [this.x + (rnd() - 0.5) * 1.6, 0.1, 1.2], '#ffb347', 7);
     if (furo && rnd() < dt * 70) this.faiscas(2, [this.x - 0.8, 0.08, 1.3], '#ffcf8a', 6);
     if (ol < 1 && rnd() < dt * 40) this.fumaca(1, [this.x, 0.2, 0.5], 0.7, 1.4);
-    if (!o.menu && !o.garagem && this.fase.regiao !== 'centro' && this.uChao.molhado.value < 0.2 && rnd() < dt * 14 * this.k)
+    if (!o.menu && !o.garagem && !URBANAS.includes(this.fase.regiao) && this.uChao.molhado.value < 0.2 && rnd() < dt * 14 * this.k)
       this.fumaca(1, [this.x + (rnd() - 0.5) * 1.6, 0.15, 2.4], 0.55, 0.9);
 
     // festa: luz sob o carro, faíscas e feixes que varrem o céu na batida
@@ -2140,6 +2199,7 @@ export const Mundo = class {
     }
 
     this.policia.quadro({ t, dt, p, x: this.x, preso, some: !!(o.menu || o.garagem), calmo: this.calmo });
+    if (fecho) fecho.frear(this.policia.viaturas);
 
     // obstáculos
     const D = tt => (tt * V - S) * this.k + FRENTE,
@@ -2335,7 +2395,11 @@ export const Mundo = class {
           r();
           const [x, yy, giro, s, sy = s, sz = s] = L.poe(r, g),
             z = g * L.passo + (L.desl || 0) + (L.liso ? 0 : (r() - 0.5) * L.passo * 0.7);
-          const fora = L.zona ? z < L.zona[0] || z > L.zona[1] : !!this.tun && z > this.tun[0] - 5 && z < this.tun[1] + 5;
+          const c = this.final.corte,
+            fora = L.zona
+              ? z < L.zona[0] || z > L.zona[1]
+              : (!!this.tun && z > this.tun[0] - 5 - (L.comprido || 0) && z < this.tun[1] + 5) ||
+                (!!c && z > c[0] - (L.comprido || 0) && z < c[1]);
           (L.fora = L.fora || [])[j] = fora;
           if (fora) {
             o3.position.set(x, yy, z);
@@ -2390,18 +2454,22 @@ export const Mundo = class {
       m.position.z = -d;
     }
     if (this.trem) {
-      for (let i = 0; i < 9; i++) {
-        o3.position.set(-24, 1.3, -30 - Math.sin(t * 0.11) * 110 + i * 20.2);
+      const c = this.trem;
+      for (let i = 0; i < c.n; i++) {
+        o3.position.set(c.x, c.y, -30 - Math.sin(t * c.ritmo) * 110 + i * 20.2);
         o3.rotation.set(0, 0, 0);
         o3.scale.setScalar(this.tun && S > this.tun[0] - 160 && S < this.tun[1] + 120 ? 0 : 1);
         o3.updateMatrix();
-        this.trem.setMatrixAt(i, o3.matrix);
+        c.malha.setMatrixAt(i, o3.matrix);
       }
-      this.trem.instanceMatrix.needsUpdate = true;
+      c.malha.instanceMatrix.needsUpdate = true;
     }
     const dentro = !!this.tun && S > this.tun[0] - 6 && S < this.tun[1] - 4;
     this.pupila = this.calmo ? 1.2 : suave(this.pupila, dentro ? 1.75 : 1, dentro ? 1.6 : 2.4);
     this.gotas.visible = chuva > 0.01 && !dentro;
+    this.flocos.visible = U.uFloco.value > 0 && !dentro && !o.garagem;
+    this.flocos.material.uniforms.forca.value = this.fase.clima === 'nevasca' ? 1 : 0.34;
+    this.flocos.material.uniforms.alt.value = this.rt.height;
     U.uCarroX.value = this.x;
     U.uFarol.value = o.garagem ? 0 : Math.max(dentro ? 0.55 : 0, Math.max(0, noite - 0.15) * 0.9 + this.escuro * 1.1, chuva * 0.4);
     U.uLamp.value = Math.max(0, Math.min(1, (noite - 0.45) / 0.25)) * (0.75 + this.escuro * 0.45);
@@ -2445,6 +2513,7 @@ export const Mundo = class {
     this.tremor = Math.max(0, Math.min(1, this.tremor) - dt * 2.4);
     this.cine = this.calmo || o.menu || o.garagem || p.acabou ? 0 : pesoDoCinema(this.momentoAtual, t, p.proximaSeta(t));
     const vel = posicionar(c, this, t, p, pulso, o);
+    if (fecho) fecho.camera(c, this.x, this.w / this.h);
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
     c.matrixWorldInverse.copy(c.matrixWorld).invert();
@@ -2453,7 +2522,7 @@ export const Mundo = class {
     if (o.seco) return;
     const r = this.r,
       ver = this.verEspelho;
-    this.mira.visible = !o.menu && !o.garagem && !noCeu;
+    this.mira.visible = !o.menu && !o.garagem && !noCeu && !fecho;
     this.#sombrear();
     U.uAmb.value.lerp(U.uFebA.value, this.febre * 0.3);
     U.uAmbChao.value.lerp(U.uFebB.value, this.febre * 0.18);

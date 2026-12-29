@@ -1,32 +1,47 @@
-# YouTube com um player de mentira: relógio próprio, avisos a cada 250 ms, atraso para começar e anúncio
-import os
+# YouTube com player e catálogo de mentira: o ritmo sai do título, em silêncio, e oito toques acertam a largada
+import http.server,threading,functools,json,subprocess
 from playwright.sync_api import sync_playwright
-import sys,http.server,threading,functools
-MOCK="""(()=>{class Player{constructor(el,o){this.o=o;const f=document.createElement('iframe');f.srcdoc='<body style="margin:0;background:#234;color:#fff;font:20px sans-serif;display:grid;place-items:center;height:100vh">player de teste</body>';f.style.cssText='width:100%;height:100%;border:0';el.replaceWith(f);this.f=f;this.t=0;this.on=false;this.lido=0;window.__p=this;setInterval(()=>{this.lido=this.real()},250);setTimeout(()=>window.__erro?o.events.onError({data:window.__erro}):o.events.onReady({target:this}),120)}
-real(){return this.on?this.t+(performance.now()-this.em)/1000:this.t}st(s){this.s=s;this.o.events.onStateChange({data:s})}playVideo(){if(this.on||this.ind)return;this.ind=1;this.st(3);setTimeout(()=>{this.ind=0;this.em=performance.now();this.on=true;this.st(1)},window.__atraso??500)}pauseVideo(){if(this.on){this.t=this.real();this.on=false;this.st(2)}}seekTo(t){this.t=t;if(this.on)this.em=performance.now()}getCurrentTime(){return this.lido}getDuration(){return 95}getVideoData(){return{title:'Canção de Teste (Clipe)'}}setVolume(v){this.v=v}cueVideoById(){this.pauseVideo();this.t=0;this.st(5)}}
+MOCK="""(()=>{class Player{constructor(el,o){this.o=o;const f=document.createElement('iframe');f.srcdoc='<body style="background:#234">';el.replaceWith(f);this.t=0;this.on=false;this.lido=0;this.mudo=false;this.alto=0;window.__p=this;setInterval(()=>{this.lido=this.real();if(this.on&&!this.mudo&&this.v>0)this.alto++},100);setTimeout(()=>o.events.onReady({target:this}),120)}
+real(){return this.on?this.t+(performance.now()-this.em)/1000:this.t}st(s){this.s=s;this.o.events.onStateChange({data:s})}playVideo(){if(this.on||this.ind)return;this.ind=1;this.st(3);setTimeout(()=>{this.ind=0;this.em=performance.now();this.on=true;this.st(1)},300)}pauseVideo(){if(this.on){this.t=this.real();this.on=false;this.st(2)}}seekTo(t){this.t=t;if(this.on)this.em=performance.now()}getCurrentTime(){return this.lido}getDuration(){return 95}getVideoLoadedFraction(){return 1}getVideoData(){return this.on||this.t?{title:window.__titulo||'Banda Azul - Noite Alta (Official Video)',author:'BandaAzulVEVO'}:{title:''}}setVolume(v){this.v=v}mute(){this.mudo=true}unMute(){this.mudo=false}cueVideoById(){this.pauseVideo();this.t=0;this.st(5)}}
 window.YT={Player};setTimeout(()=>window.onYouTubeIframeAPIReady(),30)})()"""
-h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='publicar'); h.log_message=lambda *a:None; s=http.server.ThreadingHTTPServer(('127.0.0.1',8123),h); threading.Thread(target=s.serve_forever,daemon=True).start()
+BPM=148; Q=60/BPM; INI=1.3
+subprocess.run(['ffmpeg','-v','error','-y','-ss','31.37','-t','30','-i','musicas/retrovisor.mp3','-b:a','128k','/tmp/previa.mp3'],check=True)
+def catalogo(r):
+    from urllib.parse import urlparse,parse_qs
+    q=parse_qs(urlparse(r.request.url).query); pedidos.append(q['q'][0])
+    d=[{'id':1,'title':'Noite Alta','title_short':'Noite Alta','duration':95,'artist':{'name':'Banda Azul'},'preview':'https://previa.exemplo/p.mp3'}] if 'Noite Alta' in q['q'][0] else []
+    r.fulfill(body=f"{q['callback'][0]}({json.dumps({'data':d})})",content_type='text/javascript')
+pedidos=[]
+h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='publicar'); http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
+s=http.server.ThreadingHTTPServer(('127.0.0.1',8123),h); threading.Thread(target=s.serve_forever,daemon=True).start()
+TOCAR="""([q,ini,n])=>new Promise(ok=>{const r=RF.sorteio(4),des=()=>(r()-.5)*.05;let i=Math.ceil((__p.real()-ini)/q/4)*4,k=0,alvo=ini+i*q+des();const v=setInterval(()=>{if(__p.real()>=alvo){document.querySelector('#ytBater').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));i++;alvo=ini+i*q+des();if(++k>=n||RF.estado().estado!=='video'){clearInterval(v);ok(k)}}},1)})"""
+VER="[RF.estado().estado,document.querySelector('#ytTit').textContent,document.querySelector('#ytConta').textContent,document.querySelector('#ytNum').textContent]"
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    def abrir(w,h2,mock=True):
-        pg=b.new_page(viewport={'width':w,'height':h2}); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
-        pg.route('https://www.youtube.com/**',(lambda r:r.fulfill(body=MOCK,content_type='text/javascript')) if mock else (lambda r:r.abort())); pg.goto('http://127.0.0.1:8123/index.html',timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('#irLivre').click()"); return pg
-    pg=abrir(390,664,False); pg.click('#ytNovo'); pg.fill('#ytLink','https://youtu.be/dQw4w9WgXcQ'); pg.click('#ytAbrir'); pg.wait_for_timeout(600); print('bloqueado:',pg.inner_text('#ytAviso')); pg.fill('#ytLink','abc'); pg.click('#ytAbrir'); print('inválido:',pg.inner_text('#ytAviso')); pg.close()
-    pg=abrir(390,664); print('ids',pg.evaluate("['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3','https://m.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ','https://youtu.be/dQw4w9WgXcQ?si=x','https://youtube.com/shorts/dQw4w9WgXcQ','https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=1','https://exemplo.com'].map(RF.idDoVideo)"))
-    pg.evaluate("RF.estado().mundo.quadroEm=()=>{};RF.estado().mundo.ancora=()=>({x:100,y:100})"); pg.click('#ytNovo'); pg.fill('#ytLink','https://youtu.be/dQw4w9WgXcQ'); pg.click('#ytAbrir'); pg.wait_for_timeout(700); pg.screenshot(path='/tmp/y0.jpg',type='jpeg')
-    # toca no ritmo: 117 bpm, primeira batida em 1,30 s, com erro humano de ±22 ms
-    pg.evaluate("__p.playVideo()"); pg.wait_for_timeout(700)
-    pg.evaluate("""()=>new Promise(ok=>{const q=60/117;let i=2;const r=RF.sorteio(4),des=()=>(r()-.5)*.044;let alvo=1.3+i*q+des();i=Math.max(i,Math.ceil((__p.real()-1.3)/q/4)*4);alvo=1.3+i*q+des();let n=0;const k=setInterval(()=>{if(__p.real()>=alvo){document.querySelector('#ytBater').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));n++;i++;alvo=1.3+i*q+des();if(n>=24){clearInterval(k);ok()}}},1)})"""); print('toques:',pg.inner_text('#ytBpm'),'|',pg.inner_text('#ytConta')); pg.screenshot(path='/tmp/y1.jpg',type='jpeg'); pg.click('#ytUsar'); pg.wait_for_timeout(700)
-    print('guardada:',pg.evaluate("(()=>{const m=RF.estado().musica,q=60/117;const e=m.batidas.map(t=>{const d=(t-1.3)/q;return Math.abs(d-Math.round(d))*q*1000});return [RF.estado().estado,m.titulo,m.bpm,m.duracao,'erro da grade ms: início '+e[4].toFixed(0)+' fim '+e[e.length-1].toFixed(0),'um certo: '+(Math.round((m.batidas[0]-1.3)/q)%4),document.querySelector('#estante').textContent]})()"))
-    pg.evaluate("window.__atraso=1600"); pg.click('#fugir'); pg.wait_for_timeout(3200); print('esperando:',pg.evaluate("[document.querySelector('#espera').hidden,RF.estado().som.tempo().toFixed(2)]")); pg.wait_for_timeout(2500)
-    print('relógio x vídeo (ms):',pg.evaluate("()=>new Promise(ok=>{const v=[];const k=setInterval(()=>{v.push((RF.estado().som.tempo()-__p.real())*1000);if(v.length>80){clearInterval(k);v.sort((a,b)=>a-b);ok([v[0].toFixed(0),v[40].toFixed(0),v[80].toFixed(0)])}},40)})"))
-    r=pg.evaluate("()=>{const a=document.querySelector('#video').getBoundingClientRect();return [a.width,a.height,getComputedStyle(document.querySelector('#video')).pointerEvents]}"); print('player no jogo:',r); pg.screenshot(path='/tmp/y2.jpg',type='jpeg')
-    pg.click('#pausar'); pg.wait_for_timeout(500); t0=pg.evaluate("[__p.real(),RF.estado().som.tempo()]"); pg.wait_for_timeout(700); t1=pg.evaluate("[__p.real(),RF.estado().som.tempo()]"); print('pausa segura:',[round(v,2) for v in t0+t1]); pg.click('#voltar'); pg.wait_for_timeout(5000); print('voltou:',pg.evaluate("[RF.estado().estado,(RF.estado().som.tempo()-__p.real()).toFixed(3)]"))
-    pg.evaluate("__p.seekTo(93)"); pg.wait_for_timeout(1500); pg.evaluate("__p.pauseVideo();__p.st(0)"); pg.wait_for_timeout(4500); print('fim:',pg.evaluate("(P=>[RF.estado().estado,P.acabou,P.fugiu])((RF.jogo.filmando||{}).final||RF.estado().P)"))
-    pg.evaluate("document.querySelector('#outra').click()"); pg.wait_for_timeout(500); print('menu:',pg.evaluate("[RF.estado().estado,document.body.className,getComputedStyle(document.querySelector('#video')).display,document.querySelector('#topo .mudo').textContent]"))
-    pg.click('#prontas [data-m=fase]'); pg.wait_for_timeout(900); print('volta à fase:',pg.evaluate("[RF.estado().musica.titulo,RF.estado().som.tocando]"))
-    pg.click('#estante button'); pg.wait_for_timeout(300); print('campanha:',pg.evaluate("()=>{document.querySelector('#mapa [data-f=centro2]').click();const a=RF.estado().G.fase;document.querySelector('#campanha').click();return [a,RF.estado().G.fase,document.querySelectorAll('#mapa button:disabled').length]}")); pg.evaluate("document.querySelector('#livre').click()"); print('livre:',pg.evaluate("document.querySelectorAll('#mapa button:disabled').length"))
-    pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("document.querySelector('#irLivre').click()"); print('recarregou:',pg.evaluate("[RF.estado().musica.titulo,RF.estado().musica.bpm]"))
-    for i,(w,h2) in enumerate(((844,390),(1280,720))):
-        pg.set_viewport_size({'width':w,'height':h2}); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('#fugir').click()"); pg.wait_for_timeout(9000); pg.screenshot(path=f'/tmp/y{3+i}.jpg',type='jpeg'); pg.evaluate("document.querySelector('#pausar').click();document.querySelector('#sair').click()"); pg.wait_for_timeout(1500)
-    pg.close(); b.close()
+    c=b.new_context(viewport={'width':390,'height':664})
+    def abrir(mock=True):
+        pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
+        pg.route('https://www.youtube.com/**',(lambda r:r.fulfill(body=MOCK,content_type='text/javascript')) if mock else (lambda r:r.abort()))
+        pg.route('https://api.deezer.com/**',catalogo); pg.route('https://previa.exemplo/**',lambda r:r.fulfill(path='/tmp/previa.mp3',content_type='audio/mpeg',headers={'access-control-allow-origin':'*'}))
+        pg.add_init_script("window.__pedidos=0;for(const n of ['getDisplayMedia','getUserMedia'])navigator.mediaDevices[n]=()=>{__pedidos++;return Promise.reject(new Error('não'))}")
+        pg.goto('http://127.0.0.1:8123/index.html',timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};RF.estado().mundo.ancora=()=>({x:100,y:100});document.querySelector('#irLivre').click()"); return pg
+    def link(pg,l): pg.click('#ytNovo'); pg.fill('#ytLink',l); pg.click('#ytAbrir')
+    pg=abrir(False); link(pg,'https://youtu.be/dQw4w9WgXcQ'); pg.wait_for_timeout(700); print('bloqueado:',pg.inner_text('#ytAviso')); pg.fill('#ytLink','abc'); pg.click('#ytAbrir'); print('inválido:',pg.inner_text('#ytAviso')); pg.close()
+    pg=abrir(); print('ids',pg.evaluate("['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3','https://youtu.be/dQw4w9WgXcQ?si=x','https://youtube.com/shorts/dQw4w9WgXcQ','https://exemplo.com'].map(RF.idDoVideo)"))
+    link(pg,'https://youtu.be/dQw4w9WgXcQ'); pg.wait_for_timeout(250); pg.screenshot(path='/tmp/y0.jpg',type='jpeg')
+    pg.wait_for_function("RF.estado().estado==='menu'",timeout=30000); print('procurou:',pedidos,'|',pg.inner_text('#aviso'))
+    print('em silêncio:',pg.evaluate("[__p.alto,'permissões '+__pedidos,'bpm '+RF.jogo.guardada.marca.bpm,'afinada '+RF.jogo.guardada.afinada]"))
+    pg.wait_for_function("!document.querySelector('#fugir').disabled"); pg.click('#fugir'); pg.wait_for_function("__p.on",timeout=9000); pg.wait_for_timeout(300); print('toques:',pg.evaluate(VER)); pg.screenshot(path='/tmp/y1.jpg',type='jpeg')
+    print('tocou',pg.evaluate(TOCAR,[Q,INI,8]),'vezes'); pg.wait_for_function("RF.estado().estado==='jogando'",timeout=20000)
+    print('grade:',pg.evaluate("""([q,ini])=>{const m=RF.estado().musica,e=m.batidas.map(t=>{const d=(t-ini)/q;return Math.abs(d-Math.round(d))*q*1000});return {bpm:m.bpm,erro_ms_comeco:Math.round(e[4]),erro_ms_fim:Math.round(e[e.length-1]),um_certo:Math.round((m.batidas[0]-ini)/q)%4===0}}""",[Q,INI]))
+    pg.wait_for_function("RF.estado().som.tempo()>2",timeout=30000)
+    print('relógio x vídeo (ms):',pg.evaluate("()=>new Promise(ok=>{const v=[];const k=setInterval(()=>{v.push((RF.estado().som.tempo()-__p.real())*1000);if(v.length>80){clearInterval(k);v.sort((a,b)=>a-b);ok(Math.round(v[40]))}},40)})"))
+    print('vídeo à vista:',pg.evaluate("[getComputedStyle(document.querySelector('#video')).opacity,!!document.querySelector('#verVideo')]")); pg.screenshot(path='/tmp/y2.jpg',type='jpeg')
+    pg.click('#pausar'); pg.wait_for_timeout(500); a=pg.evaluate("[__p.real(),RF.estado().som.tempo()]"); pg.wait_for_timeout(700); print('pausa segura:',a==pg.evaluate("[__p.real(),RF.estado().som.tempo()]")); pg.click('#voltar'); pg.wait_for_timeout(5000); print('voltou:',pg.evaluate("[RF.estado().estado,Math.abs(RF.estado().som.tempo()-__p.real())<.12]"))
+    pg.evaluate("__p.seekTo(93)"); pg.wait_for_timeout(1500); pg.evaluate("__p.pauseVideo();__p.st(0)"); pg.wait_for_function("RF.estado().estado==='fim'",timeout=30000); print('fim:',pg.evaluate("[RF.estado().estado,RF.estado().P.fugiu]"))
+    pg.evaluate("document.querySelector('#deNovo').click()"); pg.wait_for_function("RF.estado().estado==='jogando'",timeout=20000); print('de novo sem toques:',pg.evaluate("document.querySelector('#yt').hidden"))
+    pg.reload(timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); print('recarregou:',pg.evaluate("[RF.estado().musica.titulo,RF.estado().musica.bpm,RF.jogo.guardada.afinada]"))
+    # título que o catálogo não conhece: vinte e quatro toques
+    pg.evaluate("window.__titulo='Ensaio de garagem 7'"); link(pg,'https://youtu.be/aaaaaaaaaaa'); pg.wait_for_function("RF.estado().estado==='menu'",timeout=30000); print('desconhecida:',pg.inner_text('#aviso'))
+    pg.wait_for_function("!document.querySelector('#fugir').disabled"); pg.click('#fugir'); pg.wait_for_function("__p.on",timeout=9000); pg.wait_for_timeout(300); print('tocou',pg.evaluate(TOCAR,[60/117,INI,24]),'vezes'); pg.wait_for_function("RF.estado().estado==='jogando'",timeout=20000); print('bpm achado:',pg.evaluate("RF.estado().musica.bpm"))
+    b.close()

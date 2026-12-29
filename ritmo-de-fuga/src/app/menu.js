@@ -7,11 +7,10 @@ import { $, G, carro, cobre, faseDe, jogo, liberada, mundo, noMenu, num, salvar,
 import { CARROS } from '../jogo/catalogo.js';
 import { CLIMA, NOVIDADE, TEXTO_MISSAO } from './textos.js';
 import { FASES, MODOS, regua } from '../jogo/fases.js';
-import { nomeDaNota } from '../dados/recordes.js';
 import { Partida } from '../jogo/partida.js';
 import { REGIOES } from '../cena/regioes.js';
 import { abrirGaragem } from './garagem.js';
-import { chaveRec, musicaDa, nomeDaMusica, usaSua, valendo, virarSorteio } from './musicas.js';
+import { chaveRec, musicaDa, usaSua, valendo, virarSorteio } from './musicas.js';
 import { PRONTAS } from '../musica/prontas.js';
 import { comecar, recomecar } from './partida.js';
 import { corridaDaPista, modoDaFuga } from './corrida.js';
@@ -41,12 +40,12 @@ export function pintar(fase = jogo.fase) {
   s.setProperty('--fb', c.febre[1]);
 }
 // ---------- menu ----------
-/** Ordem das regiões onde tudo está aberto. */ const VITRINE = ['centro', 'litoral', 'serra', 'deserto'];
+/** Ordem das regiões onde tudo está aberto. */ const VITRINE = ['centro', 'litoral', 'serra', 'deserto', 'neve', 'futuro'];
 /** O que cada quantidade de setas quer dizer, com o botão apertado. */
 const SETAS = {
-  0.5: 'Menos setas na pista: só as batidas mais fortes. Mais fácil.',
-  1: 'O jogo escolhe pela música: poucas setas nas partes calmas, mais no refrão.',
-  2: 'Mais setas na pista: quase toda batida vira uma curva. Mais difícil.'
+  0.5: 'Só as batidas mais fortes viram seta. Mais fácil.',
+  1: 'A música decide: poucas setas nas partes calmas, mais no refrão.',
+  2: 'Quase toda batida vira seta. Mais difícil.'
 };
 export function desenharMenu() {
   const fuga = G.rota === 'perfeita',
@@ -67,12 +66,10 @@ export function desenharMenu() {
     .join('');
   {
     const c = carro();
-    $('carroN').textContent = `${c.nome}, ${c.estilo.toLowerCase()}`;
     $('frotaM').innerHTML = CARROS.map(
       x => `<button data-c="${x.id}" aria-pressed="${x.id === c.id}" title="${x.dom}">${x.nome}</button>`
     ).join('');
   }
-  $('musicaT').textContent = `Música: ${nomeDaMusica()}`;
   $('prontas').innerHTML = [['sorteio', 'Aleatória'], ['fase', 'Tema da fase'], ...PRONTAS.map(p => ['p:' + p.id, p.nome])]
     .map(
       ([id, n]) =>
@@ -94,7 +91,8 @@ export function desenharMenu() {
   $('campanha').setAttribute('aria-pressed', String(!fuga && !G.livre));
   $('subir').textContent = jogo.estante.some(r => !r.video) ? 'Subir outro arquivo' : 'Subir arquivo';
   $('conferir').hidden = !usaSua();
-  $('conferir').textContent = jogo.guardada?.video ? 'Marcar batida' : 'Ajustar batida';
+  $('conferir').textContent = jogo.guardada?.video ? 'Acertar o ritmo' : 'Ajustar batida';
+  $('apagarSua').hidden = !usaSua();
   for (const b of $('setas').children) b.setAttribute('aria-pressed', String(+b.dataset.n === G.setas));
   const f = jogo.fase,
     m = musicaDa(f),
@@ -109,7 +107,7 @@ export function desenharMenu() {
       `${m.bpm} bpm, ${tempo(m.duracao)}`,
       novo && `Novo: ${novo}`,
       cl && cl[0].toUpperCase() + cl.slice(1),
-      rec && `Recorde ${num(rec.pontos)}${rec.nota ? ', nota ' + nomeDaNota(rec.nota) : ''}`
+      rec && `Recorde ${num(rec.pontos)}`
     ]
       .filter(Boolean)
       .join(' · ');
@@ -131,12 +129,19 @@ export function desenharMenu() {
   $('modos').innerHTML = Object.entries(MODOS)
     .map(([k, n]) => `<button data-d="${k}" aria-pressed="${k === modo}">${n}</button>`)
     .join('');
-  $('fugir').textContent = modo === 'passeio' ? 'Passear' : 'Fugir';
+  $('fugir').textContent = modo === 'passeio' ? 'Começar' : 'Fugir';
   $('setasT').textContent = SETAS[G.setas];
   $('saldo').textContent = num(G.fichas);
-  $('total').textContent = `${FASES.reduce((a, x) => a + [1, 2, 4].filter(b => (G.estrelas[x.id] || 0) & b).length, 0)}/36`;
+  $('total').textContent =
+    `${FASES.reduce((a, x) => a + [1, 2, 4].filter(b => (G.estrelas[x.id] || 0) & b).length, 0)}/${FASES.length * 3}`;
   desenharCasa();
-  if (jogo.estado === 'menu') mundo.recuo = cobre(telaDoMenu());
+  if (jogo.estado === 'menu') recuar();
+}
+/** Põe o carro no meio do que a interface deixa livre. */
+export function recuar() {
+  const lado = telaDoMenu() === 'base' && $('base').offsetLeft > 0;
+  mundo.recuo = jogo.estado === 'garagem' ? cobre('baseG') : lado ? 0 : cobre(telaDoMenu());
+  mundo.recuoLado = jogo.estado !== 'garagem' && lado ? innerWidth - $('base').offsetLeft : 0;
 }
 /** Ficha da Fuga Perfeita na tela de escolha. @param {Musica} m */
 function desenharFicha(m) {
@@ -149,8 +154,8 @@ export const telaDoMenu = () => ($('casa').hidden ? 'base' : 'casa');
 export function mostrarTela(qual) {
   $('casa').hidden = qual !== 'casa';
   $('base').hidden = qual !== 'base';
-  $('capa').classList.toggle('curta', qual === 'base');
-  $('menu').scrollTop = 0;
+  $('menu').classList.toggle('config', qual === 'base');
+  $('menu').scrollTop = $('opcoes').scrollTop = 0;
   desenharMenu();
 }
 /** Põe a música da vitrine para tocar perto do refrão e leva o motorista automático até o mesmo ponto. */
@@ -180,9 +185,8 @@ export function sintonizar() {
 }
 /** Na Fuga Perfeita a pista escolhida empresta só a paisagem. @returns {Fase} */
 const faseDaVitrine = () => (G.rota === 'perfeita' ? faseDaFuga(configDe({ cenario: G.fase })) : jogo.fase);
-/** Prepara a cena com um motorista automático ao fundo. */
-export function vitrine() {
-  const fase = faseDaVitrine();
+/** Prepara a cena com um motorista automático ao fundo. @param {Fase} [fase] outra pista, só para mostrar */
+export function vitrine(fase = faseDaVitrine()) {
   jogo.musica = musicaDa(jogo.fase);
   jogo.pista = gerarPista(jogo.musica, fase, 'fuga');
   jogo.P = new Partida(jogo.musica, jogo.pista, regua(1, 'passeio'), fase, carro(), () => {});
@@ -191,7 +195,7 @@ export function vitrine() {
   pintar(fase);
   mundo.carregar(jogo.musica, jogo.pista, fase, carro());
   mundo.verEspelho = false;
-  mundo.recuo = cobre(jogo.estado === 'garagem' ? 'baseG' : telaDoMenu());
+  recuar();
   jogo.tLivre = -1;
   jogo.ritmoLivre = 1;
   sintonizar();
@@ -201,8 +205,6 @@ const vitrineJa = () => setTimeout(() => noMenu() && vitrine(), 20);
 /** @param {boolean} [voltando] vem de uma corrida: o sorteio vira para a próxima música */
 export function irMenu(voltando = false) {
   clearTimeout(jogo.tarefaFim);
-  document.body.classList.remove('comvideo', 'temvideo');
-  $('video').className = '';
   jogo.som?.parar(0.4);
   jogo.ouvindo = null;
   jogo.som?.ctx.resume();

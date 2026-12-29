@@ -8,7 +8,6 @@ import { FASES, MODOS } from '../jogo/fases.js';
 import { abertos, andamento, cumpridos } from '../jogo/objetivos.js';
 import { ULTIMO, custo, experiencia, nivelDe, premioDo, subir, tituloDo } from '../jogo/carteira.js';
 import { anotarMarca } from '../dados/recordes.js';
-import { NOTAS } from '../jogo/partida.js';
 import { TEXTO_MISSAO } from './textos.js';
 import { esquentarVideo } from './youtube.js';
 import { dizer } from './painel.js';
@@ -19,6 +18,7 @@ import { mostrarCaixa } from './caixa.js';
 import { oferecerMedir } from './ajustes.js';
 import { tarjas } from './efeitos.js';
 import { vibrar } from './audio.js';
+import { DURA } from '../cena/final.js';
 import { jogarFuga } from './casa.js';
 
 /** O "quase" mais verdadeiro desta partida: [título, frase]. @param {boolean} fugiu @param {number} longe melhor tempo anterior @returns {[string,string]} */
@@ -26,15 +26,12 @@ function quase(fugiu, longe) {
   const seg = n => `${n} segundo${n === 1 ? '' : 's'}`,
     P = jogo.P,
     c = jogo.corrida,
-    falta = Math.max(1, Math.ceil(c.musica.duracao - P.t)),
-    pr = P.precisao * 100,
-    prox = NOTAS.filter(q => pr < q[0]).pop();
+    falta = Math.max(1, Math.ceil(c.musica.duracao - P.t));
   if (fugiu) {
     const m = c.fase.missao;
     if (c.tipo === 'pista' && c.modo !== 'passeio' && !P.missaoOk && m.tipo !== 'semBatida' && P.progresso >= m.meta * 0.75)
       return ['', `Faltou pouco para a missão: ${P.progresso} de ${m.meta}.`];
     if (P.conta.erro === 1) return ['', 'Um único erro separou você de uma corrida sem falhas.'];
-    if (prox && prox[0] - pr <= 4) return ['', `Faltou ${Math.ceil(prox[0] - pr)}% de precisão para a nota ${prox[1]}.`];
     return ['', ''];
   }
   const refrao = c.pista.quedas.find(v => v > P.t);
@@ -77,7 +74,7 @@ function premiar(fugiu) {
   else if (P.t > c.musica.duracao * 0.6) G.caixas++;
   const lugar = anotarMarca(G.quadro, k, {
     pontos: P.pontos,
-    nota: fugiu ? P.nota : '',
+    nota: fugiu ? 'chegou' : '',
     precisao: Math.round(P.precisao * 100),
     combo: P.maiorCombo,
     quando: Date.now()
@@ -126,7 +123,20 @@ export function terminar(fugiu) {
   const r = premiar(fugiu);
   prepararSorteio();
   dizer(!jogo.corrida.regua.policia ? 'Chegamos!' : fugiu ? 'Fronteira!' : 'Pego!', '', fugiu ? 'var(--acento)' : '#ff6a5e');
-  jogo.tarefaFim = setTimeout(() => mostrar(fugiu, r), fugiu ? 3000 : 1000);
+  const mostra = () => {
+    jogo.pularFim = null;
+    mostrar(fugiu, r);
+  };
+  jogo.tarefaFim = setTimeout(mostra, !fugiu ? 1000 : G.calmo ? 2200 : DURA * 1000);
+  const desde = performance.now();
+  // quem já viu a cena toca na tela e vai direto ao resultado
+  jogo.pularFim = fugiu
+    ? () => {
+        if (performance.now() - desde < 1100) return;
+        clearTimeout(jogo.tarefaFim);
+        mostra();
+      }
+    : null;
 }
 
 /** Resultado contra quem desafiou. @param {Corrida} c */
@@ -206,8 +216,6 @@ function mostrar(fugiu, r) {
   tarjas(false);
   $('fim').hidden = false;
   $('fim').scrollTop = 0;
-  $('nota').textContent = fugiu ? P.nota : 'X';
-  $('nota').style.color = fugiu ? '' : '#ff6a5e';
   const q = quase(fugiu, r.longeAntes);
   const policia = c.regua.policia,
     metros = Math.round(P.distancia);
@@ -279,6 +287,6 @@ function mostrar(fugiu, r) {
   oferecerMedir();
   $('proxima').hidden = !(campanha && fugiu && FASES[c.fase.nivel]);
   $('outra').textContent = 'Voltar';
-  $('deNovoT').textContent = policia ? 'Tentar de novo' : 'Passear de novo';
+  $('deNovoT').textContent = policia ? 'Tentar de novo' : 'De novo';
   $('deNovo').focus({ preventScroll: true });
 }

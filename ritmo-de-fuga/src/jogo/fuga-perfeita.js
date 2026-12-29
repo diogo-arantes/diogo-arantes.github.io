@@ -24,7 +24,8 @@ const TEMA = {
   forma: ['intro4', 'verso8', 'pre4', 'refrao8', 'pre4', 'refrao8', 'refrao4', 'saida2']
 };
 
-export const MUSICAS = [...PRONTAS.map(p => p.id), 'tema'];
+/** A posição nesta lista vai nos links de desafio: música nova entra sempre no fim. */
+export const MUSICAS = [...PRONTAS.slice(0, 5).map(p => p.id), 'tema', ...PRONTAS.slice(5).map(p => p.id)];
 /** @param {Partial<Config>} c @returns {Config} */
 export const configDe = c => ({ versao: VERSAO, musica: 'tema', semente: 0, modo: 'fuga', setas: 1, cenario: 'centro1', ...c });
 /** Identifica a configuração nos recordes: só resultados de mesma chave se comparam. @param {Config} c @param {string} [titulo] da música da pessoa */

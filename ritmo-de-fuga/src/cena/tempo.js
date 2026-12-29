@@ -6,7 +6,7 @@
  * @typedef {{de:number, ate:number}} Chuva  segundos da música em que a pancada começa e termina.
  */
 
-/** Chance de chover numa corrida, fora do deserto. */ const CHANCE = 0.5;
+/** Chance de chover numa corrida, fora do deserto e da neve. */ const CHANCE = 0.5;
 /** Segundos de uma pancada: de 27 a 33. */ const DURA = [27, 33];
 /** Segundos para a chuva engrossar e para parar. */ const VIRADA = 3.5;
 /** Segundos para o asfalto molhar e para secar. */ const MOLHA = 5,
@@ -18,7 +18,7 @@ const rampa = (a, b, v) => {
   return x * x * (3 - 2 * x);
 };
 /** Pode chover aos poucos aqui? No Temporal chove a pista inteira. @param {Fase} fase */
-export const podeChover = fase => fase.regiao !== 'deserto' && fase.clima !== 'chuva';
+export const podeChover = fase => !['deserto', 'neve'].includes(fase.regiao) && fase.clima !== 'chuva';
 /** Decide a pancada de uma corrida; null = tempo firme. @param {Fase} fase @param {number} duracao da música @param {()=>number} [sorte] @returns {Chuva|null} */
 export const sortearChuva = (fase, duracao, sorte = Math.random) => {
   if (!podeChover(fase) || sorte() >= CHANCE) return null;

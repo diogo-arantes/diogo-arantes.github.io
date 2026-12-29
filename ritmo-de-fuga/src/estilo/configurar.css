@@ -1,0 +1,293 @@
+/* CONFIGURAR — a tela de escolhas: a cena fica parada em cima, as opções rolam embaixo e o botão de começar não sai da tela. */
+#menu.config {
+  --cena: clamp(236px, 46dvh, 580px);
+  display: grid;
+  grid-template-rows: var(--cena) minmax(0, 1fr);
+  overflow: hidden;
+  pointer-events: none;
+}
+#menu.config #capa {
+  height: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(4vw, 12px) 0;
+}
+#menu.config :is(#base, #topo, #fechaBase) {
+  pointer-events: auto;
+}
+#menu.config #capa h1 {
+  display: none;
+}
+#fechaBase {
+  display: none;
+}
+.config #fechaBase {
+  display: inline-block;
+  background: var(--papel);
+  color: var(--painel);
+  font: italic 700 21px/1 var(--t);
+  padding: 0 20px;
+  transform: skewX(-8deg);
+}
+#menu.config #topo {
+  left: auto;
+  top: max(12px, env(safe-area-inset-top));
+}
+#menu.config #topo :is(#ajustar, .estrelasT, #instalar) {
+  display: none;
+}
+#base {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--painel);
+}
+#opcoes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px max(4vw, 16px) 26px;
+  display: grid;
+  gap: 30px clamp(28px, 5vw, 80px);
+  align-content: start;
+}
+#opcoes h3 {
+  font: italic 800 34px/1 var(--t);
+  margin: 0 0 12px;
+}
+#opcoes button {
+  background: var(--painel2);
+  font: 700 19px/1 var(--t);
+  padding: 0 14px;
+  min-height: 46px;
+}
+#opcoes button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#opcoes button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#rotas,
+#setas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+#rotas button {
+  padding: 0 4px;
+}
+#mapa {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.regiao {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.regiao h2 {
+  font:
+    600 15px/1.1 Barlow,
+    sans-serif;
+}
+.regiao > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+#opcoes .regiao button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 7px;
+  align-content: center;
+  align-items: center;
+  text-align: left;
+  padding: 4px 8px;
+}
+.regiao button b {
+  font: italic 800 25px/1 var(--t);
+  grid-row: span 2;
+}
+.regiao .nome {
+  font: 600 15px/1.02 var(--t);
+}
+.regiao .est {
+  font-size: 12px;
+  line-height: 1.1;
+  display: flex;
+  gap: 1px;
+  margin-top: 2px;
+}
+.regiao .est:empty {
+  display: none;
+}
+.regiao button:has(.est:empty) b {
+  grid-row: auto;
+}
+.regiao .est svg {
+  width: 11px;
+  height: 11px;
+}
+.regiao .est i {
+  font-style: normal;
+}
+#fNome {
+  font: italic 800 30px/1 var(--t);
+  margin-top: 16px;
+}
+#fInfo {
+  font-size: 15px;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+#metas {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  font-weight: 600;
+  font-size: 15px;
+}
+#metas li {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#metas svg {
+  width: 18px;
+  height: 18px;
+}
+#metas .obs {
+  font-weight: 500;
+}
+#frotaM {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+#opcoes #frotaM button {
+  padding: 0 2px;
+  font-size: clamp(14px, 4.1vw, 19px);
+  white-space: nowrap;
+}
+#musica {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+#prontas,
+#estante {
+  display: contents;
+}
+#musica button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+#musica .tocando {
+  box-shadow: inset 0 -4px 0 var(--acento);
+}
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#opcoes .extras button {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--papel);
+  flex: 1 0 auto;
+}
+#opcoes .extras button:hover {
+  background: var(--papel);
+  color: var(--painel);
+}
+#aviso {
+  font-weight: 600;
+  margin-top: 12px;
+  max-width: 44em;
+}
+#aviso:empty {
+  display: none;
+}
+#setasT {
+  margin-top: 10px;
+  line-height: 1.35;
+}
+#partir {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px max(4vw, 16px) max(12px, env(safe-area-inset-bottom));
+  background: var(--painel);
+  box-shadow: 0 -12px 18px -6px rgb(0 0 0/0.35);
+  position: relative;
+}
+#modos {
+  display: flex;
+  gap: 2px;
+}
+#modos button {
+  font: 700 clamp(15px, 4.3vw, 20px)/1 var(--t);
+  padding: 0 clamp(7px, 2.5vw, 24px);
+  min-height: 54px;
+  background: var(--painel2);
+}
+#modos button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--painel);
+}
+#partir .cheio {
+  font-size: clamp(28px, 7.6vw, 40px);
+  padding: 8px 12px;
+  min-height: 54px;
+  margin-right: 5px;
+}
+@media (min-width: 900px) and (min-height: 561px) {
+  #opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 24px;
+  }
+  #pistas {
+    grid-row: span 3;
+  }
+  #partir {
+    grid-template-columns: auto minmax(0, 420px);
+    justify-content: end;
+  }
+}
+/* celular deitado: cena à esquerda, opções à direita */
+@media (max-height: 560px) and (min-width: 561px) {
+  #menu.config {
+    grid-template: minmax(0, 1fr) / 42% minmax(0, 1fr);
+  }
+  #menu.config #topo {
+    left: max(4vw, 12px);
+    right: auto;
+    top: auto;
+    bottom: 12px;
+    max-width: 36vw;
+    justify-content: flex-start;
+  }
+  #opcoes {
+    gap: 22px;
+    padding-top: 12px;
+  }
+  #opcoes h3 {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  #modos button,
+  #partir .cheio {
+    min-height: 48px;
+  }
+  #partir {
+    padding-block: 7px;
+  }
+}

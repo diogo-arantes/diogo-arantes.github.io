@@ -20,11 +20,17 @@ import { irMenu, pintar } from './menu.js';
 import { terminar } from './fim.js';
 import { zerarMarcos } from '../compartilhar/marcos.js';
 import { tocarBuzina } from './personalizar.js';
-import { arrumarVideo } from './youtube.js';
+import { afinar, precisaAfinar } from './youtube.js';
+import { corridaDaPista, corridaPerfeita } from './corrida.js';
 
 let toques = [];
 /** @param {Corrida} c @param {boolean} [rapido] é a mesma corrida de novo: reaproveita a cena e encurta a contagem */
 export function comecar(c, rapido = false) {
+  if (c.musica.video && precisaAfinar()) {
+    // primeira vez desta música: uns toques dizem onde cai a batida, e a pista é refeita com ela
+    afinar(async () => comecar(c.config ? await corridaPerfeita(c.config, c.desafio) : corridaDaPista()));
+    return;
+  }
   zerarMarcos();
   const mesma = rapido && !atualizarCarro(c) && jogo.montada === c;
   jogo.corrida = jogo.montada = c;
@@ -41,13 +47,12 @@ export function comecar(c, rapido = false) {
   jogo.P = new Partida(c.musica, c.pista, c.regua, c.fase, c.carro, reagir);
   jogo.bot = null;
   jogo.som.ajuste = ajusteDe() / 1000;
-  $('video').className = jogo.musica.video ? 'jogo' : '';
   pintar(c.fase);
   mundo.calmo = G.calmo;
   if (mesma) mundo.reiniciar();
   else mundo.carregar(c.musica, c.pista, c.fase, c.carro);
   mundo.chuva = c.chuva = sortearChuva(c.fase, c.musica.duracao);
-  arrumarVideo();
+  mundo.verEspelho = c.regua.policia;
   jogo.tenso = -1;
   jogo.ultimoMult = 1;
   comboAntes = 0;
@@ -101,6 +106,13 @@ export function pausar() {
   $('contagem').hidden = true;
   $('voltar').focus();
 }
+/** Volta à pausa no meio da contagem de retomada. */
+export function repausar() {
+  if (jogo.estado !== 'volta') return;
+  jogo.estado = 'pausa';
+  $('pausa').hidden = false;
+  $('contagem').hidden = true;
+}
 export function retomar() {
   $('pausa').hidden = true;
   /** @type {any} */ (document.activeElement)?.blur();
@@ -133,11 +145,13 @@ export function reagir(a) {
         jogo.som.efeito('erro');
         anel('erro', RUIM);
         borda('erro');
+        jogo.som.abafar();
         if (comboAntes > 5) jogo.som.tombo(comboAntes);
         vibrar([35, 30, 45], 0.7);
       }
       comboAntes = jogo.P.combo;
       if (j === 'perfeito' || j === 'bom') {
+        jogo.som.abrir(j === 'perfeito');
         jogo.som.acerto(jogo.P.combo, j === 'perfeito', jogo.P.emFebre);
         vibrar(j === 'perfeito' ? 14 : 7, 0.22);
         aprender(tipoDe(a.evento));
@@ -165,7 +179,7 @@ export function reagir(a) {
       if (comboAntes > 5) jogo.som.tombo(comboAntes);
       comboAntes = 0;
       vibrar([90, 40, 60], 1);
-      jogo.som.abafar();
+      jogo.som.abafar(true);
       mundo.tremor = 1;
       mundo.faiscas(40, [x, 0.9, -2.4], '#ffc27a', 15);
       mundo.fumaca(8, [x, 0.6, -2], 0.5, 1.8);

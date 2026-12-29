@@ -234,6 +234,9 @@ def kit():
         x = sum(signal.sawtooth(2 * np.pi * np.cumsum(f * d) / SR + i) for i, d in enumerate((.985, 1, 1.012, 1.5, .75))) + _ruido(len(t)) * .5
         y = sum(g * signal.lfilter(*signal.iirpeak(c, q, fs=SR), x) for c, q, g in ((560, 5, 1), (1750, 7, .8), (2550, 9, .5), (3600, 9, .25)))
         K[nome] = y * np.minimum(1, t / .015) * np.exp(-np.maximum(0, t - .1) / .06)
+    for nome, seg, tau in (('triangulo', .12, .022), ('triabre', .5, .16)):  # triângulo de forró, preso e solto
+        t = _t(seg)
+        K[nome] = sum(g * np.sin(2 * np.pi * f * t + f) for f, g in ((4180, 1), (6930, .8), (9740, .55), (12650, .3))) * np.minimum(1, t / .0008) * np.exp(-t / tau)
     return {k: _fecha(v / np.max(np.abs(v))).astype(np.float32) for k, v in K.items()}
 
 
@@ -253,13 +256,16 @@ TIMBRES = {
     'gota':     dict(vozes=2, cents=6, c0=5200, c1=700, tc=.06, q=2.6, a=.002, d=.16, s=.05, r=.12, largura=.5),
     'baixo':    dict(vozes=2, cents=5, c0=2600, c1=420, tc=.07, q=1.5, a=.003, d=.18, s=.62, r=.05, sub=.75, largura=0.),
     'baixao':   dict(vozes=3, cents=11, c0=900, c1=520, tc=.3, q=1.1, a=.004, d=.2, s=.9, r=.07, sub=.95, largura=.25),
+    'sanfona':  dict(vozes=3, cents=15, c0=4200, c1=5200, tc=.12, q=.9, a=.018, d=.12, s=.9, r=.07, vib=.005, pulso=.42, largura=.5),
+    'solo':     dict(vozes=2, cents=7, c0=7000, c1=5200, tc=.3, q=1., a=.006, d=.25, s=.85, r=.12, vib=.011, largura=.2),
+    'veludo':   dict(vozes=5, cents=16, c0=3600, c1=5200, tc=.5, q=.8, a=.03, d=.3, s=.85, r=.35, vib=.005, largura=.7),
     'reese':    dict(vozes=4, cents=34, c0=700, c1=1500, tc=.25, q=1.2, a=.006, d=.2, s=.95, r=.07, sub=.85, largura=.45),
 }
 PADRAO = dict(vozes=1, cents=0, c0=4000, c1=2000, tc=.2, q=.8, a=.004, d=.2, s=.8, r=.1, vib=0., pulso=0., sub=0., largura=0.)
 
 PESO = {  # quanto cada peça chama a atenção do ouvido: base da escolha das curvas do jogo
     'bumbo': .3, 'bumbao': .34, 'caixa': .5, 'caixinha': .12, 'palma': .42, 'ataque': .45, 'tom1': .5, 'tom2': .5, 'tom3': .5, 'tom4': .52, 'surdo': .4,
-    'repi1': .42, 'repi2': .42, 'tamborim': .16, 'atabaque1': .3, 'atabaque2': .3, 'agogo1': .2, 'agogo2': .2, 'grito': .5, 'grito2': .4, 'aberto': .06, 'prato': .02, 'conducao': .03, 'ganza': .02,
+    'repi1': .42, 'repi2': .42, 'tamborim': .16, 'atabaque1': .3, 'atabaque2': .3, 'agogo1': .2, 'agogo2': .2, 'grito': .5, 'grito2': .4, 'aberto': .06, 'prato': .02, 'conducao': .03, 'ganza': .02, 'triangulo': .03, 'triabre': .08,
 }
 
 

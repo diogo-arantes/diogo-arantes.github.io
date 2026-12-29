@@ -1,0 +1,10 @@
+corrida: pausa
+pausa cedo: pausa
+pausa: menu casa
+voltando: pausa
+configurações: casa
+ajustes: False menu
+garagem: menu
+youtube: menu
+fim: menu
+saída: ['escolhas', 'casa'] /antes.html

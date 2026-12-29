@@ -1,5 +1,5 @@
 """
-FAIXAS — as cinco músicas prontas: melodia, harmonia, bateria e mixagem de cada uma.
+FAIXAS — as cinco primeiras músicas prontas (as outras cinco estão em lado_b.py): melodia, harmonia, bateria e mixagem de cada uma.
 Garante: toda frase de oito compassos pergunta e responde, e termina na tônica; todo refrão é anunciado por virada ou repique; a música acaba resolvida.
 Uso: python3 faixas.py [nome ...]   (sem nomes, produz todas) -> <nome>.mp3 e <nome>.json
 """
@@ -765,6 +765,8 @@ def baile():
 FAIXAS = dict(retrovisor=retrovisor, giro=giro, ultima=ultima, fumaca=fumaca, baile=baile)
 
 if __name__ == '__main__':
+    from lado_b import LADO_B  # as cinco seguintes; aqui dentro porque lado_b usa as ferramentas deste arquivo
+    FAIXAS.update(LADO_B)
     for nome in sys.argv[1:] or FAIXAS:
         ini = time.time()
         M, vol, bombeia, eco, sala, distorce, pulso = FAIXAS[nome]()

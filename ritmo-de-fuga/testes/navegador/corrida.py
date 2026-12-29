@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__log=[];(()=>{const m=RF.estado().mundo;m.quadroEm=()=>{};m.ancora=()=>({x:100,y:100});const e=m.explodir.bind(m);m.explodir=v=>{__log.push(['explode',v,+RF.estado().P.t.toFixed(3)]);e(v)}})()")
     # jogar no mesmo instante em que troca de rota: a prévia do menu não pode entrar por cima da corrida
     pg.wait_for_function("!document.querySelector('#fugir').disabled",timeout=60000); print('pressa:',pg.evaluate("async()=>{document.querySelector('#irLivre').click();document.querySelector('#fugir').click();const a=RF.jogo.P;await new Promise(r=>setTimeout(r,900));const v=[RF.jogo.estado,RF.jogo.P===a];document.querySelector('#pausar').click();document.querySelector('#sair').click();return v}")); pg.wait_for_timeout(800)
-    pg.evaluate("document.querySelector('#irLivre').click()"); pg.wait_for_function("!document.querySelector('#fugir').disabled",timeout=60000); pg.evaluate("document.querySelector('#fugir').click()"); pg.evaluate(BOT,47)
+    pg.evaluate("document.querySelector('#irLivre').click();document.querySelector('#prontas [data-m=\"p:retrovisor\"]').click()"); pg.wait_for_timeout(300); pg.wait_for_function("!document.querySelector('#fugir').disabled",timeout=60000); pg.evaluate("document.querySelector('#fugir').click()"); pg.evaluate(BOT,47)
     for _ in range(400):
         pg.wait_for_timeout(250)
         if pg.evaluate("RF.estado().estado")=='fim': break

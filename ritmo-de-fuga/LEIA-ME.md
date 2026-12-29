@@ -1,9 +1,9 @@
 # Ritmo de Fuga
 
-Jogo de ritmo e perseguição em 3D para navegador, em português. Uma página só, sem servidor.
+Jogo de ritmo e perseguição em 3D para navegador, em português. Uma página e um arquivo por música, sem servidor.
 
-**Para jogar:** abra `index.html` no navegador. Não precisa instalar nada nem estar na internet (só o YouTube precisa).
-**Para hospedar:** suba esta pasta inteira como `ritmo-de-fuga`. O site só usa `index.html` e `ritmo-de-fuga.jpg` (a imagem que o WhatsApp mostra no link); o resto é o código.
+**Para jogar:** abra `index.html` no navegador, com a pasta `faixas` ao lado. Não precisa instalar nada nem estar na internet (só o YouTube precisa).
+**Para hospedar:** suba esta pasta inteira como `ritmo-de-fuga`. O site usa `index.html`, `faixas/`, `icones/`, `manifesto.webmanifest`, `servico.js` e `ritmo-de-fuga.jpg` (a imagem que o WhatsApp mostra no link); o resto é o código. Sem `faixas/`, só toca o tema de cada pista.
 **Endereço:** `https://hotflame.com.br/ritmo-de-fuga`. Se mudar, troque `SITE` em `src/compartilhar/desafio.js` e em `ferramentas/montar.js`.
 
 O relatório desta versão está em `RELATORIO.html`.
@@ -13,7 +13,7 @@ O relatório desta versão está em `RELATORIO.html`.
 | Comando | O que faz |
 |---|---|
 | `npm install` | instala as ferramentas (uma vez) |
-| `npm run montar` | gera `index.html` (autossuficiente, para hospedar) e `publicar/index.html` (fontes e three.js da rede) |
+| `npm run montar` | gera `index.html`, `faixas/`, `manifesto.webmanifest` e `servico.js` (para hospedar) e `publicar/` (versão do chat: fontes e three.js da rede) |
 | `npm run testar` | testes do núcleo, no Node: pistas, música, polícia, metas, desafio, recordes (1 min) |
 | `npm run telas` | testes de tela, em navegador de verdade (30 min; precisa de `pip install playwright pillow numpy`, `playwright install chromium` e ffmpeg) |
 | `npm run relatorio` | refaz `RELATORIO.md` e `RELATORIO.html` com o resultado dos testes |
@@ -26,29 +26,40 @@ O relatório desta versão está em `RELATORIO.html`.
 | Área | Arquivos |
 |---|---|
 | 1. Laço do jogo | `app/laco.js`, `app/partida.js`, `app/corrida.js` |
-| 2. Sincronia musical | `musica/` (compor, ouvir, trechos, marcada, prontas, corte), `som/` (som, video, captura), `app/detectar.js`, `jogo/intensidade.js` |
+| 2. Sincronia musical | `musica/` (compor, ouvir, trechos, marcada, prontas, corte), `som/` (som, video, previa), `app/youtube.js`, `jogo/intensidade.js` |
 | 3. Pistas e obstáculos | `jogo/pista.js`, `jogo/validador.js`, `jogo/fuga-perfeita.js`, `jogo/fases.js` |
 | 4. Física e controles | `jogo/partida.js`, `app/entrada.js` |
 | 5. Pontos e progressão | `jogo/partida.js`, `jogo/objetivos.js`, `jogo/carteira.js`, `jogo/colecao.js` |
-| 6. Imagem e efeitos | `cena/` (mundo, tempo, policia, camera, modelos), `app/efeitos.js` |
-| 7. Telas, menus e painel | `app/casa.js`, `menu.js`, `painel.js`, `tutorial.js`, `fim.js`, `caixa.js`, `quadro.js`, `garagem.js`, `ajustes.js`, `estilo/` |
+| 6. Imagem e efeitos | `cena/` (mundo, tempo, policia, camera, final, regiao-neve, regiao-futuro, modelos), `app/efeitos.js` |
+| 7. Telas, menus e painel | `app/casa.js`, `menu.js`, `painel.js`, `tutorial.js`, `fim.js`, `caixa.js`, `quadro.js`, `garagem.js`, `ajustes.js`, `voltar.js`, `estilo/` |
 | 8. Compartilhamento | `compartilhar/` (marcos, cartao, desafio, arquivo), `app/mandar.js` |
 | 9. Dados e métricas | `app/estado.js`, `dados/` (recordes, metricas) |
+| 10. Aplicativo e aparelho | `app/instalar.js`, `servico.js`, `app/diagnostico.js`, `ferramentas/icones.py` |
 
 Tudo em `src/`. As músicas ficam em `musicas/`, a montagem em `ferramentas/` e os testes em `testes/` (os de tela em `testes/navegador/`).
 
 ## Música do YouTube
 
 - O player do YouTube só funciona com o jogo hospedado (http ou https), não em arquivo aberto do disco nem dentro do Claude.
-- Ao abrir um link, `app/detectar.js` toca 15 s do vídeo (11 no miolo e dois pedaços de 2 s), com o player transparente e só a barra na tela, ouve pela aba (Chrome e Edge de computador) ou pelo microfone (celular e outros navegadores) e acha a batida com `musica/trechos.js`. Precisa de permissão da pessoa; sem ela, vale marcar à mão. Pela aba, a música fica muda enquanto é ouvida; pelo microfone isso é impossível, porque ele ouve o alto-falante.
+- **Ritmo em silêncio:** ao abrir um link, `som/previa.js` procura a música pelo título no catálogo público do Deezer, baixa os 30 s de prévia oficial e acha o andamento com `musica/trechos.js`. Não pede microfone nem tela e nada toca. A prévia fica só na memória.
+- **Largada:** nenhum navegador deixa a página ouvir o player do YouTube, então falta saber em que instante do vídeo cai a batida. Na primeira corrida de cada música, a pessoa toca 8 vezes no ritmo (`encaixar`, em `musica/marcada.js`); se o catálogo não tiver a música, são 24 toques, que dão também o andamento (`TOQUES`, em `app/youtube.js`). Fica guardado.
 - **Reserva:** o YouTube não deixa guardar o vídeo no aparelho. Ao escolher o vídeo, e de novo ao fim de cada corrida, o jogo faz o player baixar 25 s à frente (`RESERVA`, em `som/video.js`) e o deixa parado no começo. Se ainda faltar na largada, aparece a contagem de 5 s (`CONTAGEM`, em `som/som.js`). Vale enquanto a página fica aberta; se a rede cair no meio, para uma vez, junta 12 s e volta com contagem. Paradas de até 160 ms não congelam o jogo.
-- O áudio fica só na memória durante a detecção. Guarda-se apenas a grade.
-- **Ocultar o vídeo:** as regras do YouTube pedem player visível, com 200 × 200 px ou mais. O botão existe na corrida; em site público, ele pode levar o YouTube a bloquear o player. Para tirar, apague `#verVideo` da página e `alternarVideo` de `app/youtube.js`.
+- **O vídeo nunca aparece.** As regras do YouTube pedem player visível, com 200 × 200 px ou mais; em site público, escondê-lo pode levar o YouTube a bloquear o player.
+
+## Aplicativo
+
+- `servico.js` (feito de `src/servico.js`) guarda a página e as músicas já ouvidas. Com internet, a página é sempre a mais nova; instalado, ele baixa todas as músicas. Só funciona em https.
+- O endereço de cada faixa leva um selo que muda quando alguma música muda (`rf-faixas`, na página).
+
+## Música que responde
+
+- Acertos abrem a música (`abrir`), erros a abafam e a afundam por um instante (`abafar`): `som/som.js`.
+- Se a música acabar antes da chegada, ela para e a estrada corre 30% mais rápido: `ARRANCADA`, em `som/som.js`.
 
 ## Noite e chuva
 
 - **Noite:** cidade (`centro`) e campo (`serra`) começam no pôr do sol e escurecem em 60 s: `ANOITECE`, em `jogo/fases.js`. As cores de cada hora estão em `MOMENTOS`, em `cena/regioes.js`. Postes, janelas e faróis acendem pela luz do céu (`luzNoite`, em `cena/shaders.js`).
-- **Chuva:** `cena/tempo.js` sorteia, a cada largada, se chove (`CHANCE`, 50%), quando e por quanto tempo (`DURA`, 27 a 33 s). Deserto nunca tem; o Temporal chove inteiro.
+- **Chuva:** `cena/tempo.js` sorteia, a cada largada, se chove (`CHANCE`, 50%), quando e por quanto tempo (`DURA`, 27 a 33 s). Deserto e neve nunca têm; o Temporal chove inteiro.
 - As duas são só cenário: não mudam pista, pontos nem desafio.
 
 ## Caminho dos dados
@@ -76,10 +87,12 @@ Tudo em `src/`. As músicas ficam em `musicas/`, a montagem em `ferramentas/` e 
 | metas e prêmios | `jogo/objetivos.js` e `jogo/carteira.js` |
 | polícia | quanto cada erro aproxima: `regua` em `jogo/fases.js` e `DRENO` em `jogo/fuga-perfeita.js`; quantas viaturas: `jogo/intensidade.js`; imagem: `cena/policia.js` |
 | música que abre o jogo | `ABERTURA`, em `app/musicas.js` |
-| notas (Dó a Si) | `NOTAS`, em `jogo/partida.js` |
+| velocidade | `LARGADA` e `NITRO`, em `cena/mundo.js` |
+| fim de cinema de cada região | `cena/final.js` |
+| altura da área de pulo | `PULO_ATE`, em `app/entrada.js`, e `#zonas` em `estilo/corrida.css` |
 | buzinas | som: `buzina` em `som/som.js`; lista: `jogo/colecao.js` |
 | imagem do link | `ritmo-de-fuga.jpg`, 1200 × 630 |
 | chefe | vida e momento: passo 11 de `jogo/pista.js`; dano: `#ferir` em `jogo/partida.js`; forma: `cena/modelos/veiculos.js` |
-| nova música | função em `musicas/faixas.py`, uma linha em `PRONTAS` (`musica/prontas.js`) e o corte em `musica/corte.js` |
+| nova música | função em `musicas/lado_b.py`, com a seção Chegada de 3 a 9 s antes do fim, uma linha em `PRONTAS` (`musica/prontas.js`) e, se passar de 90 s, o corte em `musica/corte.js` |
 
 Cada arquivo começa dizendo o que garante e o que nunca faz.

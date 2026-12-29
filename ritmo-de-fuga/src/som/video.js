@@ -2,7 +2,7 @@
  * VIDEO — toca um vídeo do YouTube no player oficial e informa em que segundo ele está.
  * Garante: só o player embutido do YouTube reproduz; `tempo()` nunca anda com o vídeo parado, em anúncio ou carregando.
  * O YouTube não deixa guardar o vídeo; o que dá é fazê-lo baixar um trecho à frente antes de tocar (`aquecer`, `guardar`).
- * Nunca: baixa ou lê o áudio (quem ouve a música, com permissão, é captura.js); move o player no documento (isso o recarregaria); conhece regras do jogo.
+ * Nunca: baixa ou lê o áudio (o ritmo vem de som/previa.js e dos toques); move o player no documento (isso o recarregaria); conhece regras do jogo.
  */
 
 const ERROS = {
@@ -185,7 +185,8 @@ export const Video = class {
         f.aoAndar(performance.now() - parado > 3500 ? { tipo: 'play' } : { tipo: 'carregando', parte: 0 });
         await dormir(50);
       }
-      this.p.pauseVideo();
+      // quem tomou o lugar deste pedido (outro igual, ou a música tocando) agora manda no player
+      if ((!this.fogo || this.fogo === f) && !this.quer) this.p.pauseVideo();
       if (!valendo()) return;
       await this.guardar(RESERVA, 9000, parte => f.aoAndar({ tipo: 'carregando', parte }), valendo);
       if (!valendo()) return;
@@ -193,12 +194,13 @@ export const Video = class {
       this.p.seekTo(f.desde, true);
       this.quente = f.desde;
     } finally {
-      this.p.unMute?.();
+      if (!this.fogo || this.fogo === f) this.p.unMute?.();
     }
   }
   /** Toca a partir de `desde`; abre o player se preciso. @param {string} id @param {number} desde */
   tocar(id, desde) {
     this.quer = true;
+    this.fogo = null;
     this.estado = -1;
     this.lido = -1;
     this.abrir(id)
@@ -206,6 +208,7 @@ export const Video = class {
         if (!this.quer) return;
         if (this.quente !== desde) this.p.seekTo(desde, true); // já no lugar, outro pulo jogaria a reserva fora
         this.quente = -1;
+        this.p.unMute?.();
         this.p.playVideo();
       })
       .catch(e => this.aoFalhar(e.message));
@@ -235,6 +238,12 @@ export const Video = class {
   }
   get duracao() {
     return this.p?.getDuration?.() || 0;
+  }
+  get temTitulo() {
+    return !!this.p?.getVideoData?.()?.title;
+  }
+  get canal() {
+    return this.p?.getVideoData?.()?.author || '';
   }
   get titulo() {
     return this.p?.getVideoData?.()?.title || 'Vídeo do YouTube';

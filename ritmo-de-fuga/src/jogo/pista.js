@@ -25,7 +25,7 @@
 import { regua } from './fases.js';
 import { sorteio } from '../nucleo/sorteio.js';
 import { curvaDeIntensidade, noArco } from './intensidade.js';
-import { semBecos } from './validador.js';
+import { DEDO, semBecos } from './validador.js';
 
 /** Versão da geração: muda sempre que a mesma entrada passa a dar outra pista, para um desafio antigo não se dizer igual. */
 export const VERSAO = 13;
@@ -402,7 +402,9 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
     litoral: ['hatch', 'seda', 'van', 'moto', 'hatch', 'onibus'],
     serra: ['hatch', 'seda', 'caminhao', 'van', 'moto', 'caminhao'],
     deserto: ['caminhao', 'seda', 'van', 'moto', 'caminhao'],
-    centro: ['onibus', 'seda', 'hatch', 'moto', 'seda', 'van']
+    centro: ['onibus', 'seda', 'hatch', 'moto', 'seda', 'van'],
+    neve: ['van', 'caminhao', 'hatch', 'seda', 'van'],
+    futuro: ['seda', 'moto', 'hatch', 'van', 'moto', 'onibus']
   }[fase.regiao];
   const sorteia = v => v[(r() * v.length) | 0],
     por = (t, f, tipo, vem = f) => obstaculos.push({ t, faixa: f, tipo, vem });
@@ -474,7 +476,9 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
   for (const p of respiros.sort((a, b) => b.v - a.v)) if (fitas.length < 3 && fitas.every(f => Math.abs(f.t - p.t) > 4)) tentar(p);
   fitas.sort((a, b) => a.t - b.t);
   obstaculos.sort((a, b) => a.t - b.t);
-  obstaculos = semBecos(obstaculos, o => o.faixa < 0 || daManobra(o)); // quem errou uma seta também precisa ter saída
+  /** Duas trocas mais juntas do que um dedo alcança: o primeiro bloqueio pode sair. */ const colado = o =>
+    obstaculos.some(p => p.t > o.t && p.t - o.t < DEDO && daManobra(p));
+  obstaculos = semBecos(obstaculos, o => o.faixa < 0 || (daManobra(o) && !colado(o))); // quem errou uma seta também precisa ter saída
 
   // 7. tabela contínua para a estrada
   const amostras = Math.ceil((musica.duracao + 14 - T0) / PASSO);
@@ -496,8 +500,8 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
     tabela[i * 4 + 3] = energia(t);
   }
   for (const e of eventos) if (e.segura) for (let i = iDe(e.t + 0.08); i <= iDe(e.t + e.segura); i++) tabela[i * 4 + 2] = 1;
-  const torto = { litoral: 0.8, serra: 1.35, deserto: 0.55, centro: 0.5 }[fase.regiao],
-    ladeira = { litoral: 0.5, serra: 1.3, deserto: 0.9, centro: 0.35 }[fase.regiao];
+  const torto = { litoral: 0.8, serra: 1.35, deserto: 0.55, centro: 0.5, neve: 1.15, futuro: 0.7 }[fase.regiao],
+    ladeira = { litoral: 0.5, serra: 1.3, deserto: 0.9, centro: 0.35, neve: 1.1, futuro: 0.6 }[fase.regiao];
   let c = 0,
     h = 0,
     cAlvo = 0,

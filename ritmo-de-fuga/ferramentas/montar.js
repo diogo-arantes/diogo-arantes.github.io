@@ -1,12 +1,13 @@
 /*
- * MONTAR — junta src/ e musicas/ em uma página só.
- * Garante: publicar/index.html usa three.js e fontes da internet; index.html, na raiz, é o jogo pronto para o site e não chama nada de fora.
+ * MONTAR — junta src/ em uma página só e põe cada música em um arquivo ao lado dela.
+ * Garante: index.html, na raiz, é o jogo pronto para o site e não chama nada de fora; publicar/ é a versão do chat, com three.js e fontes da internet.
  * Nunca: altera o código-fonte.
- * As músicas vão depois do jogo, para a tela abrir antes de elas terminarem de chegar.
+ * As músicas são scripts em faixas/: assim abrem no site, no aplicativo instalado e também com a página aberta do disco.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 
 /** Onde o jogo fica no ar: a prévia do link no WhatsApp lê a imagem deste endereço. Igual a SITE, em src/compartilhar/desafio.js. */
@@ -25,14 +26,28 @@ const { outputFiles } = await build({
   target: 'es2022'
 });
 const codigo = outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const estilo = ['base', 'menu', 'casa', 'corrida', 'janelas'].map(n => ler(`src/estilo/${n}.css`).toString()).join('\n');
+const estilo = ['base', 'menu', 'casa', 'configurar', 'youtube', 'corrida', 'janelas', 'caixa']
+  .map(n => ler(`src/estilo/${n}.css`).toString())
+  .join('\n');
 
 const faixas = fs
   .readdirSync(path.join(RAIZ, 'musicas'))
   .filter(f => f.endsWith('.mp3'))
   .map(f => f.slice(0, -4));
 const grades = `<script type="application/json" id="grades">${JSON.stringify(Object.fromEntries(faixas.map(f => [f, JSON.parse(ler(`musicas/${f}.json`).toString())])))}</script>`;
-const audios = faixas.map(f => `<script type="text/plain" id="mp3-${f}">${b64(`musicas/${f}.mp3`)}</script>`).join('\n');
+/** Muda quando alguma música muda: é o que faz o navegador buscar de novo. */
+const SELO = createHash('sha1')
+  .update(
+    faixas
+      .map(f =>
+        createHash('sha1')
+          .update(ler(`musicas/${f}.mp3`))
+          .digest('hex')
+      )
+      .join()
+  )
+  .digest('hex')
+  .slice(0, 8);
 
 const FONTES = [
   ['Barlow Condensed', 'barlow-condensed', 600, 'normal'],
@@ -63,14 +78,18 @@ const PREVIA = `\n${[
 /** @param {string} pasta @param {string} fontes @param {string} three @param {string} extra */
 function gravar(pasta, fontes, three, extra = '') {
   const partes = {
-    '<!--FONTES-->': `${fontes}\n<meta name="rf-versao" content="${VERSAO}">${extra}`,
+    '<!--FONTES-->': `${fontes}\n<meta name="rf-versao" content="${VERSAO}">\n<meta name="rf-faixas" content="${SELO}">${extra}`,
     '<!--ESTILO-->': `<style>\n${estilo}</style>`,
-    '<!--JOGO-->': `${three}\n${grades}\n<script>\n${codigo}</script>\n${audios}`
+    '<!--JOGO-->': `${three}\n${grades}\n<script>\n${codigo}</script>`
   };
   let html = ler('src/pagina.html').toString();
   for (const marca in partes) html = html.split(marca).join(partes[marca]);
   fs.mkdirSync(path.join(RAIZ, pasta), { recursive: true });
   fs.writeFileSync(path.join(RAIZ, pasta, 'index.html'), html);
+  const destino = path.join(RAIZ, pasta, 'faixas');
+  fs.mkdirSync(destino, { recursive: true });
+  for (const f of faixas)
+    fs.writeFileSync(path.join(destino, `${f}.js`), `RF_FAIXAS[${JSON.stringify(f)}]=${JSON.stringify(b64(`musicas/${f}.mp3`))};\n`);
   console.log(`${path.join(pasta, 'index.html')}  ${(html.length / 1048576).toFixed(1)} MB`);
 }
 
@@ -79,5 +98,41 @@ gravar(
   '.',
   fontesLocais,
   `<script>${ler('node_modules/three/build/three.min.js')}</script>`,
-  `${PREVIA}\n<meta name="theme-color" content="#33142b">\n<link rel="icon" href="data:image/svg+xml;base64,${Buffer.from(icone).toString('base64')}">`
+  `${PREVIA}\n<meta name="theme-color" content="#33142b">\n<link rel="icon" href="data:image/svg+xml;base64,${Buffer.from(icone).toString('base64')}">
+<link rel="manifest" href="manifesto.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ritmo de Fuga">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`
+);
+
+// ---------- aplicativo ----------
+const LEVES = ['./', 'manifesto.webmanifest', 'icones/192.png', 'icones/512.png'];
+const MANIFESTO = {
+  name: 'Ritmo de Fuga',
+  short_name: 'Ritmo de Fuga',
+  description: 'Dirija no ritmo da música.',
+  lang: 'pt-BR',
+  start_url: './',
+  scope: './',
+  display: 'fullscreen',
+  display_override: ['fullscreen', 'standalone'],
+  background_color: '#33142b',
+  theme_color: '#33142b',
+  categories: ['games', 'music'],
+  icons: [
+    { src: 'icones/192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'icones/512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'icones/512-cheio.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  ]
+};
+fs.writeFileSync(path.join(RAIZ, 'manifesto.webmanifest'), JSON.stringify(MANIFESTO, null, 2) + '\n');
+fs.writeFileSync(
+  path.join(RAIZ, 'servico.js'),
+  ler('src/servico.js')
+    .toString()
+    .replace('__SELO__', `${VERSAO}-${createHash('sha1').update(codigo).update(estilo).digest('hex').slice(0, 8)}`)
+    .replace("'__LEVES__'", LEVES.map(x => JSON.stringify(x)).join(', '))
+    .replace("'__FAIXAS__'", faixas.map(f => JSON.stringify(`faixas/${f}.js?v=${SELO}`)).join(', '))
 );

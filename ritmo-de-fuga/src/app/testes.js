@@ -21,6 +21,19 @@ const RF = /** @type {any} */ (globalThis.RF = { modelos: M, PINTURAS, CARROS, I
 
 /** Igual a `RF.cena`, na Fuga Perfeita. @param {any} config */
 RF.fuga = async (config, t, o) => correrAte(await corridaPerfeita(configDe(config)), t, o);
+/** A cena do fim `seg` segundos de verdade depois da fronteira. */
+RF.final = (id, modo, seg) => {
+  RF.cena(id, modo, 9999, {});
+  clearTimeout(jogo.tarefaFim);
+  $('hud').hidden = true;
+  let t = jogo.P.t;
+  for (let s = 0; s < seg; s += 1 / 60) {
+    t += mundo.final.ritmo / 60;
+    mundo.quadroEm(t, 1 / 60, jogo.P, { seco: true });
+  }
+  mundo.quadro = 0;
+  mundo.quadroEm(t, 1 / 60, jogo.P);
+};
 /** Congela o laço e desenha a partida no instante t com piloto automático. */
 RF.cena = (id, modo, t, o) => {
   G.fase = id;

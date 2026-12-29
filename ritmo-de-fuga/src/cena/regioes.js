@@ -57,8 +57,36 @@ export const REGIOES = {
     tom: [1.05, 0.88, 1.04],
     serra: '#3a2448',
     terra: 0
+  },
+  neve: {
+    nome: 'Neve',
+    febre: ['#5ad8ff', '#ff6ab0'],
+    acento: '#8ff3ff',
+    painel: '#14263f',
+    painel2: '#25426a',
+    papel: '#f3f9ff',
+    chao: ['#dfe8f4', '#c3d2e6'],
+    mato: '#eef4fb',
+    tom: [0.93, 0.99, 1.12],
+    serra: '#6f86a8',
+    terra: 4.2
+  },
+  futuro: {
+    nome: 'Cidade 2099',
+    febre: ['#00e5ff', '#ff2bd6'],
+    acento: '#5dffe0',
+    painel: '#0f1030',
+    painel2: '#262a63',
+    papel: '#eaf3ff',
+    chao: ['#2c2f42', '#232538'],
+    mato: '#34506a',
+    tom: [0.9, 0.86, 1.2],
+    serra: '#1f2350',
+    terra: 0
   }
 };
+/** Regiões de cidade: calçada no lugar da terra, asfalto que reflete e nada de poeira. */
+export const URBANAS = ['centro', 'futuro'];
 export const CORES_ACAO = { pulo: '#ffd92e', baixo: '#ff5ad1' };
 /** Quatro instantes, interpolados pela luz da fase: hora dourada, sol no horizonte, crepúsculo e noite fechada. */
 export const MOMENTOS = [

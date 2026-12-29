@@ -4,16 +4,16 @@
  * Nunca: altera a música carregada antes do OK.
  */
 import { $, jogo } from './estado.js';
-import { abrirVideo } from './youtube.js';
+import { afinar } from './youtube.js';
 import { adotar, esquecer, trocarMusica } from './musicas.js';
-import { desenharMenu, vitrine } from './menu.js';
+import { desenharMenu, irMenu, vitrine } from './menu.js';
 import { ligarSom } from './audio.js';
 
 const bpmDe = b => (60 * (b.length - 1)) / (b[b.length - 1] - b[0]);
 /** Abre a conferência: toca a música com um clique em cada batida encontrada. */
 function conferir() {
   if (jogo.guardada?.video) {
-    abrirVideo(jogo.guardada);
+    afinar(irMenu);
     return;
   }
   if (!jogo.escuta || !jogo.guardada) return;

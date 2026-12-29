@@ -1,5 +1,5 @@
 /*
- * CAMERA — onde a câmera fica: vitrine, garagem, corrida, momentos de cinema e a volta em torno do carro depois da fuga.
+ * CAMERA — onde a câmera fica: vitrine, garagem, corrida, e momentos de cinema (a cena do fim é de final.js).
  * Garante: um momento de cinema só tira a câmera do lugar enquanto a próxima seta está a pelo menos `LEITURA` segundos; com "reduzir tremor" ela nunca sai.
  * Nunca: altera a partida nem decide quando um momento acontece (quem pede é app/partida.js, por `Mundo.momento`).
  *
@@ -30,7 +30,7 @@ const PLANOS = {
  * @param {any} c THREE.PerspectiveCamera @param {any} mundo estado visual (ver mundo.js) @param {number} t @param {any} p Partida @param {number} pulso 0 a 1 na batida @param {{garagem?:boolean, menu?:boolean}} o
  */
 export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
-  const { w, h, recuo, x, vx, giro, tremor, embalo, febre, tensao, soco, calmo, cine, momentoAtual } = mundo;
+  const { w, h, recuo, recuoLado, x, vx, giro, tremor, embalo, febre, tensao, soco, calmo, cine, momentoAtual } = mundo;
   const pe = w / h,
     retr = Math.max(0, 1 - pe),
     tr = calmo ? 0 : tremor ** 2;
@@ -45,11 +45,16 @@ export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
   }
   if (menu) {
     const a = Math.sin(t * 0.16) * 0.2 + 0.42,
-      R = pe < 1 ? 9.5 : 7.2;
+      R = pe < 1 ? 9.5 : 7.2,
+      y = p.altura; // o carro também salta na vitrine
     c.fov = 46 + retr * 12;
-    c.setViewOffset(w, h, pe > 1 ? -w * 0.1 : 0, recuo / 2, w, h);
-    c.position.set(x * 0.6 + Math.sin(a) * R, 1.55, Math.cos(a) * R);
-    c.lookAt(x * (pe < 1 ? 1 : 0.6) - (pe < 1 ? -0.3 : 1.6), pe < 1 ? 0.9 : 1.15, pe < 1 ? -0.6 : -4);
+    c.setViewOffset(w, h, recuoLado ? recuoLado / 2 : pe > 1 && recuo < h * 0.45 ? -w * 0.1 : 0, recuo / 2, w, h);
+    c.position.set(x * 0.6 + Math.sin(a) * R, 1.55 + y * 0.8, Math.cos(a) * R);
+    c.lookAt(
+      x * (pe < 1 ? 1 : 0.6) - (pe < 1 ? 0.45 : 1.6),
+      (pe < 1 ? 0.9 : recuo > h * 0.45 ? 0.35 : 1.15) + y * 0.95,
+      pe < 1 ? -0.6 : -4
+    );
     return 0;
   }
   c.clearViewOffset();
@@ -60,14 +65,12 @@ export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
     vel = Math.max(0, embalo - 0.35) * 0.9 + Math.max(0, 1 - (t - p.tTurbo) / 0.9) * 0.7 + sub * 0.5,
     alto = p.emVoo ? y : 0,
     yc = y - alto,
-    m = cine ? PLANOS[momentoAtual.tipo] : null,
-    volta = p.acabou && p.fugiu && !calmo ? suavizar((t - p.t) / 3.4) : 0;
+    m = cine ? PLANOS[momentoAtual.tipo] : null;
   c.fov =
     58 +
     retr * 17 +
     (calmo ? 0 : embalo * 11 + pulso * (0.4 + febre * 1.1) + soco ** 2 * 19 - tensao * 5 + febre * 3 + sub * 7) +
-    (m ? m.fov * cine : 0) -
-    volta * 12;
+    (m ? m.fov * cine : 0);
   let px = x * (0.62 + sub * 0.28) + Math.sin(t * 91) * tr * 0.4 + (m ? m.x * cine * Math.min(1, pe) : 0),
     py =
       3.15 +
@@ -82,19 +85,8 @@ export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
     ox = x * (0.72 + sub * 0.2) + (calmo ? 0 : vx * 0.01),
     oy = 1.2 + yc * 0.2 + alto * 0.46 - bx * 0.1 + (m ? m.olha * cine : 0),
     oz = -11;
-  if (volta) {
-    // depois da fronteira a câmera dá a volta e termina de frente para o carro
-    const a = volta * 2.55,
-      R = pe < 1 ? 9 : 7.2;
-    px += (x + Math.sin(a) * R - px) * volta;
-    py += (1.5 - py) * volta;
-    pz += (Math.cos(a) * R - pz) * volta;
-    ox += (x - ox) * volta;
-    oy += (0.8 - oy) * volta;
-    oz += (0 - oz) * volta;
-  }
   c.position.set(px, py, pz);
   c.lookAt(ox, oy, oz);
-  if (!calmo) c.rotateZ((-vx * 0.0022 - giro * 0.06) * (1 - volta));
+  if (!calmo) c.rotateZ(-vx * 0.0022 - giro * 0.06);
   return vel;
 }

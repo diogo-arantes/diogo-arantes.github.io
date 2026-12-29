@@ -142,12 +142,73 @@ const PARTITURAS = {
       '0D5:3 3F#5:3 6A5:2 8B5:2 10A5:2 12F#5:4',
       '0B4:2 2D5:2 4F#5:4 8E5:2 10D5:2 12B4:4'
     ]
+  },
+  neve: {
+    titulo: 'Neve',
+    acordes: [
+      [54, 59, 62, 66],
+      [55, 59, 62, 67],
+      [54, 57, 62, 66],
+      [52, 57, 61, 64]
+    ],
+    raizes: [35, 43, 38, 45],
+    bumbo: 'x.....x.x.....x.',
+    palma: '....x.......x...',
+    prato: 'x.x.x.x.x.x.x.x.',
+    baixo: 'x.....x.x...8.x.',
+    arpejo: 'x.xx.xx.x.xx.xx.',
+    verso: ['0B4:4 6D5:2 8F#5:8', '0D5:4 6B4:2 8G4:8', '0A4:4 6D5:2 8F#5:4 12E5:4', '0C#5:6 8A4:8'],
+    refrao: [
+      '0F#5:3 3D5:3 6B4:2 8D5:4 12F#5:4',
+      '0G5:4 4F#5:2 6D5:2 8B4:8',
+      '0A4:3 3D5:3 6F#5:2 8E5:4 12D5:4',
+      '0E5:6 6C#5:2 8A4:4 12C#5:4'
+    ],
+    refrao2: [
+      '0B5:4 4A5:2 6F#5:2 8D5:4 12F#5:4',
+      '0G5:3 3B5:3 6A5:2 8G5:4 12D5:4',
+      '0F#5:3 3A5:3 6F#5:2 8D5:4 12E5:4',
+      '0C#5:3 3E5:3 6A5:2 8G5:4 12E5:4'
+    ]
+  },
+  futuro: {
+    titulo: 'Cidade 2099',
+    acordes: [
+      [53, 56, 60, 65],
+      [53, 56, 61, 65],
+      [51, 56, 60, 63],
+      [51, 55, 58, 63]
+    ],
+    raizes: [41, 37, 44, 39],
+    bumbo: 'x...x...x...x...',
+    palma: '....x.......x..x',
+    prato: '..x...x...x...x.',
+    baixo: 'x.x8x.x8x.x8x.x8',
+    arpejo: 'xxx.xxx.xxx.xxx.',
+    verso: [
+      '0F4:2 3Ab4:2 6C5:2 8Bb4:4 12Ab4:4',
+      '0F4:2 3Ab4:2 6Db5:2 8C5:4 12Ab4:4',
+      '0Eb4:2 3Ab4:2 6C5:2 8Bb4:4 12Ab4:4',
+      '0Eb4:2 3G4:2 6Bb4:2 8G4:8'
+    ],
+    refrao: [
+      '0C5:2 3C5:1 4F5:2 6Eb5:2 8C5:3 11Ab4:3 14Bb4:2',
+      '0Db5:3 3F5:3 6Ab5:2 8F5:4 12Eb5:4',
+      '0C5:2 3C5:1 4Eb5:2 6Ab5:2 8G5:3 11Eb5:3 14C5:2',
+      '0Bb4:3 3Eb5:3 6G5:2 8F5:4 12Eb5:4'
+    ],
+    refrao2: [
+      '0F5:3 3Ab5:3 6C6:2 8Bb5:2 10Ab5:2 12F5:4',
+      '0F5:3 3Db5:3 6Ab5:2 8F5:4 12Db5:4',
+      '0Eb5:3 3C5:3 6Ab5:2 8G5:2 10Ab5:2 12Eb5:4',
+      '0G5:2 2Bb5:2 4G5:4 8Eb5:4 12Bb4:4'
+    ]
   }
 };
 const NOMES = { intro: 'Abertura', verso: 'Estrofe', pre: 'Subida', refrao: 'Refrão', ponte: 'Ponte', saida: 'Divisa' };
 const ENERGIA = { intro: 0.25, verso: 0.5, pre: 0.68, refrao: 1, ponte: 0.3, saida: 0.5 };
 /** Tônica de cada partitura antes da transposição: [classe de altura, menor?] @type {Record<string,[number,boolean]>} */
-const TONICA = { litoral: [0, false], serra: [2, true], deserto: [9, true], centro: [4, true] };
+const TONICA = { litoral: [0, false], serra: [2, true], deserto: [9, true], centro: [4, true], neve: [11, true], futuro: [5, true] };
 /** @param {string} id @param {Receita} rec @returns {Musica} */
 export const compor = (id, rec) => {
   const p = PARTITURAS[rec.regiao],

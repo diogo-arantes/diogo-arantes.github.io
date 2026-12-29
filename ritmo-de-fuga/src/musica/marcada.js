@@ -1,5 +1,5 @@
 /*
- * MARCADA — música feita só de uma grade, para vídeos: a grade vem da detecção (trechos.js) ou dos toques da pessoa.
+ * MARCADA — música feita só de uma grade, para vídeos: o andamento vem da prévia (som/previa.js) ou dos toques; onde cai o "1", sempre dos toques.
  * Garante: nos toques, o primeiro é o "1" e o bpm é inteiro quando eles permitem; com `padrao`, as setas seguem o desenho rítmico que foi ouvido.
  * Nunca: promete repiques ou refrões: a música inteira não foi ouvida, então eles não são conhecidos.
  */
@@ -44,6 +44,25 @@ export const doToque = toques => {
     a = toques.reduce((s, t, i) => s + t - b * ix[i], 0) / ix.length;
   }
   return { inicio: a, batida: b, bpm };
+};
+/**
+ * Põe um andamento já conhecido no lugar certo do vídeo; o primeiro toque é o "1". Aceita quem marca na metade ou no dobro.
+ * Devolve null se os toques forem irregulares ou de outro andamento. @param {number[]} toques @param {Marca} marca @returns {Marca|null}
+ */
+export const encaixar = (toques, marca) => {
+  const v = toques
+      .slice(1)
+      .map((t, i) => t - toques[i])
+      .sort((a, b) => a - b),
+    m = v[v.length >> 1],
+    b =
+      marca.batida *
+      [0.5, 1, 2].reduce((x, y) => (Math.abs(Math.log2((marca.batida * y) / m)) < Math.abs(Math.log2((marca.batida * x) / m)) ? y : x));
+  if (!(m > 0.15) || Math.abs(Math.log2(b / m)) > 0.09) return null;
+  const d = toques.map(t => t - toques[0] - b * Math.round((t - toques[0]) / b)),
+    meio = [...d].sort((x, y) => x - y)[d.length >> 1],
+    fora = Math.sqrt(d.reduce((s, x) => s + (x - meio) ** 2, 0) / d.length);
+  return fora > b * 0.2 ? null : { ...marca, inicio: toques[0] + meio };
 };
 /** Musica sem áudio analisável: só a grade. O desenho das curvas segue o compasso, com frases de quatro. @param {string} titulo @param {Marca} g @param {number} duracao @param {string} video @returns {Musica} */
 export const marcada = (titulo, g, duracao, video) => {

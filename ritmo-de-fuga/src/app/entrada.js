@@ -3,10 +3,10 @@
  * Garante: usa o instante real do gesto, não o do quadro.
  * Nunca: julga a ação.
  */
-import { $, G, jogo, liberada, noMenu } from './estado.js';
+import { $, G, filme, jogo, liberada, noMenu } from './estado.js';
 import { FASES } from '../jogo/fases.js';
 import { alternarMudo } from './audio.js';
-import { alternarVideo, baterVideo, carregarVideo, fecharVideo } from './youtube.js';
+import { baterVideo, carregarVideo, fecharVideo } from './youtube.js';
 import { pausar, recomecar, retomar } from './partida.js';
 import { escolher, irMenu, telaDoMenu } from './menu.js';
 import { marcar } from './batida.js';
@@ -49,6 +49,7 @@ const buzinar = ts => {
     jogo.P.buzinar(t);
   } else if (noMenu() || jogo.estado === 'jogando') tocarBuzina();
 };
+/** No centro da tela, dali para cima é pulo; para baixo, abaixar. */ const PULO_ATE = 0.8;
 const dedos = new Map();
 const campo = $('campo');
 let botoes = {};
@@ -114,10 +115,6 @@ export function iniciar() {
       alternarMudo();
       return;
     }
-    if (e.code === 'KeyV' && !e.repeat && jogo.estado === 'jogando') {
-      alternarVideo();
-      return;
-    }
     if (e.code === 'Escape' || e.code === 'KeyP') {
       if (jogo.estado === 'jogando') pausar();
       else if (jogo.estado === 'pausa') retomar();
@@ -141,6 +138,11 @@ export function iniciar() {
     ) {
       e.preventDefault();
       recomecar();
+      return;
+    }
+    if (jogo.pularFim && !e.repeat && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      jogo.pularFim();
       return;
     }
     if (jogo.estado === 'jogando') {
@@ -176,8 +178,10 @@ export function iniciar() {
   });
   campo.addEventListener('pointerdown', e => {
     e.preventDefault();
+    if (jogo.som?.aviso?.tipo === 'play') return filme.continuar(); // o toque é o gesto que o celular exige
     const f = e.clientX / innerWidth,
-      a = f < 0.36 ? 'esq' : f > 0.64 ? 'dir' : e.clientY < innerHeight * 0.62 ? 'pulo' : 'baixo';
+      a = f < 0.36 ? 'esq' : f > 0.64 ? 'dir' : e.clientY < innerHeight * PULO_ATE ? 'pulo' : 'baixo';
+    if (jogo.pularFim) return jogo.pularFim();
     if (jogo.P.acabou && !jogo.P.fugiu && jogo.P.t && jogo.tLivre - jogo.P.t > 0.35) return recomecar();
     dedos.set(e.pointerId, a);
     agir(a, e.timeStamp);

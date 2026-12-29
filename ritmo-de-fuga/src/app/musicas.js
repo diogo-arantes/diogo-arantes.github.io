@@ -38,29 +38,41 @@ export const chaveRec = f => {
   const p = idPronta();
   return `${f.id}${usaSua() ? ':' + jogo.sua.titulo : p ? ':' + p : ''}${G.setas === 1 ? '' : '×' + G.setas}/${G.modo}`;
 };
-/** Nome e estilo da música que está valendo, para a tela inicial. */
-export const nomeDaMusica = () => {
-  if (usaSua()) return jogo.sua.titulo;
-  const p = PRONTAS.find(x => 'p:' + x.id === valendo());
-  return p ? `${p.nome}, ${p.estilo}` : `tema de ${jogo.fase.nome}`;
-};
-
 // ---------- músicas prontas ----------
 
 /** @type {Record<string, any>|null} */ let grades = null;
-/** O áudio vem embutido depois do jogo: espera o trecho terminar de chegar. @param {string} id @returns {Promise<string>} */
+/** Áudios em base64 que já chegaram, por id: cada arquivo de `faixas/` põe o seu aqui e ele sai assim que é decodificado. */
+const chegou = /** @type {Record<string,string>} */ (/** @type {any} */ (window).RF_FAIXAS = {});
+/** Cada música é um arquivo à parte, carregado só quando vai tocar. É um script para funcionar também com a página aberta do disco. @param {string} id @returns {Promise<string>} */
 const textoDoAudio = id =>
-  new Promise(ok => {
-    const ver = () => {
-      const e = $('mp3-' + id);
-      if (e && (e.nextElementSibling || document.readyState !== 'loading')) ok(e.textContent);
-      else setTimeout(ver, 120);
+  new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = `faixas/${id}.js?v=${/** @type {any} */ (document.querySelector('meta[name="rf-faixas"]'))?.content || 0}`;
+    s.onload = () => {
+      const a = chegou[id];
+      delete chegou[id];
+      s.remove();
+      a ? ok(a) : no(new Error('faixa vazia'));
     };
-    ver();
+    s.onerror = () => {
+      s.remove();
+      no(new Error('faixa não chegou'));
+    };
+    document.head.append(s);
   });
+/** @type {Map<string, Promise<void>>} */ const abrindo = new Map();
 /** Decodifica uma pronta e a deixa em memória (guarda as duas últimas). @param {string} id */
-async function abrirPronta(id) {
-  if (prontas.has(id)) return;
+function abrirPronta(id) {
+  if (prontas.has(id)) return Promise.resolve();
+  if (!abrindo.has(id))
+    abrindo.set(
+      id,
+      decodificar(id).finally(() => abrindo.delete(id))
+    );
+  return /** @type {Promise<void>} */ (abrindo.get(id));
+}
+/** @param {string} id */
+async function decodificar(id) {
   const bin = atob((await textoDoAudio(id)).trim()),
     bytes = Uint8Array.from(bin, c => c.charCodeAt(0)),
     audio = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes.buffer);
@@ -83,10 +95,15 @@ async function carregarValendo() {
   try {
     await abrirPronta(v.slice(2));
   } catch {
-    if (vez === vezMusica) G.musica = 'fase';
+    if (vez === vezMusica) {
+      // sem a faixa, toca o tema da pista, que não depende de arquivo; a escolha da pessoa fica guardada
+      if (G.musica === 'sorteio') jogo.sorteada = 'fase';
+      else G.musica = 'fase';
+      $('aviso').textContent = 'Essa música não chegou. Confira a internet e escolha de novo.';
+    }
   }
   if (vez !== vezMusica) return;
-  $('aviso').textContent = '';
+  if (idPronta()) $('aviso').textContent = '';
   travar(false);
   mostrarNova();
 }

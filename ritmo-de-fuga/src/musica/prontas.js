@@ -14,7 +14,12 @@ export const PRONTAS = [
   { id: 'giro', nome: 'Giro Vermelho', estilo: 'drum and bass' },
   { id: 'ultima', nome: 'Última Volta', estilo: 'eurobeat' },
   { id: 'fumaca', nome: 'Fumaça de Pneu', estilo: 'phonk de drift' },
-  { id: 'baile', nome: 'Baile no Viaduto', estilo: 'funk 150' }
+  { id: 'baile', nome: 'Baile no Viaduto', estilo: 'funk 150' },
+  { id: 'poeira', nome: 'Poeira no Retão', estilo: 'piseiro' },
+  { id: 'farol', nome: 'Farol Azul', estilo: 'synthwave lento' },
+  { id: 'motor_aberto', nome: 'Motor Aberto', estilo: 'rock pesado' },
+  { id: 'fume', nome: 'Vidro Fumê', estilo: 'trap' },
+  { id: 'freio', nome: 'Luz de Freio', estilo: 'eletrônica' }
 ];
 /** Segundos que o arquivo decodificado está adiantado ou atrasado em relação à produção. @param {AudioBuffer} audio @param {number} primeiro */
 export const atrasoDoArquivo = (audio, primeiro) => {

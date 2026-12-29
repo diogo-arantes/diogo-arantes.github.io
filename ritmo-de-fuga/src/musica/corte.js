@@ -7,7 +7,7 @@
  */
 import { atrasoDoArquivo, pronta } from './prontas.js';
 
-/** Compassos [de, ate) de cada pronta. Fica com abertura, estrofe, primeiro refrão, subida e refrão final. @type {Record<string, [number, number][]>} */
+/** Compassos [de, ate) de cada pronta que passa de 90 s; as outras já nascem curtas. Fica com abertura, estrofe, primeiro refrão, subida e refrão final. @type {Record<string, [number, number][]>} */
 const COMPASSOS = {
   retrovisor: [
     [0, 24],
@@ -112,7 +112,7 @@ export const cortarPronta = (id, grade, audio) => {
     dur = 240 / grade.bpm,
     /** @type {Fatia[]} */ fatias = [];
   let em = 0;
-  for (const [a, b] of COMPASSOS[id]) {
+  for (const [a, b] of COMPASSOS[id] || [[0, grade.compassos.length]]) {
     const de = a ? grade.ini + a * dur : 0,
       ate = b >= grade.compassos.length ? grade.duracao : grade.ini + b * dur;
     fatias.push({ de, ate, em });

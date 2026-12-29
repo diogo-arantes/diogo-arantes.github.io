@@ -24,7 +24,7 @@ const ATIVIDADES = [
     'Simplificar a tela inicial',
     'P0',
     H,
-    'De 49 botões visíveis para 9. Pista, carro, música e dificuldade ficaram na tela "Mudar".',
+    'De 49 botões visíveis para 9. Pista, carro, música e dificuldade ficaram na tela "Configurações", com a cena parada em cima.',
     '`primeira-fuga`, `toque`'
   ],
   ['RF-02', 'Entrada imediata', 'P0', H, 'JOGAR AGORA leva à corrida em um toque, sem nenhuma escolha.', '`primeira-fuga`'],
@@ -49,8 +49,8 @@ const ATIVIDADES = [
     'Modo Fuga Perfeita',
     'P0',
     H,
-    'De 73 a 76 s nas seis músicas do jogo. Semente, versão, dificuldade e música formam a configuração.',
-    '`fuga-perfeita.js`: 450 pistas geradas duas vezes, sempre iguais'
+    'De 72 a 85 s nas onze músicas do jogo. Semente, versão, dificuldade e música formam a configuração.',
+    '`fuga-perfeita.js`: 825 pistas geradas duas vezes, sempre iguais'
   ],
   [
     'RF-06',
@@ -73,7 +73,7 @@ const ATIVIDADES = [
     'Momentos de cinema',
     'P0',
     H,
-    'Salto do refrão, voo, chefe derrubado, salto final e volta em torno do carro. A câmera volta 0,7 s antes da próxima seta.',
+    'Salto do refrão, voo, chefe derrubado, salto final e um fim diferente em cada região. A câmera volta 0,7 s antes da próxima seta.',
     '`regras-novas.js` mede essa folga quadro a quadro'
   ],
   [
@@ -81,7 +81,7 @@ const ATIVIDADES = [
     'Polícia',
     'P0',
     H,
-    'De uma a três viaturas, sempre atrás do carro e vistas pelo retrovisor. A sirene cresce conforme chegam. No Passeio não há polícia.',
+    'De uma a três viaturas, sempre atrás do carro e vistas pelo retrovisor. A sirene cresce conforme chegam. No Passeio não há polícia nem retrovisor.',
     '`regras-novas.js`, `fuga-perfeita.js`'
   ],
   [
@@ -106,7 +106,7 @@ const ATIVIDADES = [
     'Resultado e revanche',
     'P0',
     H,
-    'Nota de Dó a Si, pontos, acerto médio, distância até a polícia, recorde e próxima meta. TENTAR DE NOVO recomeça a mesma pista na hora.',
+    'Pontos, acerto médio, distância até a polícia, recorde e próxima meta. TENTAR DE NOVO recomeça a mesma pista na hora.',
     '`primeira-fuga`'
   ],
   ['RF-14', 'Replay', 'P1', R, 'Saiu na versão 14.', '—'],
@@ -149,9 +149,9 @@ const ATIVIDADES = [
     'Refatorar e otimizar',
     'P1',
     P,
-    'Nove áreas separadas (ver LEIA-ME). Menos escrita na página por quadro; músicas abertas só quando vão tocar.',
-    'eslint sem avisos; medições abaixo',
-    'Fluidez não medida em celular nem em placa de vídeo real.'
+    'Dez áreas separadas (ver LEIA-ME). Cada música é um arquivo à parte, carregado só quando vai tocar. O jogo instala como aplicativo e abre sem internet.',
+    '`base`; eslint sem avisos; medições abaixo',
+    'Fluidez não medida em celular nem em placa de vídeo real; o botão Testar este aparelho, em Ajustes, mede.'
   ],
   [
     'RF-20',
@@ -178,7 +178,7 @@ const MEDICOES = [
   ['Escolhas antes da primeira corrida', 'pista, carro, música e dificuldade à vista', 'nenhuma'],
   ['Tentar de novo até a contagem', '19 ms (tecla R)', '65 ms (clique, com o teste no meio)'],
   ['Código por quadro, sem placa de vídeo', '0,07 ms', '0,09 ms'],
-  ['Arquivo único', '9,6 MB', '9,6 MB'],
+  ['Baixado antes da primeira tela', '9,6 MB', '1,6 MB, mais 1,7 MB por música tocada'],
   ['Trânsito que formava beco (108 pistas)', '73 obstáculos', '0']
 ];
 const METAS = [
@@ -192,8 +192,9 @@ const LIMITES = [
   'Nada foi testado em celular, computador com placa de vídeo ou fone sem fio de verdade. Os testes rodam em navegador sem placa de vídeo, com toques e teclas gerados por programa.',
   'Nenhum jogador participou. As metas de produto são hipóteses.',
   'Sem servidor não há ranking público nem soma das métricas de vários aparelhos. Cada pessoa vê só as suas.',
-  'O YouTube foi testado com um player simulado, tocando música de verdade.',
-  'As cinco músicas prontas foram conferidas por medição, não de ouvido.',
+  'O YouTube foi testado com player e catálogo simulados; a prévia analisada era música de verdade. O catálogo do Deezer respondeu a cinco buscas reais fora do jogo.',
+  'A instalação foi testada no Chromium, sem internet. Falta instalar em um Android e em um iPhone.',
+  'As dez músicas prontas foram conferidas por medição, não de ouvido.',
   'Os recordes antigos continuam valendo, mas agora combos pagam bônus, então ficou um pouco mais fácil passá-los.',
   'O brief cita um HTML original que não veio anexado. A base foi a versão do jogo publicada no mesmo dia.'
 ];

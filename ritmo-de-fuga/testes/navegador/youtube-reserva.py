@@ -6,7 +6,7 @@ setInterval(()=>{const g=performance.now(),d=(g-a)/1000;a=g;if(this.quer||this.t
 if(this.solu>g){if(this.s===1)this.st(3);return}
 if(this.quer){const ha=this.buf-this.t;if(this.s!==1&&ha>(this.s===3?1:.2))this.st(1);else if(this.s===1){if(ha<=0.02){this.st(3)}else this.t+=d}else if(this.s!==3)this.st(3)}},10);
 setInterval(()=>{this.lido=this.t},200);setTimeout(()=>o.events.onReady({target:this}),100)}
-st(s){this.s=s;this.o.events.onStateChange({data:s})}playVideo(){this.quer=true}pauseVideo(){this.quer=false;if(this.s===1||this.s===3)this.st(2)}seekTo(t){if(t>this.buf||t<this.t-60)this.buf=t;this.t=t;this.lido=t}getCurrentTime(){return this.lido}getDuration(){return 95}getVideoLoadedFraction(){return this.buf/95}getVideoData(){return{title:'x'}}setVolume(){}mute(){this.mudo=true}unMute(){this.mudo=false}cueVideoById(){}}
+st(s){this.s=s;this.o.events.onStateChange({data:s})}playVideo(){this.quer=true}pauseVideo(){this.quer=false;if(this.s===1||this.s===3)this.st(2)}seekTo(t){if(t>this.buf||t<this.t-60)this.buf=t;this.t=t;this.lido=t}getCurrentTime(){return this.lido}getDuration(){return 95}getVideoLoadedFraction(){return this.buf/95}getVideoData(){return{title:'x',author:'y'}}setVolume(){}mute(){this.mudo=true}unMute(){this.mudo=false}cueVideoById(){}}
 window.YT={Player};setTimeout(()=>window.onYouTubeIframeAPIReady(),30)})()"""
 h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='publicar'); s=http.server.ThreadingHTTPServer(('127.0.0.1',8131),h)
 http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
@@ -20,12 +20,11 @@ with sync_playwright() as p:
     # a cena não é o assunto: sem desenhar, o relógio roda liso
     pg.evaluate("RF.estado().mundo.quadroEm=()=>{};RF.estado().mundo.ancora=()=>({x:100,y:100})")
     pg.evaluate("""()=>{document.querySelector('#irLivre').click();document.querySelector('#ytNovo').click()}""")
-    pg.fill('#ytLink','https://youtu.be/dQw4w9WgXcQ'); pg.click('#ytAbrir'); pg.wait_for_timeout(700)
-    pg.evaluate("__p.playVideo()"); pg.wait_for_timeout(600)
-    pg.evaluate("""()=>new Promise(ok=>{let n=0,q=.5,alvo=Math.ceil(__p.t/q+1)*q;const k=setInterval(()=>{if(__p.t>=alvo){document.querySelector('#ytBater').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));alvo+=q;if(++n>=20){clearInterval(k);ok()}}},2)})""")
-    pg.click('#ytUsar'); pg.wait_for_timeout(120)
+    pg.route('https://api.deezer.com/**',lambda r:r.abort())
+    pg.fill('#ytLink','https://youtu.be/dQw4w9WgXcQ'); pg.click('#ytAbrir'); pg.wait_for_function("RF.estado().estado==='menu'",timeout=30000)
+    pg.wait_for_function("!document.querySelector('#fugir').disabled"); pg.click('#fugir'); pg.wait_for_function("__p.s===1&&!__p.mudo",timeout=20000)
     pg.evaluate("""()=>{__p.buf=__p.t;window.__log=[];window.__ini=performance.now();let antes='';setInterval(()=>{const s=RF.estado().som,e=document.querySelector('#espera'),x=e.hidden?'':(document.querySelector('#esperaT').textContent+' '+document.querySelector('#esperaN').textContent).trim();if(x!==antes){antes=x;__log.push([+((performance.now()-__ini)/1000).toFixed(1),x,+s.tempo().toFixed(2),+(__p.buf-__p.t).toFixed(1)])}},15)}""")
-    pg.evaluate("document.querySelector('#fugir').click()")
+    pg.evaluate("""()=>new Promise(ok=>{let n=0,q=.5,alvo=Math.ceil(__p.t/q+1)*q;const k=setInterval(()=>{if(__p.t>=alvo){document.querySelector('#ytBater').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));alvo+=q;if(++n>=24||RF.estado().estado!=='video'){clearInterval(k);ok()}}},2)})""")
     pg.wait_for_function("RF.estado().som.tempo()>1.5",timeout=60000)
     print('largada:',pg.evaluate("[__log,'reserva '+(__p.buf-__p.t).toFixed(0)+' s','mudo '+__p.mudo,document.querySelector('#espera').hidden]"))
     # soluço de 120 ms: o relógio não pode congelar nem a mensagem aparecer
@@ -39,6 +38,6 @@ with sync_playwright() as p:
     # recomeçar no meio: a música volta ao começo, com nova contagem
     pg.keyboard.press('r'); pg.wait_for_timeout(9500); print('recomeço:',pg.evaluate("[RF.estado().estado,RF.estado().som.tempo()<6,RF.estado().som.tempo()>0,Math.abs(RF.estado().som.tempo()-__p.t)<.12]"))
     # fim da corrida: o vídeo já fica pronto para a próxima, que começa sem carregar nada
-    pg.evaluate("__p.buf=95;__p.t=94.6;__p.lido=94.6"); pg.wait_for_timeout(300); pg.evaluate("__p.quer=false;__p.st(0)"); pg.wait_for_function("RF.estado().estado==='fim'",timeout=20000); pg.wait_for_timeout(3000)
+    pg.evaluate("__p.rede=15;__p.buf=95;__p.t=94.6;__p.lido=94.6"); pg.wait_for_timeout(300); pg.evaluate("__p.quer=false;__p.st(0)"); pg.wait_for_function("RF.estado().estado==='fim'",timeout=20000); pg.wait_for_timeout(3000)
     pg.evaluate("__log.length=0;window.__ini=performance.now();document.querySelector('#deNovo').click()"); pg.wait_for_function("RF.estado().som.tempo()>.1",timeout=30000); print('de novo com a música pronta:',pg.evaluate("[performance.now()-__ini<2600,__log.length,'reserva '+(__p.buf-__p.t).toFixed(0)+' s','mudo '+__p.mudo]"))
     b.close()

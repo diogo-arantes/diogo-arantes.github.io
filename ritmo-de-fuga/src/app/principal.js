@@ -17,11 +17,31 @@ import { iniciar as laco, quadro } from './laco.js';
 import { iniciar as menu, irMenu, vitrine } from './menu.js';
 import { iniciar as musicas } from './musicas.js';
 import { iniciar as partida } from './partida.js';
+import { iniciar as voltar } from './voltar.js';
 import { iniciar as youtube } from './youtube.js';
+import { iniciar as diagnostico } from './diagnostico.js';
+import { iniciar as instalar } from './instalar.js';
 import { vestir } from './personalizar.js';
 import './testes.js';
 
-for (const ligar of [audio, menu, casa, youtube, batida, garagem, partida, caixa, mandar, quadroDeRecordes, ajustes, entrada, laco])
+for (const ligar of [
+  audio,
+  menu,
+  casa,
+  youtube,
+  batida,
+  garagem,
+  partida,
+  caixa,
+  mandar,
+  quadroDeRecordes,
+  ajustes,
+  entrada,
+  laco,
+  voltar,
+  diagnostico,
+  instalar
+])
   ligar();
 vestir();
 $('carregando').hidden = true;

@@ -5,12 +5,12 @@ tecla M       ['Sem som', 'running', 0, True, True]
 recarga muda  ['Som', 'running', 1, False, True]
 religou       ['Sem som', 'running', 0, True, True]
 setas         Automático 199
-mais          Mais setas 208
-ao reabrir    Mais setas 208
+mais          Mais 208
+ao reabrir    Mais 208
 antes         {'t': 23.01, 'voos': 2, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
-X +1,5 s      {'t': 24.53, 'voos': 1, 'ar': True, 'alt': 4, 'faixa': 1, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
+X +1,5 s      {'t': 24.51, 'voos': 1, 'ar': True, 'alt': 4, 'faixa': 1, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
 pousou        {'t': 28.18, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
-pegou turbo   {'t': 28.18, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
+pegou turbo   {'t': 28.19, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
 botão         {'t': 29.13, 'voos': 0, 'ar': True, 'alt': 4, 'faixa': 2, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
 mute na pista [True, 0, 'jogando']
 pausa         ['pausa', 'Sem som']

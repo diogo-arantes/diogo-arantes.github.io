@@ -1,0 +1,143 @@
+/* CAIXA — a caixa surpresa do fim da corrida: fechada balança e brilha, aberta mostra o prêmio num palco de luz. */
+#caixa {
+  --c: var(--acento);
+  margin-top: 26px;
+  max-width: 620px;
+}
+#caixa[data-r='2'] {
+  --luz: #6ea8ff;
+}
+#caixa[data-r='3'] {
+  --luz: #ffc23a;
+}
+#caixaB,
+#premio {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(130px, 210px) minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  background: var(--painel2);
+  overflow: hidden;
+}
+.palco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 210 / 180;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 56%, color-mix(in srgb, var(--luz, var(--acento)) 55%, transparent) 0, transparent 68%);
+}
+.palco > :not(.raios) {
+  position: relative;
+}
+.raios {
+  position: absolute;
+  inset: -45%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--luz, var(--acento)) 38%, transparent) 0 9deg, transparent 9deg 24deg);
+  mask-image: radial-gradient(circle, #000 12%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 62%);
+  animation: gira 22s linear infinite;
+}
+@keyframes gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+#bau {
+  width: 82%;
+  height: auto;
+  stroke: none;
+  overflow: visible;
+  filter: drop-shadow(0 12px 10px rgb(0 0 0/0.4));
+}
+#caixa[data-e='fechada'] #bau {
+  animation: chama 1.9s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+#caixa[data-e='tremendo'] #bau {
+  animation: treme 0.12s linear infinite;
+}
+#bau .tampa {
+  transform-origin: 110px 78px;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#caixa[data-e='tremendo'] .tampa {
+  transform: translateY(-9px) rotate(-3deg);
+}
+#caixa[data-e='tremendo'] .fresta {
+  opacity: 1;
+}
+#bau .fresta {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.diz {
+  padding: 16px 18px;
+  font-weight: 600;
+}
+#caixaT {
+  display: block;
+  font: italic 800 clamp(28px, 7vw, 42px)/0.95 var(--t);
+  margin-bottom: 6px;
+}
+#premio {
+  display: none;
+}
+#caixa[data-e='aberta'] #caixaB {
+  display: none;
+}
+#caixa[data-e='aberta'] #premio {
+  display: grid;
+  background: var(--papel);
+  color: var(--painel);
+}
+#premio .palco {
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--luz, var(--acento)) 85%, transparent) 0, var(--painel2) 78%);
+}
+#premioI {
+  display: grid;
+  place-items: center;
+  width: 74%;
+  animation: brota 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+#premioI svg {
+  width: 100%;
+  height: auto;
+  stroke: none;
+  overflow: visible;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0/0.35));
+}
+#premioR {
+  font-size: 15px;
+}
+#premioN {
+  font: italic 800 clamp(30px, 7.6vw, 46px)/0.95 var(--t);
+  margin: 3px 0 4px;
+}
+#premioS {
+  font-size: 15px;
+  min-height: 1.2em;
+}
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.linha button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  font: 700 19px/1 var(--t);
+  padding: 0 16px;
+  background: var(--painel);
+  color: var(--papel);
+}
+#chances {
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 8px;
+}
+#caixa:not([data-e='fechada']) #chances {
+  display: none;
+}

@@ -1,7 +1,7 @@
-largada: [[[2.2, 'Carregando a música 4', -1.1, 8.5], [2.4, 'Carregando a música 3', -1.1, 9.6], [3.2, 'Carregando a música 2', -1.1, 12.8], [4.2, 'Carregando a música 1', -1.1, 16.7], [5.3, 'Carregando a música', -1.1, 20.8], [6.3, '', -1.09, 25.4]], 'reserva 30 s', 'mudo false', True]
-soluço: {'maior_parada_ms': 52, 'mensagens': 0, 'desvio_ms': 0}
-queda: [['Carregando a música', 'Voltando em 3', 'Voltando em 2', 'Voltando em 1', ''], 'reserva na volta 12.5', 'parado em 1 ponto', 'desvio_ms -5']
+largada: [[[13, 'Carregando a música 5', -1.1, 50], [14.8, 'Carregando a música 4', -1.1, 45.1], [15.1, 'Carregando a música 3', -1.1, 45.1], [16, 'Carregando a música 2', -1.1, 45.1], [17, 'Carregando a música 1', -1.1, 45.1], [18, '', -1.09, 45.1]], 'reserva 45 s', 'mudo false', True]
+soluço: {'maior_parada_ms': 60, 'mensagens': 0, 'desvio_ms': 0}
+queda: [['Carregando a música', 'Voltando em 3', 'Voltando em 2', 'Voltando em 1', ''], 'reserva na volta 12.1', 'parado em 1 ponto', 'desvio_ms 3']
 pausa segura: True
 voltou: ['jogando', True, True]
 recomeço: ['jogando', True, True, True]
-de novo com a música pronta: [True, 0, 'reserva 26 s', 'mudo false']
+de novo com a música pronta: [True, 0, 'reserva 27 s', 'mudo false']

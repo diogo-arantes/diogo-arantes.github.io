@@ -34,15 +34,7 @@ export async function fazerCartao() {
   g.fillRect(0, H - 430, W, 430);
   texto(num(P.pontos), 64, H - 270, 190, R.acento);
   texto(`${jogo.corrida.titulo}  ·  ${jogo.corrida.musica.titulo.slice(0, 28)}`, 68, H - 205, 44, R.papel, 700);
-  texto(
-    `Precisão ${Math.round(P.precisao * 100)}%   Combo ${P.maiorCombo}${P.fugiu ? `   Nota ${P.nota}` : ''}`,
-    68,
-    H - 145,
-    44,
-    R.papel,
-    600,
-    'normal'
-  );
+  texto(`Precisão ${Math.round(P.precisao * 100)}%   Combo ${P.maiorCombo}`, 68, H - 145, 44, R.papel, 600, 'normal');
   texto(`${G.nome ? G.nome + ': ' : ''}consegue me passar?`, 64, H - 62, 62, R.papel);
   g.textAlign = 'right';
   texto(G.placa, W - 64, H - 62, 44, R.papel, 700);

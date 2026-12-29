@@ -3,8 +3,10 @@ import sys
 import numpy as np
 from scipy import signal
 from faixas import FAIXAS
+from lado_b import LADO_B
 from motor import SR, _lufs
 
+FAIXAS.update(LADO_B)
 for nome in sys.argv[1:] or FAIXAS:
     M, vol, bom, eco, sala, dis, _ = FAIXAS[nome]()
     usados = max(k[0] for k in M.golpes) + 1
