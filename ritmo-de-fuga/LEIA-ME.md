@@ -87,7 +87,7 @@ Tudo em `src/`. As músicas ficam em `musicas/`, a montagem em `ferramentas/` e 
 | metas e prêmios | `jogo/objetivos.js` e `jogo/carteira.js` |
 | polícia | quanto cada erro aproxima: `regua` em `jogo/fases.js` e `DRENO` em `jogo/fuga-perfeita.js`; quantas viaturas: `jogo/intensidade.js`; imagem: `cena/policia.js` |
 | música que abre o jogo | `ABERTURA`, em `app/musicas.js` |
-| velocidade | `LARGADA` e `NITRO`, em `cena/mundo.js` |
+| velocidade da estrada | `cena/velocidade.js` |
 | fim de cinema de cada região | `cena/final.js` |
 | altura da área de pulo | `PULO_ATE`, em `app/entrada.js`, e `#zonas` em `estilo/corrida.css` |
 | buzinas | som: `buzina` em `som/som.js`; lista: `jogo/colecao.js` |

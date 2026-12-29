@@ -2,7 +2,7 @@
 
 # Ritmo de Fuga: relatório de implementação
 
-15 de 20 atividades homologadas nos testes, 3 implementadas com pendência declarada, 2 retiradas a pedido. 25 de 25 testes passaram. Aprovação técnica não prova retenção nem viralidade.
+15 de 20 atividades homologadas nos testes, 3 implementadas com pendência declarada, 2 retiradas a pedido. 26 de 26 testes passaram. Aprovação técnica não prova retenção nem viralidade.
 
 ## Atividades
 
@@ -76,10 +76,10 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 - Passou: chuva de 30 s fora do deserto e da neve; cidade e campo anoitecem em um minuto
 - Passou: chefes derrubáveis e caixa sem repetição
 - Passou: primeira-fuga    um toque até a corrida, fim, revanche, desafio, métricas (396 s)
-- Passou: toque            celular só com toque, nada fora da tela (156 s)
+- Passou: toque            celular só com toque, nada fora da tela (163 s)
 - Passou: musica-propria   música da pessoa na Fuga Perfeita e no desafio (106 s)
 - Passou: latencia         sincronia alcança atraso de 0, 90 e 180 ms (271 s)
-- Passou: corrida          campanha: salto do refrão, vibração, captura e recomeço (124 s)
+- Passou: corrida          campanha: salto do refrão, vibração, captura e recomeço (125 s)
 - Passou: mudo-setas-voo   som, quantidade de setas, voo e pausa (120 s)
 - Passou: carros-menu      troca dos 15 carros (27 s)
 - Passou: personalizar     placa, buzina, rastro e vibração (179 s)
@@ -87,7 +87,8 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 - Passou: youtube          YouTube: ritmo achado pelo título em silêncio, sem permissões, oito toques, vídeo nunca à vista (player e catálogo simulados) (97 s)
 - Passou: youtube-reserva  YouTube com rede ruim: reserva antes da largada, soluço ignorado, uma parada só na queda (87 s)
 - Passou: voltar           botão voltar do telefone em cada tela (57 s)
-- Passou: base             músicas separadas, falta de uma faixa, teste do aparelho, sem internet, arrancada final e gestos na música (132 s)
+- Passou: base             músicas separadas, falta de uma faixa, teste do aparelho, sem internet, arrancada final e gestos na música (130 s)
+- Passou: velocidade       velocidade da estrada sem solavanco, nas três escolhas (22 s)
 - Passou: migracao         dados salvos por versões antigas (23 s)
 - Passou: abertura         abre com som em Giro Vermelho; a música escolhida continua (130 s)
 - Passou: novidades        pausa, Passeio sem polícia, última escolha, link, WhatsApp e imagem (193 s)

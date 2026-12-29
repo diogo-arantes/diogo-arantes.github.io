@@ -1,7 +1,7 @@
 pressa: ['jogando', True]
-quedas [26.005918299319728, 58.43841829931973] explosões [['explode', False, 26.012], ['explode', True, 26.012], ['explode', False, 58.443]]
-febres 1 vibrações 462 [[35,30,45],[35,30,45],[90,40,60],[200,60,200]]
+quedas [26.005918299319728, 58.43841829931973] explosões [['explode', False, 26.013], ['explode', True, 26.013], ['explode', False, 58.441]]
+febres 1 vibrações 468 [[35,30,45],[35,30,45],[90,40,60],[200,60,200]]
 fim: Pegaram você | Você fez 81% do caminho.
-recomeço com R (ms, estado, tempo da música): [15, 'jogando', '-0.99']
+recomeço com R (ms, estado, tempo da música): [21, 'jogando', '-0.99']
 espaço durante a captura: ['jogando', False, '-0.7']
 segue jogando: ['jogando', '1.8']

@@ -4,6 +4,8 @@
 import { RF } from './rf.js';
 import { Limite } from '../src/nucleo/limite.js';
 import { LEITURA, pesoDoCinema } from '../src/cena/camera.js';
+import { ESCOLHAS, LARGADA, proxima } from '../src/cena/velocidade.js';
+import { V } from '../src/jogo/pista.js';
 import { consulta, mesmaFaixa } from '../src/som/previa.js';
 let ruins = 0,
   feitos = 0;
@@ -293,6 +295,28 @@ const correr = (corrida, desvio, falha) => {
   }
   certo('outro andamento é recusado', RF.encaixar(dedos(0.5, 0.01), marca) === null);
   certo('toques tortos são recusados', RF.encaixar(dedos(0.4, 0.19), marca) === null);
+}
+// estrada: as setas chegam num passo parecido, mesmo ligando e desligando o nitro no refrão
+for (const [nome, fator] of Object.entries(ESCOLHAS)) {
+  const dt = 1 / 60;
+  let k = LARGADA * fator,
+    e = 0,
+    min = 1e9,
+    max = 0,
+    topo = 0;
+  for (let t = 0; t < 60; t += dt) {
+    const nitro = (t > 22 && t < 25) || (t > 40 && t < 43),
+      antes = k;
+    e += ((nitro ? 1.35 : Math.min(1, t / 20)) - e) * (1 - Math.exp(-(nitro ? 4 : 1.6) * dt));
+    k = proxima(k, fator, t > 25 && t < 45 ? 0.95 : 0.6, e, nitro, dt);
+    const chega = V * (k - (1.1 * (k - antes)) / dt); // metros por segundo de uma seta a 1,1 s de distância
+    if (t < 2) continue; // as setas ainda não começaram
+    min = Math.min(min, chega);
+    max = Math.max(max, chega);
+    topo = Math.max(topo, k);
+  }
+  certo(`velocidade ${nome} sem solavanco`, max / min < 1.6, `${min.toFixed(0)} a ${max.toFixed(0)}`);
+  if (nome === 'normal') certo('normal não passa de 180 km/h', topo * 124 < 180, topo * 124);
 }
 console.log(`${feitos} conferências, problemas: ${ruins}`);
 process.exit(ruins ? 1 : 0);

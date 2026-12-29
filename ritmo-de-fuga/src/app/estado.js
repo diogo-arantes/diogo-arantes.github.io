@@ -3,6 +3,7 @@
  * Garante: `G` é a única coisa gravada no aparelho; `jogo` é o único estado compartilhado entre os módulos do app.
  * Nunca: desenha interface ou aplica regras.
  */
+import { ESCOLHAS } from '../cena/velocidade.js';
 import { CARROS } from '../jogo/catalogo.js';
 import { FASES } from '../jogo/fases.js';
 import { Mundo } from '../cena/mundo.js';
@@ -20,7 +21,7 @@ export const CHAVE = 'ritmo-de-fuga';
  * rota: tela de escolha em uso, 'perfeita' ou 'pista' · setas: 0.5 menos, 1 automático, 2 mais · telefone: último número usado no WhatsApp ·
  * nome: apelido que vai nos desafios · medir: null = ainda não respondeu se aceita as contagens · hudCompleto: painel sempre inteiro.
  * @type {{fase:string, musica:string, ultima:string, radio:boolean, mudo:boolean, cores:Record<string,string>, pinturas:string[], colecao:string[], placa:string, estiloPlaca:string, buzina:string, buzinaSua:[number,number,number][], rastro:string,
- *         modo:string, vol:number, ajuste:number, auto:boolean, calmo:boolean, vibra:boolean, vibraRitmo:boolean, longe:Record<string,number>, qualidade:string, altaPadrao:boolean, temSorteio:boolean, livre:boolean, fichas:number, caixas:number, carro:string,
+ *         modo:string, vol:number, ajuste:number, auto:boolean, calmo:boolean, vibra:boolean, vibraRitmo:boolean, longe:Record<string,number>, qualidade:string, velocidade:string, altaPadrao:boolean, temSorteio:boolean, livre:boolean, fichas:number, caixas:number, carro:string,
  *         modoFuga:string, rota:string, setas:number, capital:boolean, telefone:string, nome:string, medir:boolean|null, hudCompleto:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
  */
 export const G = {
@@ -56,6 +57,7 @@ export const G = {
   hudCompleto: false,
   medir: null,
   qualidade: 'alta',
+  velocidade: 'normal',
   // progresso
   fichas: 0,
   caixas: 0,
@@ -217,6 +219,7 @@ export const jogo = {
 export const mundo = new Mundo($('tela'), $('espelho'));
 export const niveis = { auto: 2, alta: 2, media: 1, leve: 0 };
 if (G.qualidade !== 'auto') mundo.qualidade(niveis[G.qualidade]);
+mundo.pressa = ESCOLHAS[G.velocidade] || 1;
 /** Player do YouTube; `aoFalhar` é ligado por youtube.js. */
 export const filme = new Video($('video'), () => {});
 export const pintado = c => ({ ...c, cor: G.cores[c.id] || c.cor });

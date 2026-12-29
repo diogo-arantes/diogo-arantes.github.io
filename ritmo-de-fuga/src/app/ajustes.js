@@ -3,6 +3,7 @@
  * Garante: toda mudança vale na hora e fica salva.
  * Nunca: interrompe a partida.
  */
+import { ESCOLHAS } from '../cena/velocidade.js';
 import { $, G, jogo, mundo, niveis, noMenu, salvar } from './estado.js';
 import { ajusteDe, aplicarVolume, ligarSom, vibrar } from './audio.js';
 import { desenharMenu, sintonizar, vitrine } from './menu.js';
@@ -105,6 +106,7 @@ export function iniciar() {
     $('vibraNao').hidden = 'vibrate' in navigator;
     $('radioA').checked = G.radio;
     $('qual').value = G.qualidade;
+    $('pressa').value = G.velocidade;
     $('calibrar').hidden = jogo.estado !== 'menu';
     mostrar();
     $('painel').showModal();
@@ -144,6 +146,8 @@ export function iniciar() {
       G.qualidade = $('qual').value;
       mundo.qualidade(niveis[G.qualidade]);
     }
+    G.velocidade = $('pressa').value;
+    mundo.pressa = ESCOLHAS[G.velocidade] || 1;
     mundo.calmo = G.calmo;
     if (e.target === $('vol')) G.mudo = false;
     aplicarVolume();

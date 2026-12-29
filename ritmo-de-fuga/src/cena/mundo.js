@@ -5,6 +5,7 @@
  * Eixos: jogador em z = 0, frente é -z. Curvas (`dobra`) e morros (`terra`) são aplicados no vertex shader, não na posição dos objetos.
  * Cor: tudo é linear e em HDR até o passo final, que aplica brilho, raios de sol, tom ACES e converte para sRGB.
  */
+import { LARGADA, proxima } from './velocidade.js';
 import * as M from './modelos/index.js';
 import { CORES_ACAO, MOMENTOS, NOMES_COR, REGIOES, URBANAS } from './regioes.js';
 import { montarFuturo } from './regiao-futuro.js';
@@ -21,8 +22,6 @@ import { sorteio } from '../nucleo/sorteio.js';
 const T = /** @type {any} */ (globalThis).THREE,
   cor = M.cor;
 
-/** Velocidade visual na largada (1 = 124 km/h) e quanto o nitro soma a ela. */ const LARGADA = 1.025,
-  NITRO = 0.34;
 /** Postes de luz: metros entre eles, em lados alternados, e distância da lâmpada ao eixo. */
 const POSTES = { centro: [17, 7], serra: [44, 6.6], futuro: [21, 7.2] };
 /** Cor da luz dos postes; as outras regiões usam a de sódio. */ const LUZ_POSTE = { futuro: [0.42, 0.85, 1] };
@@ -101,7 +100,8 @@ export const Mundo = class {
     this.#pos();
     this.#luzinhas();
     this.#chuva();
-    this.k = 1;
+    /** velocidade visual da estrada; 1 = 124 km/h */ this.k = 1;
+    /** velocidade que a pessoa escolheu em Ajustes, ver velocidade.js */ this.pressa = 1;
     this.x = 0;
     this.vx = 0;
     this.embalo = 0;
@@ -948,7 +948,7 @@ export const Mundo = class {
     this.ch = null;
     this.tiros = [];
     for (const k in this.chefesM) this.chefesM[k].visible = false;
-    this.k = LARGADA;
+    this.k = LARGADA * this.pressa;
     this.rumo = 0;
     this.x = 0;
     this.embalo = 0;
@@ -1373,7 +1373,7 @@ export const Mundo = class {
       return g;
     });
     this.#marcar();
-    this.k = LARGADA;
+    this.k = LARGADA * this.pressa;
     this.rumo = 0;
     this.x = 0;
     this.embalo = 0;
@@ -1980,8 +1980,7 @@ export const Mundo = class {
       nitro = p.emNitro ? 1 : 0,
       preso = p.acabou && !p.fugiu;
     this.embalo = suave(this.embalo, preso ? 0 : nitro ? 1.35 : Math.min(1, p.combo / 48), nitro ? 4 : 1.6);
-    // largada 25% mais rápida; o nitro também passa do que era em 25%
-    this.k = suave(this.k, LARGADA + en * 0.2 + Math.min(1, this.embalo) * 0.42 + nitro * NITRO, nitro ? 3.2 : 1.8);
+    this.k = proxima(this.k, this.pressa, en, this.embalo, !!nitro, dt);
     U.uS.value = S;
     U.uK.value = this.k;
     U.uPulso.value = pulso;
