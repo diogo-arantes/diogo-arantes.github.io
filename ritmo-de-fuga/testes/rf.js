@@ -19,7 +19,6 @@ const m = await Promise.all(
     'jogo/piloto',
     'jogo/colecao',
     'jogo/fuga-perfeita',
-    'jogo/fita',
     'jogo/objetivos',
     'jogo/carteira',
     'compartilhar/desafio',

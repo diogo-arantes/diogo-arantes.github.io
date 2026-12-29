@@ -6,7 +6,7 @@ with sync_playwright() as p:
     c=p.chromium.launch_persistent_context(tempfile.mkdtemp(),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],viewport={'width':1100,'height':700})
     def abrir():
         pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
-        pg.goto('file://'+os.getcwd()+'/publicar/index.html'); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); return pg
+        pg.goto('file://'+os.getcwd()+'/publicar/index.html',timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); return pg
     S="(()=>{const e=RF.estado(),s=e.som;return {estado:e.estado,ctx:s.ctx.state,toca:s.tocando,mus:s.musica&&s.musica.titulo,t:+s.tempo().toFixed(1),P:+e.P.t.toFixed(1),chip:document.querySelector('#topo .mudo').textContent,ev:e.pista.eventos.length,G:e.G.musica,aviso:document.querySelector('#aviso').textContent,nivel:+Math.max(...(()=>{const a=new Float32Array(1024);s.analisador.getFloatTimeDomainData(a);return a})()).toFixed(2)}})()"
     pg=abrir(); print('ao abrir      ',pg.evaluate(S))
     pg.mouse.click(300,200); pg.wait_for_timeout(1500); print('1º clique     ',pg.evaluate(S))

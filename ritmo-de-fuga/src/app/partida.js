@@ -18,15 +18,14 @@ import { sortearChuva } from '../cena/tempo.js';
 import { xFaixa } from '../jogo/pista.js';
 import { irMenu, pintar } from './menu.js';
 import { terminar } from './fim.js';
-import { encerrar, marcarAuge, rebobinar } from '../compartilhar/replay.js';
+import { zerarMarcos } from '../compartilhar/marcos.js';
 import { tocarBuzina } from './personalizar.js';
 import { arrumarVideo } from './youtube.js';
 
 let toques = [];
 /** @param {Corrida} c @param {boolean} [rapido] é a mesma corrida de novo: reaproveita a cena e encurta a contagem */
 export function comecar(c, rapido = false) {
-  encerrar(false);
-  rebobinar();
+  zerarMarcos();
   const mesma = rapido && !atualizarCarro(c) && jogo.montada === c;
   jogo.corrida = jogo.montada = c;
   c.recorde = recordeDa(c);
@@ -61,7 +60,7 @@ export function comecar(c, rapido = false) {
     ss.map((s, i) => `<i style="flex:${((ss[i + 1]?.t ?? jogo.musica.duracao) - s.t).toFixed(1)}"></i>`).join('') +
     jogo.pista.fitas.map(f => `<b style="left:${((f.t / jogo.musica.duracao) * 100).toFixed(1)}%"></b>`).join('');
   $('juizo').style.opacity = 0;
-  $('chefe').hidden = true;
+  $('chefe').hidden = $('espera').hidden = true;
   $('dica').hidden = $('radio').hidden = true;
   jogo.vistos = {};
   jogo.secao = -1;
@@ -70,16 +69,20 @@ export function comecar(c, rapido = false) {
   jogo.contagem = 0;
   $('hud').classList.toggle('carta', true);
   $('hud').classList.toggle('completo', G.hudCompleto);
+  $('hud').classList.toggle('passeio', !c.regua.policia);
+  $('pausaT').textContent = c.regua.policia ? 'Fuga pausada' : 'Passeio pausado';
   $('cartaT').textContent = c.titulo;
   $('cartaM').textContent = c.desafio
     ? `Bata os ${num(c.desafio.pontos)} de ${c.desafio.nome || 'quem desafiou'}`
     : c.tipo === 'pista'
       ? TEXTO_MISSAO[c.fase.missao.tipo](c.fase.missao.meta)
-      : c.metas[0]?.texto || 'Escape da polícia';
+      : c.regua.policia
+        ? c.metas[0]?.texto || 'Escape da polícia'
+        : 'Só você, a música e a estrada';
   jogo.metricas.contar('comecou');
   {
     const b = 60 / jogo.musica.bpm;
-    jogo.som.tocar(jogo.musica, mesma ? Math.max(1, b * 2 + 0.1) : Math.max(2.2, b * 4 + 0.15));
+    jogo.som.tocar(jogo.musica, mesma || jogo.musica.video ? Math.max(1, b * 2 + 0.1) : Math.max(2.2, b * 4 + 0.15));
   }
   $('hud').classList.remove('febril', 'dobro', 'voando', 'sumido', 'comchefe');
   $('recordeVivo').hidden = true;
@@ -224,7 +227,6 @@ export function reagir(a) {
       dizer('Turbo', '', 'var(--acento)');
       break;
     case 'febre':
-      marcarAuge(jogo.P.t, 1800, 'Febre');
       jogo.som.febre(true);
       jogo.som.efeito('febre');
       vibrar([20, 30, 20, 30, 60], 0.8);
@@ -240,7 +242,6 @@ export function reagir(a) {
       $('hud').classList.remove('febril');
       break;
     case 'queda':
-      marcarAuge(jogo.P.t, 2500, 'Salto do refrão');
       mundo.explodir(false);
       clarao(0.55);
       vibrar([120], 1);
@@ -254,7 +255,6 @@ export function reagir(a) {
     case 'marco':
       jogo.som.efeito('marco', Math.floor(a.n / 25));
       vibrar([12, 24, 18], 0.4);
-      if (a.n >= 25) marcarAuge(jogo.P.t, a.n * 30, `Combo ${a.n}`);
       if (!jogo.P.emFebre) grande(String(a.n), `de combo, +${num(a.bonus)}`);
       else lateral(`Combo ${a.n} +${num(a.bonus)}`);
       break;
@@ -286,7 +286,6 @@ export function reagir(a) {
       dizer('Nitro', 'pontos em dobro', 'var(--acento)');
       break;
     case 'decolou':
-      marcarAuge(jogo.P.t, 2500, 'Voo');
       mundo.momento('voo', jogo.P.t, 1.1);
       jogo.som.efeito('decolar');
       aprender('voo');
@@ -340,7 +339,6 @@ export function reagir(a) {
       jogo.som.efeito('dano');
       break;
     case 'chefeCaiu':
-      marcarAuge(jogo.P.t, 6000, 'Chefe derrubado');
       mundo.momento('chefe', jogo.P.t, 1.2);
       mundo.chefeCai();
       jogo.som.efeito('explosao');
@@ -365,20 +363,6 @@ export function reagir(a) {
     case 'cerco':
       if (a.n > a.antes && jogo.P.t > 3) radio(a.n);
       break;
-    case 'investida':
-      jogo.som.efeito('investida', a.investida.faixa - 1);
-      break;
-    case 'escapou':
-      lateral(`Fechada evitada +${80 * jogo.P.multiplicador * jogo.P.fator}`);
-      break;
-    case 'fechou':
-      jogo.som.efeito('batida');
-      vibrar([60, 30, 60], 0.9);
-      borda('batida');
-      mundo.tremor = 0.7;
-      mundo.faiscas(26, [x, 0.8, 0], '#ffc27a', 12);
-      dizer('Fechada!', 'fuja da faixa vermelha', RUIM);
-      break;
     case 'alivio':
       if (a.liga) dizer('Respire', 'a polícia perdeu você de vista', 'var(--papel)');
       break;
@@ -388,7 +372,6 @@ export function reagir(a) {
 }
 /** Sincronia automática: persegue devagar a mediana dos toques, sem reagir a toques dispersos. */
 function sincronizar(d) {
-  if (jogo.filmando) return;
   toques.push(d);
   if (toques.length > 14) toques.shift();
   if (!G.auto || toques.length < 6 || toques.length % 2) return;

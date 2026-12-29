@@ -113,31 +113,6 @@
 #capa.curta h1 {
   display: none;
 }
-#variacoes {
-  flex: 1;
-  display: flex;
-  gap: 10px 26px;
-  align-items: center;
-  flex-wrap: wrap;
-  font-size: 16px;
-}
-#variacoes p {
-  max-width: 34em;
-  flex: 1 1 260px;
-}
-#variacoes > div {
-  display: flex;
-  gap: 3px;
-}
-#variacoes button {
-  font: 700 18px/1 var(--t);
-  background: var(--painel2);
-  padding: 0 16px;
-}
-#variacoes button[aria-pressed='true'] {
-  background: var(--papel);
-  color: var(--painel);
-}
 @media (max-width: 860px) and (min-height: 561px) {
   #casa {
     grid-template-columns: minmax(0, 1fr);

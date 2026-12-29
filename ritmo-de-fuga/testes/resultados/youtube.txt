@@ -3,17 +3,17 @@ inválido: Não reconheci esse link. Copie o endereço do vídeo, como youtube.c
 ids ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', None]
 toques: 117 bpm | 24 toques. Ótimo
 guardada: ['menu', 'Canção de Teste (Clipe)', 117, 95, 'erro da grade ms: início 7 fim 7', 'um certo: -2', '▶ Canção de Teste (Clip…']
-esperando: [False, '-0.01']
-relógio x vídeo (ms): ['-13', '-11', '-6']
+esperando: [True, '0.50']
+relógio x vídeo (ms): ['-13', '-11', '-1']
 player no jogo: [356, 200, 'none']
-pausa segura: [5.24, 5.23, 5.24, 5.23]
-voltou: ['jogando', '-0.014']
+pausa segura: [6.33, 6.32, 6.33, 6.32]
+voltou: ['jogando', '-0.013']
 fim: ['fim', True, False]
-menu: ['menu', '', 'none', '\n          \n            \n            \n            Som']
-volta à fase: ['Litoral', True]
+menu: ['menu', '', 'block', '\n          \n            \n            \n            Som']
+volta à fase: ['Centro', True]
 campanha: ['centro2', 'litoral1', 11]
 livre: 0
 recarregou: ['Canção de Teste (Clipe)', 117]
-127.0.0.1 - - [28/Dec/2026 17:53:46] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [28/Dec/2026 17:54:20] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [28/Dec/2026 17:55:24] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 12:28:36] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 12:29:09] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [29/Dec/2026 12:30:18] "GET /index.html HTTP/1.1" 200 -

@@ -1,6 +1,6 @@
 /*
  * TEMPO — que horas são e se chove em cada instante da corrida.
- * Garante: só funções do tempo da música; a mesma chuva guardada na corrida refaz o replay igual.
+ * Garante: só funções do tempo da música.
  * Nunca: desenha, faz som ou influi na pista: chuva e noite são só cenário.
  *
  * @typedef {{de:number, ate:number}} Chuva  segundos da música em que a pancada começa e termina.

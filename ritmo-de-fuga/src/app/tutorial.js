@@ -18,7 +18,6 @@ export const novato = () => !BASICOS.every(sabe);
 
 /** Conta um acerto do gesto; no que fecha a lição, avisa. @param {string} k @param {number} [n] */
 export function aprender(k, n = 1) {
-  if (jogo.filmando) return;
   const antes = novato(),
     faltava = !sabe(k);
   G.aprendeu[k] = (G.aprendeu[k] || 0) + n;

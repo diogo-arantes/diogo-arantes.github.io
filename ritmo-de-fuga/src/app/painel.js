@@ -3,7 +3,6 @@
  * Garante: só mostra; o texto muda apenas quando o valor muda.
  * Nunca: altera a partida.
  */
-import { legendar } from '../compartilhar/clipe.js';
 import { $, G, jogo, mundo, num } from './estado.js';
 import { RADIO } from './textos.js';
 import { ITENS } from '../jogo/catalogo.js';
@@ -18,7 +17,6 @@ const trovejar = () => {
 let animG;
 /** Texto grande no alto da pista, para os momentos raros. */
 export const grande = (s, sub) => {
-  legendar('grande', s, sub);
   const e = $('grande');
   e.children[0].textContent = s;
   e.children[1].textContent = sub;
@@ -49,7 +47,6 @@ export const lateral = s => {
 };
 let anim;
 export function dizer(txt, sub, c) {
-  legendar('juizo', txt, c);
   const e = $('juizo'),
     a = mundo.ancora();
   e.textContent = txt;
@@ -275,7 +272,7 @@ export function atualizarPainel(t) {
     if (mundo.chove && t > 1) trovejar();
   }
   jogo.som.chuva(jogo.P.acabou || !mundo.chove ? 0 : 1);
-  jogo.som.perigo(jogo.P.acabou ? 0 : Math.max(0, 1 - jogo.P.distancia / 45));
+  jogo.som.perigo(jogo.P.acabou ? 0 : 1 - jogo.P.distancia / 100);
   ensinar(t);
   if (t < 0) {
     const n = Math.ceil(-t / (60 / jogo.musica.bpm)),

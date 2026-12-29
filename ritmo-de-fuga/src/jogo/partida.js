@@ -10,8 +10,8 @@
  *   | {tipo:'moeda', i:number} | {tipo:'fita', n:number} | {tipo:'turbo'} | {tipo:'voo'|'queda'|'febre'} | {tipo:'febreFim', quebrou:boolean} | {tipo:'marco', n:number, bonus:number} | {tipo:'radar', bonus:number} | {tipo:'derrapou', completa:boolean} | {tipo:'nitroPronto'|'nitro'|'pulo'|'baixo'} | {tipo:'fim', fugiu:boolean}} Aviso
  *   | {tipo:'item', item:string} | {tipo:'decolou'|'pousou'} | {tipo:'atravessou', obstaculo:Obstaculo} | {tipo:'estrela', n:number} (também são Avisos)
  *   | {tipo:'chefeChegou'|'chefeCaiu'|'chefeFugiu', chefe:Chefe} | {tipo:'dano', n:number} | {tipo:'buzinou', noTempo:boolean}
- *   | {tipo:'cinco', n:number, bonus:number} | {tipo:'cerco', n:1|2|3, antes:number} | {tipo:'investida'|'fechou'|'escapou', investida:Investida} | {tipo:'alivio', liga:boolean}
- *   cinco = mais cinco perfeitos seguidos; cerco = mudou o número de viaturas; fechou = a viatura acertou o carro; alivio = a polícia recua depois de uma série de falhas, até quatro acertos seguidos.
+ *   | {tipo:'cinco', n:number, bonus:number} | {tipo:'cerco', n:0|1|2|3, antes:number} | {tipo:'alivio', liga:boolean}
+ *   cinco = mais cinco perfeitos seguidos; cerco = mudou o número de viaturas; alivio = a polícia recua depois de uma série de falhas, até quatro acertos seguidos.
  *   voo = turbo da tecla X: o carro passa por cima de tudo, as curvas do trecho não contam, e ele pousa na faixa certa num respiro da pista.
  *   'toque' informa o desvio de qualquer toque perto de uma manobra, mesmo fora da janela: serve só para calibrar a sincronia.
  */
@@ -30,6 +30,16 @@ const ALTURA = 4;
 const CARGAS = 3; // segundos; metros; voos guardados
 const VALE = { perfeito: 100, bom: 60, cedo: 15, erro: 0 };
 /** Quanto o cerco de 1, 2 ou 3 viaturas aproxima a polícia. */ const PRESSAO = [0, 0.7, 0.95, 1.1];
+/** Notas do fim da corrida, da melhor para a pior: [precisão mínima em %, nome]. */ export const NOTAS =
+  /** @type {[number,string][]} */ ([
+    [95, 'Si'],
+    [88, 'Lá'],
+    [80, 'Sol'],
+    [70, 'Fá'],
+    [60, 'Mi'],
+    [45, 'Ré'],
+    [0, 'Dó']
+  ]);
 const PESO = { perfeito: 1, bom: 0.7, cedo: 0.25, erro: 0 };
 export const Partida = class {
   /** @param {Musica} musica @param {Pista} pista @param {Regua} regua @param {Fase} fase @param {Carro} carro @param {(a:Aviso)=>void} avisar */
@@ -57,7 +67,7 @@ export const Partida = class {
     this.combo = 0;
     this.maiorCombo = 0;
     this.nitro = carro.carga;
-    this.distancia = carro.inicio;
+    /** metros até a polícia, de 0 a 100; sem polícia fica em 100 */ this.distancia = regua.policia ? carro.inicio : 100;
     this.casca = carro.casca;
     this.batidas = 0;
     this.raspoes = 0;
@@ -103,11 +113,8 @@ export const Partida = class {
     this.iCh = 0;
     this.derrubados = 0;
     this.tBuzina = -9;
-    /** viaturas em cena agora */ this.cerco = 1;
+    /** viaturas em cena agora */ this.cerco = regua.policia ? 1 : 0;
     this.iCe = 0;
-    this.iAv = 0;
-    this.iIn = 0;
-    this.escapadas = 0;
     /** alívio: falhas recentes e acertos desde a última */ this.alivio = false;
     this.falhas = 0;
     this.acertosSeguidos = 0;
@@ -195,7 +202,7 @@ export const Partida = class {
   }
   get nota() {
     const p = this.precisao;
-    return p >= 0.95 ? 'S' : p >= 0.87 ? 'A' : p >= 0.76 ? 'B' : p >= 0.62 ? 'C' : 'D';
+    return NOTAS.find(n => p * 100 >= n[0])[1];
   }
   /** @returns {number} progresso da missão, na mesma unidade da meta */
   get progresso() {
@@ -217,6 +224,7 @@ export const Partida = class {
     this.pontos += Math.round(v * this.multiplicador * this.fator);
   }
   #perto(d) {
+    if (!this.D.policia) return;
     this.distancia = Math.max(0, Math.min(100, this.distancia + d));
   }
   #carregar(v) {
@@ -271,7 +279,7 @@ export const Partida = class {
   #falhar() {
     this.perfeitosSeguidos = this.acertosSeguidos = 0;
     this.falhas++;
-    if (this.falhas < 3 || this.alivio || !this.D.alivio) return;
+    if (this.falhas < 3 || this.alivio || !this.D.alivio || !this.D.policia) return;
     this.alivio = true;
     this.avisar({ tipo: 'alivio', liga: true });
   }
@@ -532,13 +540,11 @@ export const Partida = class {
       this.tQueda = P.quedas[this.iQ];
       this.avisar({ tipo: 'queda' });
     }
-    for (; this.iCe < P.intensidade.cercos.length && P.intensidade.cercos[this.iCe].t <= t; this.iCe++) {
+    for (; this.D.policia && this.iCe < P.intensidade.cercos.length && P.intensidade.cercos[this.iCe].t <= t; this.iCe++) {
       const antes = this.cerco;
       this.cerco = P.intensidade.cercos[this.iCe].n;
       if (this.cerco !== antes) this.avisar({ tipo: 'cerco', n: this.cerco, antes });
     }
-    for (; this.iAv < P.investidas.length && P.investidas[this.iAv].aviso <= t; this.iAv++)
-      this.avisar({ tipo: 'investida', investida: P.investidas[this.iAv] });
     if (this.chefe && t >= this.chefe.dados.ate) {
       const c = this.chefe.dados;
       this.chefe = null;
@@ -609,24 +615,8 @@ export const Partida = class {
       this.avisar({ tipo: 'radar', bonus: b });
     }
     for (; this.iO < P.obstaculos.length && P.obstaculos[this.iO].t <= t; this.iO++) this.#encontrar(P.obstaculos[this.iO], this.iO, t);
-    for (; this.iIn < P.investidas.length && P.investidas[this.iIn].t <= t; this.iIn++) this.#fechada(P.investidas[this.iIn], t);
     if (this.distancia <= 0) this.#terminar(false);
     else if (t >= this.musica.duracao - 0.05) this.#terminar(true);
-  }
-  /** A viatura emparelha: quem segue as setas nunca está na faixa dela. @param {Investida} v @param {number} t */
-  #fechada(v, t) {
-    if (this.emVoo || this.invisivel || t - this.tBatida < 0.6) return;
-    if (v.faixa !== this.faixa || this.emNitro) {
-      this.escapadas++;
-      this.#somar(80);
-      this.avisar({ tipo: 'escapou', investida: v });
-      return;
-    }
-    this.tBatida = t;
-    this.combo = Math.floor(this.combo / 2);
-    this.#perder(6);
-    this.#falhar();
-    this.avisar({ tipo: 'fechou', investida: v });
   }
   #encontrar(o, i, t) {
     if (this.emVoo) return;
@@ -687,7 +677,7 @@ export const Partida = class {
   #terminar(fugiu) {
     this.acabou = true;
     this.fugiu = fugiu;
-    if (fugiu) this.pontos += Math.round(this.distancia * 50);
+    if (fugiu && this.D.policia) this.pontos += Math.round(this.distancia * 50);
     this.avisar({ tipo: 'fim', fugiu });
   }
 };

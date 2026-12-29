@@ -8,9 +8,9 @@ import { FASES, MODOS } from '../jogo/fases.js';
 import { abertos, andamento, cumpridos } from '../jogo/objetivos.js';
 import { ULTIMO, custo, experiencia, nivelDe, premioDo, subir, tituloDo } from '../jogo/carteira.js';
 import { anotarMarca } from '../dados/recordes.js';
-import { abrirFilme, assistir } from '../compartilhar/clipe.js';
-import { melhoresMomentos } from '../compartilhar/replay.js';
+import { NOTAS } from '../jogo/partida.js';
 import { TEXTO_MISSAO } from './textos.js';
+import { esquentarVideo } from './youtube.js';
 import { dizer } from './painel.js';
 import { estrelas } from './menu.js';
 import { guardar, prepararSorteio } from './musicas.js';
@@ -28,13 +28,7 @@ function quase(fugiu, longe) {
     c = jogo.corrida,
     falta = Math.max(1, Math.ceil(c.musica.duracao - P.t)),
     pr = P.precisao * 100,
-    cortes = [
-      [95, 'S'],
-      [87, 'A'],
-      [76, 'B'],
-      [62, 'C']
-    ],
-    prox = cortes.filter(q => pr < q[0]).pop();
+    prox = NOTAS.filter(q => pr < q[0]).pop();
   if (fugiu) {
     const m = c.fase.missao;
     if (c.tipo === 'pista' && c.modo !== 'passeio' && !P.missaoOk && m.tipo !== 'semBatida' && P.progresso >= m.meta * 0.75)
@@ -110,6 +104,7 @@ export function terminar(fugiu) {
   jogo.tLivre = jogo.P.t;
   jogo.ritmoLivre = 1;
   jogo.som.parar(fugiu ? 0.8 : 1.6);
+  esquentarVideo(); // a próxima partida já começa com a música baixada
   if (!fugiu) {
     jogo.som.efeito('batida');
     mundo.tremor = 1;
@@ -130,7 +125,7 @@ export function terminar(fugiu) {
   $('zonas').dataset.z = '';
   const r = premiar(fugiu);
   prepararSorteio();
-  dizer(fugiu ? 'Fronteira!' : 'Pego!', '', fugiu ? 'var(--acento)' : '#ff6a5e');
+  dizer(!jogo.corrida.regua.policia ? 'Chegamos!' : fugiu ? 'Fronteira!' : 'Pego!', '', fugiu ? 'var(--acento)' : '#ff6a5e');
   jogo.tarefaFim = setTimeout(() => mostrar(fugiu, r), fugiu ? 3000 : 1000);
 }
 
@@ -214,7 +209,9 @@ function mostrar(fugiu, r) {
   $('nota').textContent = fugiu ? P.nota : 'X';
   $('nota').style.color = fugiu ? '' : '#ff6a5e';
   const q = quase(fugiu, r.longeAntes);
-  $('fimTit').textContent = fugiu ? 'Você escapou' : q[0];
+  const policia = c.regua.policia,
+    metros = Math.round(P.distancia);
+  $('fimTit').textContent = !policia ? 'Passeio completo' : fugiu ? 'Você escapou' : q[0];
   $('fim').classList.toggle('pego', !fugiu);
   $('trilha').hidden = fugiu;
   if (!fugiu) {
@@ -224,11 +221,16 @@ function mostrar(fugiu, r) {
       `<u style="width:${pc(P.t)}"></u>${r.longeAntes > 1 ? `<s style="left:${pc(r.longeAntes)}"></s>` : ''}<b style="left:${pc(P.t)}"></b>`;
   }
   $('fimTxt').textContent =
-    (fugiu ? `Cruzou a fronteira com ${Math.round(P.distancia)} m de vantagem.` : q[1]) +
+    (!policia
+      ? 'Você chegou ao fim da estrada.'
+      : fugiu
+        ? `Você cruzou a fronteira ${metros} ${metros === 1 ? 'metro' : 'metros'} à frente da polícia.`
+        : q[1]) +
     (fugiu && q[1] ? ' ' + q[1] : '') +
     (r.abriu ? ` ${FASES[c.fase.nivel].nome} foi liberada.` : '');
   // pontuação e recorde pessoal
   $('fimPontos').textContent = num(P.pontos);
+  $('fimMedia').textContent = `${Math.round(P.precisao * 100)}%`;
   const dif = P.pontos - c.recorde;
   $('fimRec').textContent = !c.recorde
     ? 'Sua primeira marca nesta configuração'
@@ -239,20 +241,10 @@ function mostrar(fugiu, r) {
   desenharDuelo(c);
   desenharMetas(c, r);
   sugerir(c, fugiu);
-  $('momentos').replaceChildren(
-    ...melhoresMomentos().map(m => {
-      const b = document.createElement('button');
-      b.textContent = `${m.nome} aos ${Math.floor(m.t / 60)}:${String(Math.floor(m.t % 60)).padStart(2, '0')}`;
-      b.setAttribute('aria-label', `Ver o replay: ${b.textContent}`);
-      b.onclick = () => assistir(m.t0);
-      return b;
-    })
-  );
-  $('momentosL').hidden = !$('momentos').children.length;
   $('fimMetas').hidden = !campanha;
   if (campanha)
     $('fimMetas').innerHTML = [
-      'Escapou da polícia',
+      policia ? 'Escapou da polícia' : 'Chegou ao fim da estrada',
       `Precisão de ${c.fase.precisao}%`,
       TEXTO_MISSAO[c.fase.missao.tipo](c.fase.missao.meta)
     ]
@@ -262,7 +254,6 @@ function mostrar(fugiu, r) {
       )
       .join('');
   $('numeros').innerHTML = [
-    ['Precisão', Math.round(P.precisao * 100) + '%'],
     ['Maior combo', P.maiorCombo],
     ['Perfeitos seguidos', P.maiorPerfeitos],
     ['Sequências', `${P.sequencias}/${c.pista.eventos.filter(e => e.fim).length}`],
@@ -286,8 +277,8 @@ function mostrar(fugiu, r) {
   $('legenda').innerHTML = cs.map(([k, n, cor]) => `<span><i style="background:${cor}"></i>${n} ${P.conta[k]}</span>`).join('');
   mostrarCaixa(r.feito);
   oferecerMedir();
-  abrirFilme();
   $('proxima').hidden = !(campanha && fugiu && FASES[c.fase.nivel]);
-  $('outra').textContent = campanha ? 'Trocar de pista' : 'Menu';
+  $('outra').textContent = 'Voltar';
+  $('deNovoT').textContent = policia ? 'Tentar de novo' : 'Passear de novo';
   $('deNovo').focus({ preventScroll: true });
 }

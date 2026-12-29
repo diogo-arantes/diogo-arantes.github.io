@@ -1,5 +1,5 @@
 /*
- * CARTAO — imagem em pé com a cena e o resultado: a alternativa quando não há vídeo.
+ * CARTAO — imagem em pé com a cena e o resultado, para ir junto da mensagem no celular.
  * Garante: sai em qualquer navegador com canvas; só mostra números da corrida que acabou.
  * Nunca: inclui dado pessoal além do apelido e da placa.
  */
@@ -35,7 +35,7 @@ export async function fazerCartao() {
   texto(num(P.pontos), 64, H - 270, 190, R.acento);
   texto(`${jogo.corrida.titulo}  ·  ${jogo.corrida.musica.titulo.slice(0, 28)}`, 68, H - 205, 44, R.papel, 700);
   texto(
-    `Precisão ${Math.round(P.precisao * 100)}%   Combo ${P.maiorCombo}   Nota ${P.fugiu ? P.nota : 'X'}`,
+    `Precisão ${Math.round(P.precisao * 100)}%   Combo ${P.maiorCombo}${P.fugiu ? `   Nota ${P.nota}` : ''}`,
     68,
     H - 145,
     44,
@@ -43,9 +43,9 @@ export async function fazerCartao() {
     600,
     'normal'
   );
-  texto(`${G.nome ? G.nome + ': ' : ''}me passa se conseguir`, 64, H - 62, 62, R.papel);
+  texto(`${G.nome ? G.nome + ': ' : ''}consegue me passar?`, 64, H - 62, 62, R.papel);
   g.textAlign = 'right';
   texto(G.placa, W - 64, H - 62, 44, R.papel, 700);
-  const b = await new Promise(ok => tela.toBlob(ok, 'image/png'));
-  return b && new File([/** @type {Blob} */ (b)], 'ritmo-de-fuga.png', { type: 'image/png' });
+  const b = await new Promise(ok => tela.toBlob(ok, 'image/jpeg', 0.88));
+  return b && new File([/** @type {Blob} */ (b)], 'ritmo-de-fuga.jpg', { type: 'image/jpeg' });
 }

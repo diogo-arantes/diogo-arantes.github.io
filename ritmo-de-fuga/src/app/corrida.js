@@ -4,7 +4,7 @@
  * Nunca: começa a partida (isso é de partida.js) ou decide acertos.
  *
  * @typedef {{tipo:'perfeita'|'pista', config:Config|null, desafio:Desafio|null, fase:Fase, modo:string, musica:Musica, pista:Pista, regua:Regua, carro:Carro, chave:string, titulo:string, chuva?:import('../cena/tempo.js').Chuva|null}} Corrida
- *   config só existe na Fuga Perfeita; titulo é o nome que aparece na largada; chuva é sorteada a cada largada (partida.js) e vale também para o replay.
+ *   config só existe na Fuga Perfeita; titulo é o nome que aparece na largada; chuva é sorteada a cada largada (partida.js).
  */
 import { G, carro, jogo } from './estado.js';
 import { carroNeutro, chaveDe, configDe, montarFuga } from '../jogo/fuga-perfeita.js';
@@ -33,15 +33,15 @@ export function corridaDaPista() {
     titulo: fase.nome
   };
 }
-/** Dificuldade da Fuga Perfeita: a escolhida ou, para quem nunca escapou, Passeio. */
-export const modoDaFuga = () => G.modoFuga || (G.metas.includes('escapar') ? 'fuga' : 'passeio');
+/** Dificuldade da Fuga Perfeita: a escolhida ou, para quem ainda não cumpriu meta nenhuma, Passeio. */
+export const modoDaFuga = () => G.modoFuga || (G.metas.length ? 'fuga' : 'passeio');
 /** Id de música da Config para a escolha atual: 'fase' não existe fora da campanha e vira o tema próprio. */
 const musicaDaEscolha = () => {
   const v = valendo();
   return v.startsWith('p:') ? v.slice(2) : v === 'fase' ? 'tema' : 'sua';
 };
 /** A configuração do JOGAR AGORA neste momento. @returns {Config} */
-export const configAtual = () => configDe({ musica: musicaDaEscolha(), semente: jogo.semente, modo: modoDaFuga(), setas: jogo.setas });
+export const configAtual = () => configDe({ musica: musicaDaEscolha(), cenario: G.fase, modo: modoDaFuga(), setas: G.setas });
 
 /** @param {Config} config @param {Desafio|null} [desafio] @returns {Promise<Corrida>} */
 export async function corridaPerfeita(config, desafio = null) {

@@ -6,6 +6,9 @@
 import { sorteio } from '../nucleo/sorteio.js';
 
 const hz = m => 440 * 2 ** ((m - 69) / 12);
+/** Segundos da contagem enquanto baixa; some quando o vídeo já está pronto da partida anterior. */ const CONTAGEM = 5;
+/** Segundos baixados antes de voltar, se a rede falhar no meio. */ const RESERVA_MEIO = 12;
+/** Parada do player, em ms, que o relógio atravessa sem congelar o jogo. */ const SOLUCO = 160;
 export const Som = class {
   /** @param {BaseAudioContext} [ctx] permite renderizar offline nos testes */
   constructor(ctx) {
@@ -42,6 +45,13 @@ export const Som = class {
     this.efeitos = c.createGain();
     this.efeitos.gain.value = 0.55;
     this.efeitos.connect(this.saida);
+    /** canal das buzinas */ this.rua = c.createGain();
+    this.rua.gain.value = 1.25;
+    this.rua.connect(this.saida);
+    /** onda de uma lâmina de buzina */ this.lamina = c.createPeriodicWave(
+      new Float32Array(16),
+      new Float32Array([0, 0.5, 0.82, 1, 0.92, 0.8, 0.72, 0.6, 0.5, 0.42, 0.34, 0.27, 0.2, 0.15, 0.1, 0.06])
+    );
     this.espectro = new Uint8Array(128);
     const n = c.sampleRate,
       r = sorteio(5);
@@ -53,6 +63,11 @@ export const Som = class {
       const s = this.sala.getChannelData(k);
       for (let i = 0; i < s.length; i++) s[i] = (r() * 2 - 1) * (1 - i / s.length) ** 3.2;
     }
+    const volta = c.createConvolver(),
+      ruaMolhada = c.createGain();
+    volta.buffer = this.sala;
+    ruaMolhada.gain.value = 0.1;
+    this.rua.connect(volta).connect(ruaMolhada).connect(this.saida);
     this.ajuste = 0;
     this.t0 = 0;
     this.ultimo = 0;
@@ -63,21 +78,29 @@ export const Som = class {
     /** @type {Musica|null} */ this.musica = null;
     /** @type {any} RF.Video, dado pelo APP */ this.filme = null;
     this.fita = false;
-    this.esperando = false;
+    /** o que dizer enquanto o vídeo não anda @type {import('./video.js').Aviso|null} */ this.aviso = null;
+    /** identifica a corrida atual para as esperas do vídeo */ this.vez = null;
+    /** true enquanto a reserva é formada, na largada ou no meio */ this.enchendo = false;
+    /** o vídeo já andou nesta corrida */ this.rodou = false;
+    /** quando o vídeo parou de andar, 0 se anda */ this.travou = 0;
+    /** paradas no meio da corrida com bastante reserva: quem não deu conta foi o aparelho, não a rede */ this.pesado = 0;
     const s = c.createOscillator(),
       lfo = c.createOscillator(),
       prof = c.createGain(); // sirene contínua, volume 0
-    s.type = 'triangle';
-    s.frequency.value = 760;
+    s.type = 'sawtooth';
+    s.frequency.value = 900;
     lfo.type = 'triangle';
     lfo.frequency.value = 0.9;
-    prof.gain.value = 260;
+    prof.gain.value = 420;
     this.sirene = c.createGain();
     this.sirene.gain.value = 0;
     lfo.connect(prof);
     prof.connect(s.frequency);
+    /** longe a sirene chega abafada; perto, com todo o brilho */ this.muro = c.createBiquadFilter();
+    this.muro.type = 'lowpass';
+    this.muro.frequency.value = 500;
     s.connect(this.sirene);
-    this.sirene.connect(this.efeitos);
+    this.sirene.connect(this.muro).connect(this.efeitos);
     s.start();
     lfo.start();
     // chuva contínua, volume 0
@@ -98,17 +121,6 @@ export const Som = class {
     g.gain.value = v;
     g.connect(destino);
     return g;
-  }
-
-  /** Cópia do som do jogo para gravar, antes do volume da pessoa. @param {boolean} comMusica false = só os efeitos, para música sem autorização @returns {MediaStream} */
-  capturar(comMusica) {
-    this.fitas = this.fitas || {};
-    const k = comMusica ? 'tudo' : 'efeitos';
-    if (!this.fitas[k]) {
-      this.fitas[k] = this.ctx.createMediaStreamDestination();
-      (comMusica ? this.analisador : this.efeitos).connect(this.fitas[k]);
-    }
-    return this.fitas[k].stream;
   }
 
   /** Começa a música após `espera` segundos. @param {Musica} musica @param {number} espera @param {number} [desde] segundo inicial @param {number} [volume] ganho desta música, com entrada suave quando menor que 1 */
@@ -185,12 +197,70 @@ export const Som = class {
     if (musica.video) {
       this.fita = true;
       this.desde = desde;
-      this.partida = performance.now() + espera * 1000;
-      this.lance = setTimeout(() => this.filme.tocar(musica.video, desde), espera * 1000);
+      this.#preparar(musica.video, espera);
     }
     clearInterval(this.relogio);
     if (typeof window !== 'undefined' && !c.startRendering) this.relogio = setInterval(() => this.agendar(0.35), 60);
     this.agendar(0.35);
+  }
+  /** Junta a reserva do vídeo e só então começa a contagem da largada. @param {string} id @param {number} espera */
+  async #preparar(id, espera) {
+    const vez = (this.vez = {}),
+      valendo = () => this.vez === vez;
+    this.enchendo = true;
+    this.rodou = false;
+    this.travou = 0;
+    const fim = performance.now() + (this.filme.pronto(id, this.desde) ? 0 : CONTAGEM * 1000);
+    /** @type {import('./video.js').Aviso} */ let ultimo = { tipo: 'carregando', parte: 0 };
+    const contar = () => {
+      const n = Math.max(0, Math.ceil((fim - performance.now()) / 1000));
+      this.aviso = ultimo.tipo === 'carregando' ? { ...ultimo, n } : ultimo;
+      return n;
+    };
+    try {
+      await this.filme.aquecer(
+        id,
+        this.desde,
+        a => {
+          if (!valendo()) return;
+          ultimo = a;
+          contar();
+        },
+        valendo
+      );
+      // baixou antes da hora: a contagem vai até o fim, com a reserva crescendo
+      while (valendo() && contar()) await new Promise(r => setTimeout(r, 60));
+    } catch (e) {
+      if (valendo()) this.filme.aoFalhar(e.message);
+      return;
+    }
+    if (!valendo()) return;
+    this.enchendo = false;
+    this.aviso = null;
+    if (!this.parado) this.#largar(espera * 1000);
+  }
+  /** @param {number} falta ms até a música começar */
+  #largar(falta) {
+    this.partida = performance.now() + falta;
+    this.lance = setTimeout(() => this.filme.tocar(this.musica?.video, this.desde), falta);
+  }
+  /** A rede não acompanhou: para de vez, junta reserva e volta com contagem, em vez de engasgar várias vezes. */
+  async #socorrer() {
+    const vez = this.vez,
+      valendo = () => this.vez === vez;
+    if (this.filme.reserva > 4) this.pesado++;
+    this.enchendo = true;
+    this.filme.pausar();
+    await this.filme.guardar(RESERVA_MEIO, 12000, parte => valendo() && (this.aviso = { tipo: 'carregando', parte }), valendo);
+    for (let n = 3; n && valendo() && !this.parado; n--) {
+      this.aviso = { tipo: 'voltando', n };
+      await new Promise(r => setTimeout(r, 480));
+    }
+    if (!valendo()) return;
+    this.enchendo = false;
+    this.aviso = null;
+    this.travou = 0;
+    if (!this.parado) this.filme.continuar();
   }
   /** Agenda as notas dos próximos `frente` segundos. @param {number} frente */
   agendar(frente) {
@@ -233,14 +303,20 @@ export const Som = class {
       ag = performance.now(),
       dt = (ag - this.visto) / 1000;
     this.visto = ag;
-    if (this.parado) return this.ultimo;
-    this.esperando = false;
+    if (this.parado || this.enchendo) return this.ultimo;
     if (ag < this.partida) return (this.ultimo = this.desde - (this.partida - ag) / 1000);
     if (v.acabou) return (this.ultimo = this.musica?.duracao || this.ultimo);
     if (!v.andando) {
-      this.esperando = ag - this.partida > 700;
+      this.travou = this.travou || ag;
+      const ha = ag - this.travou;
+      if (this.rodou && ha < SOLUCO) return (this.ultimo += dt);
+      if (this.rodou && ha > 450 && v.baixando) this.#socorrer();
+      else if (ha > (v.baixando ? 2500 : 900)) this.aviso = { tipo: 'play' };
       return this.ultimo;
     }
+    this.travou = 0;
+    this.aviso = null;
+    this.rodou = true;
     const prev = this.ultimo + dt,
       erro = v.tempo(ag) - this.ajuste - prev;
     return (this.ultimo = Math.abs(erro) > 0.25 ? prev + erro : Math.max(this.ultimo, prev + erro * 0.06));
@@ -278,7 +354,7 @@ export const Som = class {
     if (this.fita) {
       this.parado = true;
       clearTimeout(this.lance);
-      this.filme.pausar();
+      if (!this.enchendo) this.filme.pausar(); // enchendo, quem manda no player é a reserva
     }
     return this.ctx.suspend();
   }
@@ -286,11 +362,10 @@ export const Som = class {
     this.visto = performance.now();
     if (this.fita) {
       this.parado = false;
-      if (this.ultimo < this.desde) {
-        const falta = (this.desde - this.ultimo) * 1000;
-        this.partida = performance.now() + falta;
-        this.lance = setTimeout(() => this.filme.tocar(this.musica?.video, this.desde), falta);
-      } else this.filme.continuar();
+      this.travou = 0;
+      if (this.enchendo) return this.ctx.resume();
+      if (this.ultimo < this.desde) this.#largar((this.desde - this.ultimo) * 1000);
+      else this.filme.continuar();
     }
     return this.ctx.resume();
   }
@@ -301,6 +376,8 @@ export const Som = class {
     if (this.fita) {
       this.fita = false;
       this.parado = false;
+      this.enchendo = false;
+      this.vez = this.aviso = null;
       clearTimeout(this.lance);
       this.filme.parar();
     }
@@ -415,7 +492,9 @@ export const Som = class {
   }
   /** @param {number} v proximidade da polícia, 0 a 1 */
   perigo(v) {
-    this.sirene.gain.setTargetAtTime(v * v * 0.16, this.ctx.currentTime, 0.15);
+    const t = this.ctx.currentTime;
+    this.sirene.gain.setTargetAtTime(v ** 2.4 * 0.42, t, 0.25);
+    this.muro.frequency.setTargetAtTime(420 + 5200 * v ** 2, t, 0.25);
   }
   /** Volume do barulho da chuva, baixo para não cobrir a música. @param {number} v 0 a 1 */
   chuva(v) {
@@ -433,41 +512,33 @@ export const Som = class {
     }
   }
 
-  /** Toca uma buzina. @param {Buzina} b */
+  /** Toca uma buzina: canal próprio, mais alto que os efeitos e com um pouco de rua em volta. @param {Buzina} b */
   buzina(b) {
-    const t0 = this.ctx.currentTime + 0.005,
-      d = this.efeitos;
+    const t0 = this.ctx.currentTime + 0.005;
     for (const [em, m, dur] of b.notas) {
       const t = t0 + em,
         f = hz(m),
-        v = 0.2 / Math.sqrt(b.notas.filter(n => n[0] === em).length);
-      if (b.timbre === 'ar' || b.timbre === 'grave') {
-        // corneta: dente de serra e quadrada por um filtro que abre com o sopro
-        const g = this.#env(t, v * (b.timbre === 'grave' ? 1.5 : 1.15), 0.018, dur * 0.86, 0.07, d),
-          q = this.ctx.createBiquadFilter();
-        q.type = 'lowpass';
-        q.Q.value = 1.4;
-        q.frequency.setValueAtTime(500, t);
-        q.frequency.exponentialRampToValueAtTime(b.timbre === 'grave' ? 1900 : 4200, t + 0.05);
-        q.connect(g);
-        this.#osc('sawtooth', f, t, t + dur + 0.15, q, -5);
-        this.#osc('square', f, t, t + dur + 0.15, q, 6);
-      } else if (b.timbre === 'fina') this.#osc('square', f, t, t + dur + 0.1, this.#env(t, v * 0.8, 0.004, dur * 0.8, 0.04, d));
-      else if (b.timbre === 'sirene') {
-        const o = this.#osc('sawtooth', f * 0.8, t, t + dur + 0.1, this.#env(t, v, 0.02, dur * 0.8, 0.08, d));
-        o.frequency.exponentialRampToValueAtTime(f * 1.5, t + dur * 0.7);
-      } else if (b.timbre === 'boi') {
+        v = 0.62 / Math.sqrt(b.notas.filter(n => n[0] === em).length);
+      if (b.timbre === 'ar') this.#corneta(t, f, dur, v, 0.012, 0.07, 2700);
+      else if (b.timbre === 'fina') this.#corneta(t, f, dur, v * 0.85, 0.006, 0.05, 3600);
+      else if (b.timbre === 'grave') {
+        // corneta de ar: o sopro chega antes, a nota sobe até firmar e demora a morrer
+        this.#corneta(t, f, dur, v * 1.25, 0.055, 0.24, 1500);
+        this.#corneta(t, f * 2, dur, v * 0.3, 0.07, 0.2, 2600);
+        this.#chiado(t, dur + 0.12, v * 0.22, 'bandpass', 2300, 0.7, this.rua);
+      } else if (b.timbre === 'sirene') this.#klaxon(t, f, dur, v);
+      else if (b.timbre === 'boi') {
         const q = this.ctx.createBiquadFilter();
         q.type = 'bandpass';
-        q.Q.value = 2.2;
+        q.Q.value = 2;
         q.frequency.setValueAtTime(260, t);
-        q.frequency.linearRampToValueAtTime(760, t + dur * 0.35);
+        q.frequency.linearRampToValueAtTime(820, t + dur * 0.35);
         q.frequency.linearRampToValueAtTime(330, t + dur);
-        q.connect(this.#env(t, 1.1, 0.09, dur * 0.7, 0.3, d));
+        q.connect(this.#env(t, 1.3, 0.09, dur * 0.7, 0.35, this.rua));
         for (const x of [-9, 0, 8])
-          this.#osc('sawtooth', f * 1.12, t, t + dur + 0.3, q, x).frequency.linearRampToValueAtTime(f * 0.84, t + dur);
+          this.#osc('sawtooth', f * 1.12, t, t + dur + 0.4, q, x).frequency.linearRampToValueAtTime(f * 0.84, t + dur);
       } else if (b.timbre === 'nave') {
-        const o = this.#osc('sine', f, t, t + dur + 0.2, this.#env(t, 0.3, 0.02, dur * 0.7, 0.2, d)),
+        const o = this.#osc('triangle', f, t, t + dur + 0.3, this.#env(t, 0.62, 0.02, dur * 0.7, 0.28, this.rua)),
           l = this.ctx.createOscillator(),
           a = this.ctx.createGain();
         l.frequency.value = 13;
@@ -475,14 +546,72 @@ export const Som = class {
         l.connect(a);
         a.connect(o.frequency);
         l.start(t);
-        l.stop(t + dur + 0.2);
+        l.stop(t + dur + 0.3);
       } else {
-        this.#osc('sine', f * 1.5, t, t + dur + 0.1, this.#env(t, 0.5, 0.002, 0.02, 0.07, d)).frequency.exponentialRampToValueAtTime(
-          f * 0.8,
-          t + 0.03
-        );
-        this.#chiado(t, 0.04, 0.4, 'bandpass', 2600, 0.8, d);
+        this.#osc(
+          'sine',
+          f * 1.5,
+          t,
+          t + dur + 0.14,
+          this.#env(t, 0.65, 0.002, 0.025, 0.11, this.rua)
+        ).frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.03);
+        this.#chiado(t, 0.05, 0.5, 'bandpass', 2600, 0.8, this.rua);
       }
+    }
+  }
+  /** Uma nota de buzina de lâmina: harmônicos fortes, duas lâminas quase afinadas e um pico de metal. */
+  #corneta(t, f, dur, v, ataque, solta, metal) {
+    const c = this.ctx,
+      pico = c.createBiquadFilter(),
+      topo = c.createBiquadFilter(),
+      fim = t + dur + solta + 0.05;
+    pico.type = 'peaking';
+    pico.frequency.value = metal;
+    pico.Q.value = 1.1;
+    pico.gain.value = 9;
+    topo.type = 'lowpass';
+    topo.frequency.setValueAtTime(metal * 0.6, t);
+    topo.frequency.exponentialRampToValueAtTime(metal * 2.6, t + ataque + 0.03);
+    pico.connect(topo).connect(this.#env(t, v * 0.7, ataque, dur, solta, this.rua));
+    for (const x of [-7, 6]) {
+      const o = c.createOscillator();
+      o.setPeriodicWave(this.lamina);
+      o.frequency.setValueAtTime(f * 0.955, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + ataque + 0.025);
+      o.frequency.setValueAtTime(f, t + dur);
+      o.frequency.linearRampToValueAtTime(f * 0.97, fim);
+      o.detune.value = x;
+      o.connect(pico);
+      o.start(t);
+      o.stop(fim);
+    }
+  }
+  /** Buzina de manivela: sobe, segura e desce, com o ronco dos dentes da engrenagem. */
+  #klaxon(t, f, dur, v) {
+    const ronco = this.ctx.createGain(),
+      dentes = this.ctx.createOscillator(),
+      prof = this.ctx.createGain(),
+      fim = t + dur + 0.14;
+    ronco.gain.value = 0.62;
+    dentes.type = 'sawtooth';
+    dentes.frequency.setValueAtTime(34, t);
+    dentes.frequency.linearRampToValueAtTime(62, t + dur * 0.5);
+    dentes.frequency.linearRampToValueAtTime(30, fim);
+    prof.gain.value = 0.38;
+    dentes.connect(prof).connect(ronco.gain);
+    dentes.start(t);
+    dentes.stop(fim);
+    ronco.connect(this.#env(t, v * 1.25, 0.02, dur * 0.85, 0.12, this.rua));
+    for (const x of [-10, 10]) {
+      const o = this.ctx.createOscillator();
+      o.setPeriodicWave(this.lamina);
+      o.detune.value = x;
+      o.frequency.setValueAtTime(f * 0.7, t);
+      o.frequency.exponentialRampToValueAtTime(f * 1.45, t + dur * 0.4);
+      o.frequency.exponentialRampToValueAtTime(f * 0.8, fim);
+      o.connect(ronco);
+      o.start(t);
+      o.stop(fim);
     }
   }
 
@@ -652,7 +781,7 @@ export const Som = class {
       }
     }
   }
-  /** @param {'perfeito'|'bom'|'erro'|'batida'|'pulo'|'baixo'|'nitro'|'pronto'|'moeda'|'clique'|'atropelo'|'conta'|'raspao'|'fita'|'oleo'|'furo'|'chefe'|'dano'|'explosao'|'caixa'|'premio'|'radio'|'fogos'|'trovao'|'compra'|'turbo'|'radar'|'febre'|'febreFim'|'marco'|'decolar'|'pousar'|'item'|'estrela'|'fantasma'|'investida'} nome @param {number} [x] intensidade ou degrau */
+  /** @param {'perfeito'|'bom'|'erro'|'batida'|'pulo'|'baixo'|'nitro'|'pronto'|'moeda'|'clique'|'atropelo'|'conta'|'raspao'|'fita'|'oleo'|'furo'|'chefe'|'dano'|'explosao'|'caixa'|'premio'|'radio'|'fogos'|'trovao'|'compra'|'turbo'|'radar'|'febre'|'febreFim'|'marco'|'decolar'|'pousar'|'item'|'estrela'|'fantasma'} nome @param {number} [x] intensidade ou degrau */
   efeito(nome, x = 0) {
     const t = this.ctx.currentTime,
       d = this.efeitos,
@@ -673,16 +802,6 @@ export const Som = class {
       this.#chiado(t, 0.45, nome === 'batida' ? 0.9 : 0.5, 'lowpass', 1500, 0.6, d);
       this.#chiado(t + 0.03, 0.3, 0.3, 'bandpass', 3300, 3, d);
       toque('sine', 65, 0.8, 0.25);
-    }
-    if (nome === 'investida') {
-      // duas puxadas de sirene, do lado de onde a viatura vem
-      const lado = this.ctx.createStereoPanner();
-      lado.pan.value = Math.max(-1, Math.min(1, x)) * 0.8;
-      lado.connect(d);
-      for (const em of [0, 0.24]) {
-        const o = this.#osc('triangle', 620, t + em, t + em + 0.32, this.#env(t + em, 0.4, 0.01, 0.12, 0.12, lado));
-        o.frequency.exponentialRampToValueAtTime(1500, t + em + 0.18);
-      }
     }
     if (nome === 'pulo') toque('triangle', 300, 0.16, 0.22).frequency.exponentialRampToValueAtTime(720, t + 0.2);
     if (nome === 'nitro') {

@@ -3,8 +3,9 @@
  * Garante: a mesma Config dá sempre a mesma pista, em qualquer aparelho; todos os carros correm iguais, para a comparação ser justa.
  * Nunca: lê o que está salvo, toca som ou depende do carro escolhido (dele só a aparência vale).
  *
- * @typedef {{versao:number, musica:string, semente:number, modo:string, setas:number}} Config
- *   musica = id de uma pronta, 'tema' (composta na hora, existe em qualquer aparelho) ou 'sua' (só neste aparelho); semente 0 = pista oficial da música.
+ * @typedef {{versao:number, musica:string, semente:number, modo:string, setas:number, cenario:string}} Config
+ *   musica = id de uma pronta, 'tema' (composta na hora, existe em qualquer aparelho) ou 'sua' (só neste aparelho); semente 0 = pista oficial da música;
+ *   cenario = id da fase que empresta a paisagem: não muda as setas.
  */
 import { compor } from '../musica/compor.js';
 import { FASES, MODOS, regua } from './fases.js';
@@ -13,18 +14,8 @@ import { CARROS } from './catalogo.js';
 import { VERSAO, gerarPista } from './pista.js';
 import { PRONTAS } from '../musica/prontas.js';
 
-/** Cenário de cada música, todos com o sol se pondo durante a corrida. */
-const CENARIO = {
-  retrovisor: 'litoral3',
-  giro: 'serra3',
-  ultima: 'deserto1',
-  fumaca: 'centro1',
-  baile: 'litoral2',
-  tema: 'serra1',
-  sua: 'litoral3'
-};
 /** Nível equivalente da campanha em cada dificuldade. */ const NIVEL = { passeio: 2, fuga: 5, implacavel: 9 };
-/** Mesmo no Passeio a polícia se mexe, devagar: sem isso não há fuga. */ const DRENO = { passeio: 0.16, fuga: 0.4, implacavel: 0.75 };
+/** Quanto a polícia ganha por segundo. */ const DRENO = { passeio: 0, fuga: 0.3, implacavel: 0.62 };
 const TEMA = {
   regiao: 'serra',
   bpm: 138,
@@ -35,7 +26,7 @@ const TEMA = {
 
 export const MUSICAS = [...PRONTAS.map(p => p.id), 'tema'];
 /** @param {Partial<Config>} c @returns {Config} */
-export const configDe = c => ({ versao: VERSAO, musica: 'tema', semente: 0, modo: 'fuga', setas: 1, ...c });
+export const configDe = c => ({ versao: VERSAO, musica: 'tema', semente: 0, modo: 'fuga', setas: 1, cenario: 'centro1', ...c });
 /** Identifica a configuração nos recordes: só resultados de mesma chave se comparam. @param {Config} c @param {string} [titulo] da música da pessoa */
 export const chaveDe = (c, titulo = '') =>
   `fp${c.versao}:${c.musica}${titulo ? ':' + titulo : ''}${c.semente ? '#' + c.semente : ''}${c.setas === 1 ? '' : '×' + c.setas}/${c.modo}`;
@@ -45,7 +36,7 @@ export const temaDaFuga = () => (tema = tema || Object.assign(compor('perfeita',
 
 /** Fase própria: o cenário vem da campanha; perigos e missão são da Fuga Perfeita. @param {Config} c @returns {Fase} */
 export const faseDaFuga = c => {
-  const base = FASES.find(f => f.id === CENARIO[c.musica]) || FASES[0],
+  const base = FASES.find(f => f.id === c.cenario) || FASES[0],
     nivel = NIVEL[c.modo];
   return {
     ...base,
@@ -72,7 +63,7 @@ export const carroNeutro = carro => ({
   id: carro.id,
   nome: carro.nome,
   cor: carro.cor,
-  inicio: 60,
+  inicio: 75,
   nitro: 1,
   casca: 0,
   raspao: 1,

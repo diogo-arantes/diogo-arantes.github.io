@@ -30,13 +30,13 @@ const idPronta = () => (valendo().startsWith('p:') && prontas.has(valendo().slic
 export const musicaDa = f => {
   const p = idPronta(),
     m = usaSua() ? jogo.sua : p ? prontas.get(p) : (compostas[f.id] = compostas[f.id] || compor(f.id, f.receita));
-  m.densidade = jogo.setas;
+  m.densidade = G.setas;
   return m;
 };
 /** Chave de recorde: cada combinação de fase, música, quantidade de setas e modo tem o seu. @param {Fase} f */
 export const chaveRec = f => {
   const p = idPronta();
-  return `${f.id}${usaSua() ? ':' + jogo.sua.titulo : p ? ':' + p : ''}${jogo.setas === 1 ? '' : '×' + jogo.setas}/${G.modo}`;
+  return `${f.id}${usaSua() ? ':' + jogo.sua.titulo : p ? ':' + p : ''}${G.setas === 1 ? '' : '×' + G.setas}/${G.modo}`;
 };
 /** Nome e estilo da música que está valendo, para a tela inicial. */
 export const nomeDaMusica = () => {
@@ -111,6 +111,7 @@ export async function musicaCurta(id) {
 
 // ---------- sorteio ----------
 
+/** A música que abre cada visita; as seguintes saem do sorteio. */ const ABERTURA = 'p:giro';
 const SORTEAVEIS = ['fase', ...PRONTAS.map(p => 'p:' + p.id)];
 /** Próxima música do sorteio, nunca igual à anterior; as prontas têm preferência sobre o tema da fase. */
 const sortear = () => {
@@ -130,7 +131,6 @@ export async function virarSorteio() {
   if (G.musica !== 'sorteio') return;
   jogo.sorteada = jogo.proxima || sortear();
   jogo.proxima = '';
-  jogo.setas = 1;
   await carregarValendo();
 }
 
@@ -179,7 +179,6 @@ async function importar(arq, salva = null) {
     if (reg.grade !== 2) Object.assign(reg, { batidas: escuta.batidas, grade: 2 }); // grades antigas podiam errar o "1" do compasso: ouve de novo
     jogo.escuta = escuta;
     jogo.guardada = reg;
-    jogo.setas = 1;
     if (igual < 0) jogo.estante.unshift(reg);
     else jogo.estante[igual] = reg;
     if (jogo.estante.length > CABEM) esquecer(jogo.estante[jogo.estante.length - 1].id);
@@ -220,7 +219,6 @@ export function trocarMusica(id) {
   if (id !== 'sorteio' && id === G.musica && (!r || usaSua())) return;
   vezMusica++;
   travar(false);
-  jogo.setas = 1;
   $('aviso').textContent = '';
   G.musica = r || id === 'sorteio' || id.startsWith('p:') ? id : 'fase';
   salvar();
@@ -270,12 +268,15 @@ export function iniciar() {
     const b = e.target.closest('button');
     if (!b) return;
     ligarSom().efeito('clique', 2);
-    jogo.setas = +b.dataset.n;
+    G.setas = +b.dataset.n;
+    salvar();
     desenharMenu();
     vitrine();
   });
-  if (G.musica === 'sorteio') virarSorteio();
-  else if (G.musica.startsWith('p:')) carregarValendo();
+  if (G.musica === 'sorteio') {
+    jogo.proxima = G.ultima = ABERTURA;
+    virarSorteio();
+  } else if (G.musica.startsWith('p:')) carregarValendo();
   abrirEstante()
     .catch(() => {}) // sem IndexedDB: nada guardado
     .then(() => {

@@ -53,7 +53,7 @@ export function alternarMudo() {
 /** até quando (ms da página) um aviso está usando o motor de vibração: o ritmo não passa por cima */ let ocupado = 0;
 /** Vibra o celular ou o controle, onde houver suporte. @param {number|number[]} p duração em ms, ou padrão liga/desliga */
 export const vibrar = (p, forca = 0.5) => {
-  if (!G.vibra || jogo.filmando) return;
+  if (!G.vibra) return;
   const dur = Array.isArray(p) ? p.reduce((a, b) => a + b, 0) : p;
   ocupado = performance.now() + dur + 25;
   try {

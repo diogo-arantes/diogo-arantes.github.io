@@ -436,6 +436,22 @@
   max-width: calc(100vw - 32px);
   text-align: center;
 }
+#esperaN {
+  display: block;
+  font: italic 800 84px/0.95 var(--t);
+}
+#esperaN:empty {
+  display: none;
+}
+/* passeio: ninguém atrás */
+#hud.passeio #viatura {
+  display: none;
+}
+#espera .trilho {
+  width: min(260px, 60vw);
+  height: 8px;
+  margin-top: 8px;
+}
 .comvideo #espelho {
   display: none;
 }

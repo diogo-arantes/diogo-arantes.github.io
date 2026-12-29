@@ -16,6 +16,14 @@
     <div id="campo" hidden></div>
 
     <p id="carregando">Montando a estrada…</p>
+    <script>
+      // sem placa de vídeo liberada, o jogo não abre: melhor dizer do que ficar montando a estrada para sempre
+      addEventListener('error', () => {
+        const e = document.getElementById('carregando');
+        if (!e.hidden)
+          e.textContent = 'O jogo não abriu neste navegador. Ele precisa de gráficos 3D (WebGL): atualize o navegador ou tente outro.';
+      });
+    </script>
     <main id="menu" hidden>
       <div id="capa">
         <h1>Ritmo<br />de Fuga</h1>
@@ -55,10 +63,6 @@
             <button id="fuga">Fuga Perfeita</button><button id="livre">Modo livre</button><button id="campanha">Campanha</button>
           </div>
           <div id="mapa" aria-label="Pistas"></div>
-          <div id="variacoes" hidden>
-            <p>Uma corrida curta, com começo leve, auge no refrão e um salto final. Cada música tem a sua pista oficial.</p>
-            <div><button id="oficial">Pista oficial</button><button id="sortearPista">Outra pista</button></div>
-          </div>
         </div>
         <div id="carros">
           <p id="carroT">Carro: <span id="carroN"></span></p>
@@ -77,10 +81,11 @@
             </div>
             <div id="fontes"><button id="subir">Subir arquivo</button><button id="ytNovo">Link do YouTube</button></div>
             <div id="dela">
-              <span>Setas</span>
-              <div id="setas" role="group" aria-label="Quantidade de setas">
-                <button data-n=".5">Menos</button><button data-n="1">Automático</button><button data-n="2">Mais</button>
+              <span id="setasL">Quantas setas na pista?</span>
+              <div id="setas" role="group" aria-labelledby="setasL">
+                <button data-n=".5">Menos setas</button><button data-n="1">Automático</button><button data-n="2">Mais setas</button>
               </div>
+              <p id="setasT"></p>
               <button id="conferir">Ajustar batida</button>
             </div>
             <p id="aviso" role="status"></p>
@@ -227,12 +232,15 @@
       <div id="juizo"></div>
       <div id="dica" hidden></div>
       <div id="contagem" hidden></div>
-      <div id="espera" hidden>Esperando o vídeo começar. Se não andar, aperte o play nele.</div>
+      <div id="espera" role="status" hidden>
+        <b id="esperaN" class="num"></b><span id="esperaT"></span>
+        <div class="trilho"><u id="esperaB"></u></div>
+      </div>
     </section>
 
     <section id="pausa" class="folha" hidden>
       <div>
-        <h2>Fuga pausada</h2>
+        <h2 id="pausaT">Fuga pausada</h2>
         <div class="acoes">
           <button id="voltar" class="cheio">Continuar</button><button id="recomecar" class="vazio">Recomeçar</button
           ><button id="ajustar2" class="vazio">Ajustes</button
@@ -242,7 +250,7 @@
               <path class="on" d="M16.5 8.5a5 5 0 010 7M19.3 5.7a9 9 0 010 12.6" />
               <path class="of" d="M16.5 9.5l5 5m0-5l-5 5" /></svg
             ><span></span></button
-          ><button id="sair" class="vazio">Trocar de pista</button>
+          ><button id="sair" class="vazio">Voltar</button>
         </div>
       </div>
     </section>
@@ -286,30 +294,20 @@
               <div class="linha"><button id="usar"></button><button id="outraCaixa">Abrir outra</button></div>
             </div>
           </div>
-          <div id="filme" data-e="convite" hidden>
-            <canvas id="gravura" width="720" height="1280"></canvas><video id="filmeV" controls playsinline loop></video>
-            <div id="filmeC">
-              <p id="filmeT"></p>
-              <div id="filmeB"><u id="filmeP"></u></div>
-              <div class="linha">
-                <button id="filmeMandar">Compartilhar</button><button id="filmeBaixar">Baixar vídeo</button
-                ><button id="filmeVer">Ver replay</button><button id="filmeGravar">Gravar vídeo</button
-                ><button id="filmeParar">Parar</button>
-              </div>
-              <label id="minhaL" hidden><input type="checkbox" id="minha" /> A música é minha ou tenho autorização: incluir no vídeo</label>
-            </div>
-          </div>
         </div>
         <div id="nota" aria-label="Nota"></div>
         <div id="fimCorpo">
           <h2 id="fimTit"></h2>
           <p id="fimTxt"></p>
           <p id="duelo" hidden></p>
-          <div id="fimMarca"><b id="fimPontos" class="num"></b><span id="fimRec"></span></div>
+          <div id="fimMarca">
+            <span><b id="fimPontos" class="num"></b>pontos</span><span><b id="fimMedia" class="num"></b>de acerto médio nas batidas</span
+            ><span id="fimRec"></span>
+          </div>
           <div class="acoes">
-            <button id="deNovo" class="cheio">Tentar de novo <kbd class="teclado">R</kbd></button
+            <button id="deNovo" class="cheio"><span id="deNovoT">Tentar de novo</span> <kbd class="teclado">R</kbd></button
             ><button id="proxima" class="vazio">Próxima fase</button><button id="sugestao" class="vazio" hidden></button
-            ><button id="desafiarB" class="vazio">Desafiar alguém</button><button id="outra" class="vazio">Menu</button>
+            ><button id="desafiarB" class="vazio">Compartilhar</button><button id="outra" class="vazio">Voltar</button>
           </div>
           <div id="trilha" hidden></div>
           <div id="proximaMeta" hidden>
@@ -317,10 +315,6 @@
             <div class="trilho"><u></u></div>
           </div>
           <ul id="feitas"></ul>
-          <div id="momentosL">
-            <p>Melhores momentos</p>
-            <div id="momentos"></div>
-          </div>
           <div id="numeros"></div>
           <ul id="fimMetas"></ul>
           <div id="barra"></div>
@@ -354,25 +348,37 @@
       <label class="liga"><input type="checkbox" id="vibra" /> Vibrar nos acertos e batidas</label>
       <label class="liga"><input type="checkbox" id="vibraR" /> Vibrar no ritmo dobrado da música</label>
       <p id="vibraNao">Este navegador não deixa sites vibrarem o aparelho. No iPhone é sempre assim; no Android, use o Chrome.</p>
-      <label class="liga"><input type="checkbox" id="filmar" /> Gravar o melhor momento no fim da corrida</label>
       <label class="liga"><input type="checkbox" id="calmo" /> Reduzir tremor, clarões e luzes piscando</label>
       <label class="liga"><input type="checkbox" id="completo" /> Mostrar o painel completo na corrida</label>
       <label class="liga"><input type="checkbox" id="medir" /> Contar minhas corridas neste aparelho</label>
       <p>São só números, e nada é enviado. Desligar apaga tudo.</p>
       <button id="verMedidas" class="vazio">Ver as contagens</button>
       <pre id="contagens" hidden></pre>
+      <p id="versao" class="num"></p>
       <button id="fechar" class="cheio">Pronto</button>
     </dialog>
     <dialog id="desafiar" class="folhinha">
-      <h2>Desafiar alguém</h2>
-      <label for="dNome">Seu apelido (opcional)</label><input id="dNome" maxlength="16" autocomplete="off" spellcheck="false" />
+      <h2>Compartilhar</h2>
+      <label for="dNome">Seu nome</label><input id="dNome" maxlength="16" autocomplete="off" spellcheck="false" />
+      <label for="dTexto">Mensagem</label><textarea id="dTexto" rows="6" spellcheck="false"></textarea>
       <p id="dAviso"></p>
-      <label for="dTexto">Mensagem</label><textarea id="dTexto" rows="5" readonly></textarea>
-      <p id="dEstado" role="status"></p>
-      <div class="fila">
-        <button id="dCopiar" class="cheio">Copiar</button><button id="dMandar" class="vazio">Compartilhar</button
-        ><button id="dImagem" class="vazio">Imagem do resultado</button><button id="dFechar" class="vazio">Fechar</button>
+      <div class="fila"><button id="dCopiar" class="cheio">Copiar link</button><button id="dZapB" class="cheio">WhatsApp</button></div>
+      <div id="dZap" hidden>
+        <label for="dFone">Número do seu amigo, com DDD</label
+        ><input id="dFone" type="tel" inputmode="tel" autocomplete="off" maxlength="22" placeholder="11 91234-5678" />
+        <div class="fila">
+          <button id="dAbrir" class="cheio">Abrir conversa</button
+          ><button id="dImagem" class="vazio" hidden>Escolher contato e mandar com a imagem</button>
+        </div>
       </div>
+      <p id="dEstado" role="status"></p>
+      <a id="dLink" target="_blank" rel="noopener" hidden>Abrir no WhatsApp pelo navegador</a>
+      <div class="fila"><button id="dFechar" class="vazio">Fechar</button></div>
+    </dialog>
+    <dialog id="copiado" class="folhinha">
+      <h2>Link copiado</h2>
+      <p>Agora envie este link para seu amigo.</p>
+      <div class="fila"><button id="coOk" class="cheio">Pronto</button></div>
     </dialog>
     <dialog id="colar" class="folhinha">
       <h2>Tenho um desafio</h2>

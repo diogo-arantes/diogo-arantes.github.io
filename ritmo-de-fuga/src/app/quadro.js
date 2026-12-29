@@ -4,6 +4,7 @@
  * Nunca: mostra nomes ou pontos de outras pessoas.
  */
 import { $, G, num } from './estado.js';
+import { nomeDaNota } from '../dados/recordes.js';
 import { FASES, MODOS } from '../jogo/fases.js';
 import { ESCADAS } from '../jogo/objetivos.js';
 import { PRONTAS } from '../musica/prontas.js';
@@ -47,7 +48,7 @@ function desenhar() {
               item(
                 'span',
                 [
-                  m.nota ? `nota ${m.nota}` : 'foi pego',
+                  m.nota ? `nota ${nomeDaNota(m.nota)}` : 'foi pego',
                   m.precisao ? `${m.precisao}%, combo ${m.combo}` : '',
                   m.quando ? new Date(m.quando).toLocaleDateString('pt-BR') : ''
                 ]

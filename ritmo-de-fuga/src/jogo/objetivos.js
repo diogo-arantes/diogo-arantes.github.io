@@ -8,20 +8,21 @@
  */
 
 const sim = b => (b ? 1 : 0);
+/** Passeio não tem de quem escapar. @param {Situacao} s */ const fugiu = s => s.fugiu && s.P.D.policia;
 const escada = (id, metas, fichas, texto, curto, valor) =>
   metas.map((m, i) => ({ id: `${id}${m}`, texto: texto(m), curto, meta: m, fichas: fichas[i], valor }));
 /** Escadas na ordem em que aparecem. @type {Objetivo[][]} */
 export const ESCADAS = [
   [
-    { id: 'escapar', texto: 'Escape da polícia', curto: 'Fuga', meta: 1, fichas: 60, valor: s => sim(s.fugiu) },
-    { id: 'limpa', texto: 'Escape sem bater em nada', curto: 'Sem bater', meta: 1, fichas: 150, valor: s => sim(s.fugiu && !s.P.batidas) },
+    { id: 'escapar', texto: 'Escape da polícia', curto: 'Fuga', meta: 1, fichas: 60, valor: s => sim(fugiu(s)) },
+    { id: 'limpa', texto: 'Escape sem bater em nada', curto: 'Sem bater', meta: 1, fichas: 150, valor: s => sim(fugiu(s) && !s.P.batidas) },
     {
       id: 'semErro',
       texto: 'Escape sem errar nenhuma seta',
       curto: 'Sem errar',
       meta: 1,
       fichas: 400,
-      valor: s => sim(s.fugiu && !s.P.conta.erro)
+      valor: s => sim(fugiu(s) && !s.P.conta.erro)
     }
   ],
   escada(

@@ -28,7 +28,7 @@
   align-items: center;
 }
 #nota {
-  font: italic 800 clamp(150px, 44vh, 400px)/0.74 var(--t);
+  font: italic 800 clamp(110px, 26vh, 260px)/0.86 var(--t);
   color: var(--acento);
   padding: 0.04em 0.08em 0.04em 0;
 }
@@ -311,7 +311,15 @@
   }
 }
 
-/* fim da corrida: caixa surpresa e vídeo */
+/* fim da corrida: o resultado cobre a tela inteira */
+#fim {
+  background: var(--painel);
+  align-items: start;
+}
+#fim > div {
+  min-height: 100dvh;
+  align-content: center;
+}
 #tela {
   object-fit: cover;
 }
@@ -461,47 +469,6 @@
   background: var(--painel);
   color: var(--papel);
 }
-#filme {
-  width: min(236px, 26vh);
-}
-#filme canvas,
-#filme video {
-  display: none;
-  width: 100%;
-  aspect-ratio: 9/16;
-  background: #000;
-}
-#filme[data-e='gravando'] canvas,
-#filme[data-e='pronto'] video {
-  display: block;
-}
-#filmeT {
-  font-weight: 600;
-  font-size: 15px;
-  margin-top: 8px;
-}
-#filmeB {
-  height: 5px;
-  background: var(--painel2);
-  margin-top: 6px;
-}
-#filmeP {
-  display: block;
-  height: 100%;
-  background: var(--acento);
-  transform-origin: 0 0;
-  transform: scaleX(0);
-}
-#filme:not([data-e='pronto']) :is(#filmeMandar, #filmeBaixar) {
-  display: none;
-}
-#filme button {
-  background: var(--painel2);
-}
-#filmeMandar {
-  background: var(--acento) !important;
-  color: var(--painel);
-}
 @media (max-width: 1100px) {
   #fim > div {
     grid-template-columns: auto minmax(0, 1fr);
@@ -514,14 +481,11 @@
     grid-row: 3;
     margin-top: 20px;
   }
-  #filme {
-    width: min(200px, 44vw);
-  }
   #caixa {
     width: min(230px, 46vw);
   }
 }
-/* celular em pé: nota, caixa e vídeo lado a lado no alto; o texto embaixo */
+/* celular em pé: nota e caixa lado a lado no alto; o texto embaixo */
 @media (max-width: 620px) {
   #fim > div {
     grid-template-columns: auto minmax(0, 1fr);
@@ -546,8 +510,7 @@
     grid-column: 1 / -1;
     justify-content: flex-start;
   }
-  #caixa,
-  #filme {
+  #caixa {
     width: 136px;
   }
   #caixaB {
@@ -587,8 +550,16 @@
   gap: 0 16px;
   margin-top: 10px;
 }
-#fimPontos {
-  font: italic 800 clamp(52px, 7vw, 88px)/0.95 var(--t);
+#fimMarca span:has(b) {
+  font-weight: 600;
+  font-size: 17px;
+}
+#fimMarca b {
+  font: italic 800 clamp(48px, 6.4vw, 84px)/0.95 var(--t);
+  margin-right: 8px;
+}
+#fimRec {
+  flex-basis: 100%;
 }
 #fimRec {
   font-weight: 600;
@@ -635,30 +606,6 @@
   background: var(--papel);
   color: var(--painel);
 }
-#momentosL {
-  margin-top: 14px;
-  font-weight: 600;
-  font-size: 15px;
-}
-#momentos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-}
-#momentos button {
-  background: var(--painel2);
-  font: 700 18px/1 var(--t);
-  padding: 0 14px;
-}
-#momentos button::before {
-  content: '';
-  display: inline-block;
-  border: solid transparent;
-  border-width: 6px 0 6px 10px;
-  border-left-color: var(--acento);
-  margin-right: 9px;
-}
 #pedido {
   margin-top: 18px;
   display: flex;
@@ -684,30 +631,6 @@
 }
 #caixa:not([data-e='fechada']) #chances {
   display: none;
-}
-#minhaL {
-  display: flex;
-  gap: 9px;
-  font-size: 14px;
-  line-height: 1.35;
-  margin-top: 10px;
-}
-#minhaL input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--acento);
-}
-#filme[data-e='vendo'] canvas {
-  display: block;
-}
-#filme:not([data-e='gravando'], [data-e='vendo']) :is(#filmeB, #filmeParar),
-#filme:is([data-e='gravando'], [data-e='vendo']) :is(#filmeVer, #filmeGravar) {
-  display: none;
-}
-#filme[data-e='vendo'] :is(#filmeB, #filmeParar) {
-  display: block;
 }
 #painel pre {
   font:
@@ -825,4 +748,25 @@
     flex-basis: 100%;
     font-size: 36px;
   }
+}
+
+#dZap {
+  margin-top: 6px;
+}
+#dLink {
+  display: inline-block;
+  color: var(--papel);
+  font-weight: 600;
+  padding: 10px 0;
+  text-underline-offset: 4px;
+}
+#dLink[hidden],
+#dImagem[hidden] {
+  display: none;
+}
+.folhinha .fila .cheio {
+  font-size: 26px;
+}
+#copiado p {
+  font-size: 19px;
 }

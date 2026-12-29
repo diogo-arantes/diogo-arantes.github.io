@@ -98,10 +98,10 @@ export function iniciar() {
     $('calmo').checked = G.calmo;
     $('vibra').checked = G.vibra;
     $('vibraR').checked = G.vibraRitmo;
-    $('filmar').checked = G.filmar;
     $('completo').checked = G.hudCompleto;
     $('medir').checked = G.medir === true;
     $('contagens').hidden = true;
+    $('versao').textContent = `Versão ${/** @type {any} */ (document.querySelector('meta[name="rf-versao"]'))?.content || 'de teste'}`;
     $('vibraNao').hidden = 'vibrate' in navigator;
     $('radioA').checked = G.radio;
     $('qual').value = G.qualidade;
@@ -133,7 +133,6 @@ export function iniciar() {
       G.vibraRitmo = $('vibraR').checked;
       if (G.vibraRitmo) vibrar([20, 180, 10, 180, 20, 180, 10], 0.3);
     }
-    G.filmar = $('filmar').checked;
     G.hudCompleto = $('completo').checked;
     $('hud').classList.toggle('completo', G.hudCompleto);
     if (e.target === $('medir')) permitirMedir($('medir').checked);

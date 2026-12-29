@@ -9,8 +9,7 @@ import { desenharOnda } from './batida.js';
 import { lerControle } from './entrada.js';
 import { pausar } from './partida.js';
 import { telaDoMenu, vitrine } from './menu.js';
-import { anotar, quadroDoReplay } from '../compartilhar/replay.js';
-import { exato } from '../jogo/fita.js';
+import { marcarPontos } from '../compartilhar/marcos.js';
 import { vibrarNoRitmo } from './audio.js';
 
 let vigia = 0;
@@ -23,6 +22,30 @@ const pulsar = (b, t) => {
   const x = (Math.max(0, t) * jogo.musica.bpm) / 60;
   for (let i = 0; i < 8; i++) b[i] = 0.3 + 0.5 * Math.exp(-3 * ((x * (i % 3 ? 2 : 1) + i * 0.25) % 1));
 };
+/** Diz o que o vídeo está esperando; ele só fica clicável quando a pessoa precisa apertar o play. @param {number} t */
+function avisarVideo(t) {
+  const { aviso, pesado } = jogo.som,
+    pede = aviso?.tipo === 'play';
+  $('espera').hidden = !aviso;
+  if (aviso) {
+    const frase = pede
+      ? 'Esperando o vídeo começar. Se não andar, aperte o play nele.'
+      : aviso.tipo === 'voltando'
+        ? `Voltando em ${aviso.n}`
+        : 'Carregando a música';
+    if ($('esperaT').textContent !== frase) $('esperaT').textContent = frase;
+    $('esperaN').textContent = (aviso.tipo === 'carregando' && aviso.n) || '';
+    $('esperaB').parentElement.hidden = aviso.tipo !== 'carregando';
+    if (aviso.tipo === 'carregando') $('esperaB').style.transform = `scaleX(${aviso.parte.toFixed(3)})`;
+  }
+  $('video').classList.toggle('anda', !pede && (t > 0.5 || !!aviso));
+  $('video').classList.toggle('preso', pede);
+  // o vídeo parou com trecho de sobra já baixado: alivia a imagem até o fim da visita
+  if (pesado) {
+    jogo.som.pesado = 0;
+    if (mundo.nivel > 0) mundo.qualidade(mundo.nivel - 1);
+  }
+}
 export function quadro(agora) {
   requestAnimationFrame(quadro);
   if (jogo.parado) return;
@@ -35,7 +58,7 @@ export function quadro(agora) {
   }
   /* ler a cada quadro é o que mantém o relógio do vídeo exato */ if (jogo.estado === 'pausa' || jogo.estado === 'volta') return;
   lerControle();
-  if (jogo.filmando) return quadroDoReplay(dt);
+  if (jogo.estado === 'fim') return; // o resultado cobre a tela inteira: nada a desenhar
   if (jogo.estado === 'menu' || jogo.estado === 'garagem' || jogo.estado === 'calibra' || jogo.estado === 'batida') {
     if (jogo.estado === 'batida') desenharOnda();
     if (jogo.ouvindo) jogo.tLivre = Math.max(jogo.tLivre, jogo.som.tempo());
@@ -53,19 +76,16 @@ export function quadro(agora) {
     let t;
     if (jogo.P.acabou) {
       if (!jogo.P.fugiu) jogo.ritmoLivre = Math.max(0, jogo.ritmoLivre - dt * 0.75);
-      else if (jogo.estado === 'fim') jogo.ritmoLivre = Math.max(0, jogo.ritmoLivre - dt * 0.12);
       jogo.tLivre += dt * jogo.ritmoLivre;
       t = jogo.tLivre;
     } else {
-      t = exato(jogo.som.tempo());
+      t = jogo.som.tempo();
       jogo.P.atualizar(t);
-      if (jogo.P.t === t) anotar('atualizar', t);
+      marcarPontos(t, jogo.P.pontos);
       if (jogo.estado === 'jogando' && t > 0) vibrarNoRitmo(t, jogo.P.noRefrao || !!jogo.P.chefe || jogo.P.emFebre);
       if (jogo.musica.video) pulsar(mundo.bandas, t);
       else jogo.som.bandas(mundo.bandas);
-      if (jogo.som.esperando !== !$('espera').hidden) $('espera').hidden = !jogo.som.esperando;
-      $('video').classList.toggle('anda', !jogo.som.esperando && t > 0.5);
-      $('video').classList.toggle('preso', jogo.som.esperando);
+      if (jogo.musica.video) avisarVideo(t);
     }
     mundo.quadroEm(jogo.P.acabou ? t : t + Math.min(dt, 0.017), dt, jogo.P);
     if (jogo.estado === 'jogando') atualizarPainel(t); // desenha um quadro à frente: é quando a imagem aparece

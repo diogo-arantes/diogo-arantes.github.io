@@ -4,7 +4,7 @@
  * Nunca: pede permissão sem um clique da pessoa.
  */
 import { $, G, filme, jogo, mundo, salvar } from './estado.js';
-import { CABEM, adotar, esquecer } from './musicas.js';
+import { CABEM, adotar, esquecer, usaSua } from './musicas.js';
 import { doToque } from '../musica/marcada.js';
 import { idDoVideo } from '../som/video.js';
 import { irMenu } from './menu.js';
@@ -14,9 +14,22 @@ import { detectar, firme } from './detectar.js';
 
 /** @param {Guardada} r */ export function usarVideo(r) {
   jogo.guardada = r;
-  jogo.setas = 1;
   jogo.escuta = null;
   adotar([]);
+  esquentarVideo();
+}
+/** Deixa o vídeo da música escolhida baixado e parado no começo, para a próxima largada; falhas ficam para quando a corrida começar. */
+export function esquentarVideo() {
+  const id = usaSua() && jogo.guardada?.video;
+  if (id)
+    filme
+      .aquecer(
+        id,
+        0,
+        () => {},
+        () => jogo.estado !== 'video'
+      )
+      .catch(() => {});
 }
 const dizerVideo = s => {
   $('ytAviso').textContent = s;

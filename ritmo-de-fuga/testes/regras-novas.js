@@ -1,5 +1,5 @@
 /*
- * REGRAS NOVAS (teste) — polícia, alívio, marcos, metas, níveis, caixa, câmera, clarões, recordes, métricas, desafio e fita.
+ * REGRAS NOVAS (teste) — polícia, alívio, marcos, metas, níveis, caixa, câmera, clarões, recordes, métricas, desafio e WhatsApp.
  */
 import { RF } from './rf.js';
 import { Limite } from '../src/nucleo/limite.js';
@@ -14,79 +14,38 @@ const certo = (nome, ok, extra = '') => {
 const cfg = RF.configDe({ musica: 'tema', modo: 'fuga' }),
   c = RF.montarFuga(cfg, RF.temaDaFuga()),
   neutro = RF.carroNeutro(RF.CARROS[2]);
-/** Corre com gravação de gestos, como o app. @returns {{P:any, fita:any[], avisos:any[]}} */
-const correr = (corrida, desvio, falha, cada, voa = true) => {
+/** Corre a pista inteira com o piloto automático. @returns {{P:any, avisos:any[]}} */
+const correr = (corrida, desvio, falha) => {
   const avisos = [],
-    fita = [],
     P = new RF.Partida(corrida.musica, corrida.pista, corrida.regua, corrida.fase, neutro, a => avisos.push({ ...a, em: P.t })),
-    proxy = {
-      get pista() {
-        return P.pista;
-      },
-      get nitro() {
-        return P.nitro;
-      },
-      get voos() {
-        return P.voos;
-      },
-      apertar: (a, t) => (fita.push(['apertar', t, a]), P.apertar(a, t)),
-      soltar: (a, t) => (fita.push(['soltar', t, a]), P.soltar(a, t))
-    },
-    b = RF.piloto(proxy, desvio, falha, voa);
+    b = RF.piloto(P, desvio, falha, true);
   for (let t = -2; !P.acabou; t += 1 / 61) {
-    const e = RF.exato(t);
-    b(e);
-    cada?.(P, e);
-    fita.push(['atualizar', e]);
-    P.atualizar(e);
+    b(t);
+    P.atualizar(t);
   }
-  return { P, fita, avisos };
+  return { P, avisos };
 };
-// fita e conferência
-for (const [d, f] of [
-  [0, 0],
-  [0.05, 0.05],
-  [0.1, 0.25]
-]) {
-  const r = correr(c, d, f),
-    ida = JSON.parse(JSON.stringify(r.fita)),
-    dito = { pontos: r.P.pontos, fugiu: r.P.fugiu };
-  certo('fita refeita dá os mesmos pontos', RF.conferir(c, neutro, ida, dito).ok);
-  certo('pontos inventados são recusados', !RF.conferir(c, neutro, ida, { ...dito, pontos: dito.pontos + 1 }).ok);
-  certo('fita de outra pista é recusada', !RF.conferir(RF.montarFuga({ ...cfg, semente: 7 }, RF.temaDaFuga()), neutro, ida, dito).ok);
-  certo('fita cortada é recusada', !RF.conferir(c, neutro, ida.slice(0, ida.length >> 1), dito).ok);
-  const torta = ida.map(g => [...g]);
-  torta[90][1] = NaN;
-  certo('instante inválido é recusado', !RF.conferir(c, neutro, torta, dito).ok);
-}
-// polícia: quem fica parado numa faixa pode ser fechado; quem segue as setas nunca é
+// polícia: no Passeio ninguém persegue; nos outros modos, poucos erros não bastam para ela encostar
 {
-  let anunciadas = 0,
-    curtas = 0;
-  for (let s = 0; s < 60; s++) {
-    const p = RF.montarFuga({ ...cfg, semente: s, modo: ['passeio', 'fuga', 'implacavel'][s % 3] }, RF.temaDaFuga()).pista;
-    for (const v of p.investidas) {
-      anunciadas++;
-      if (v.t - v.aviso < 1) curtas++;
-      certo(
-        'investida longe de obstáculo na mesma faixa',
-        !p.obstaculos.some(o => (o.faixa === v.faixa || o.faixa < 0) && Math.abs(o.t - v.t) < 0.7)
-      );
-    }
+  const passeio = RF.montarFuga({ ...cfg, modo: 'passeio' }, RF.temaDaFuga()),
+    r = correr(passeio, 0.1, 0.9);
+  certo('Passeio não tem captura nem viatura', r.P.fugiu && r.P.distancia === 100 && !r.P.cerco);
+  certo('Passeio não fala de polícia', !r.avisos.some(a => ['cerco', 'alivio', 'chefeChegou'].includes(a.tipo)));
+  for (const [modo, minimo] of [
+    ['fuga', 40],
+    ['implacavel', 8]
+  ]) {
+    const P = new RF.Partida(c.musica, c.pista, RF.montarFuga({ ...cfg, modo }, RF.temaDaFuga()).regua, c.fase, neutro, () => {}),
+      ate = c.pista.eventos[7].t + 0.5; // oito setas perdidas seguidas, logo no começo
+    for (let t = -2; t < ate; t += 1 / 61) P.atualizar(t);
+    certo(`${modo}: oito erros seguidos ainda deixam a polícia longe`, P.distancia > minimo, P.distancia.toFixed(0));
   }
-  certo('toda investida é anunciada com 1 s ou mais', !curtas && anunciadas > 50, `${curtas} de ${anunciadas}`);
-  const r = correr(
-    c,
-    0,
-    0,
-    (P, t) => {
-      for (const v of c.pista.investidas) if (!P.emVoo && t >= v.t && t < v.t + 0.017) P.faixa = v.faixa; // como se tivesse errado a última seta
-    },
-    false
-  );
+  certo('errar tudo no Fuga ainda acaba em captura', !correr(c, 0, 1).P.fugiu);
+  certo('nota vai de Dó a Si', RF.NOTAS.map(n => n[1]).join() === 'Si,Lá,Sol,Fá,Mi,Ré,Dó' && RF.nomeDaNota('S') === 'Si');
+  const cen = RF.montarFuga({ ...cfg, cenario: 'deserto1' }, RF.temaDaFuga());
   certo(
-    'quem está na faixa vermelha é fechado',
-    r.avisos.some(a => a.tipo === 'fechou')
+    'trocar a paisagem não muda as setas',
+    cen.fase.regiao === 'deserto' && JSON.stringify(cen.pista.eventos) === JSON.stringify(c.pista.eventos)
   );
 }
 // alívio: liga na terceira falha, desliga com quatro acertos, não existe no Implacável
@@ -206,24 +165,31 @@ for (const [d, f] of [
 // desafio: ida e volta, e entradas maliciosas
 {
   const d = {
-      config: { ...cfg, semente: 4321, musica: 'giro' },
+      config: { ...cfg, musica: 'giro', cenario: 'serra3' },
       impressao: 4000000000,
       igual: true,
       pontos: 123456,
       precisao: 91,
       combo: 77,
       fugiu: true,
-      nome: 'Zé da Ação',
-      marcos: [10, 500, 501, 9000]
+      nome: 'Zé da .Ação',
+      marcos: [10, 500, 501, 9000, 9000, 12000, 20000, 31000, 45000, 60000, 72000, 85000, 99000, 110000]
     },
-    s = RF.escrever(d);
-  certo('desafio volta igual', JSON.stringify(RF.ler(s)) === JSON.stringify(d), JSON.stringify(RF.ler(s)));
-  certo('acha o código no meio da mensagem', !!RF.ler(`olha: https://x.y/#${s}\nvem!`));
-  certo('código cabe num link', s.length < 500, s.length);
-  certo('código cortado é recusado', RF.ler(s.slice(0, -1)) === null || RF.ler(s.slice(0, -4)) === null);
+    s = RF.escrever(d),
+    v = RF.ler(s);
+  certo('desafio volta igual', JSON.stringify({ ...v, marcos: 0 }) === JSON.stringify({ ...d, marcos: 0 }), JSON.stringify(v));
+  certo('marcos voltam com erro de até 0,1%', v.marcos.length === 14 && v.marcos.every((x, i) => Math.abs(x - d.marcos[i]) <= 60));
+  certo('acha o código no meio da mensagem', !!RF.ler(`Fiz 10 pontos.\n${RF.enderecoDe(s)}\nConsegue me passar?`));
+  certo('código curto', s.length < 110, s.length);
+  certo('sem apelido e sem marcos também vale', RF.ler(RF.escrever({ ...d, nome: '', marcos: [] }))?.nome === '');
+  certo('pontuação zero vale', RF.ler(RF.escrever({ ...d, pontos: 0, marcos: [0, 0] }))?.pontos === 0);
+  certo(
+    'código cortado é recusado',
+    [1, 2, 3, 5, 9, 20].every(n => RF.ler(s.slice(0, -n)) === null)
+  );
   let passou = 0;
   const r = RF.sorteio(11),
-    letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.';
+    letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.%';
   for (let i = 0; i < 5000; i++) {
     const v = [...s];
     for (let k = 0; k < 3; k++) v[4 + Math.floor(r() * (v.length - 4))] = letras[Math.floor(r() * letras.length)];
@@ -231,38 +197,59 @@ for (const [d, f] of [
     if (q !== s && RF.ler(q)) passou++;
   }
   certo('código adulterado é recusado', passou === 0, passou);
-  const refazer = f => {
-    const corpo = JSON.parse(Buffer.from(s.split('.')[1], 'base64url').toString());
-    f(corpo);
-    const b = Buffer.from(JSON.stringify(corpo)).toString('base64url');
+  const somar = b => {
     let h = 2166136261;
     for (const x of b) h = Math.imul(h ^ x.charCodeAt(0), 16777619);
-    return RF.ler(`RF1.${b}.${(h >>> 0).toString(36)}`);
+    return (h >>> 0).toString(36);
   };
-  certo('soma certa e conteúdo são aceitos', !!refazer(() => {}));
+  const forjar = (corpo, nome = '') => RF.ler(`RF2.${corpo}.${somar(corpo + nome)}${nome ? '.' + nome : ''}`);
+  certo('forjado com valores bons é aceito', !!forjar('d191111.1-a-1-1.0011'));
+  for (const [nome, corpo] of Object.entries({
+    'música de fora da lista': 'dz91111.1-a-1-1.0011',
+    'paisagem de fora da lista': 'd1z1111.1-a-1-1.0011',
+    'modo de fora da lista': 'd199111.1-a-1-1.0011',
+    'pontos demais': 'd191111.1-zzzzzzzz-1-1.0011',
+    'precisão acima de 100': 'd191111.1-a-zz-1.0011',
+    'marcos fora de ordem': 'd191111.1-zzz-1-1.zz11',
+    'marcos demais': `d191111.1-a-1-1.${'00'.repeat(21)}`
+  }))
+    certo('recusa ' + nome, forjar(corpo) === null);
+  certo('nome perde marcação', forjar('d191111.1-a-1-1.0011', '%3Cimg%20src%3Dx%3E').nome.match(/[<>=()]/) === null);
+  certo('nome mal codificado é recusado', forjar('d191111.1-a-1-1.0011', '%E0%A4%A') === null);
+  // códigos longos, já mandados antes, continuam abrindo
+  const antigo = f => {
+    const v = [13, 'giro', 4321, 'fuga', 1, 4000000000, 1, 123456, 91, 77, 1, 'Zé', [10, 490]];
+    f(v);
+    const b = Buffer.from(JSON.stringify(v)).toString('base64url');
+    return RF.ler(`RF1.${b}.${somar(b)}`);
+  };
+  certo('código antigo abre', antigo(() => {})?.pontos === 123456);
   for (const [nome, f] of Object.entries({
     'música de fora': v => (v[1] = 'https://mau.exemplo/x.mp3'),
-    'música sua': v => (v[1] = 'sua'),
     'modo herdado': v => (v[3] = 'constructor'),
-    'semente negativa': v => (v[2] = -1),
     'pontos infinitos': v => (v[7] = 1e30),
-    'pontos em texto': v => (v[7] = '9'),
-    'marcos demais': v => (v[12] = Array(21).fill(1)),
     'marco negativo': v => (v[12] = [-5]),
     'nome em objeto': v => (v[11] = { a: 1 }),
     'campo a mais': v => v.push(1)
   }))
-    certo('recusa ' + nome, refazer(f) === null);
-  certo('nome perde marcação', refazer(v => (v[11] = '<img src=x onerror=alert(1)>')).nome.match(/[<>=()]/) === null);
-  certo(
-    'sem endereço quando emoldurada ou do disco',
-    RF.enderecoDe(s, { protocol: 'https:', origin: 'https://a', pathname: '/' }, true) === null &&
-      RF.enderecoDe(s, { protocol: 'file:', origin: '', pathname: '' }, false) === null
-  );
-  certo(
-    'endereço usa o fragmento, não a consulta',
-    RF.enderecoDe(s, { protocol: 'https:', origin: 'https://a.b', pathname: '/j/' }, false) === `https://a.b/j/#${s}`
-  );
+    certo('antigo recusa ' + nome, antigo(f) === null);
+  certo('link aponta para o site do jogo', RF.enderecoDe(s) === `https://hotflame.com.br/ritmo-de-fuga#${s}`);
+}
+// telefone e conversa do WhatsApp
+{
+  for (const [de, para] of [
+    ['(11) 91234-5678', '5511912345678'],
+    ['011 91234-5678', '5511912345678'],
+    ['+55 11 91234-5678', '5511912345678'],
+    ['5511912345678', '5511912345678'],
+    ['11 3234-5678', '551132345678'],
+    ['+351 912 345 678', '351912345678'],
+    ['91234-5678', ''],
+    ['abc', '']
+  ])
+    certo(`telefone ${de}`, RF.limparTelefone(de) === para, RF.limparTelefone(de));
+  const u = new URL(RF.zapDaWeb('5511912345678', 'Fiz 10 (Passeio, 59%).\nhttps://a.b/#RF2.x\nOi?'));
+  certo('texto do WhatsApp chega inteiro', u.pathname === '/5511912345678' && u.searchParams.get('text').endsWith('#RF2.x\nOi?'));
 }
 // intensidade: sem seções confiáveis, sobe com o tempo
 {

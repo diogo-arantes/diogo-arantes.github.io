@@ -1974,7 +1974,7 @@ export const Mundo = class {
         virando = chuva > 0 && chuva < 1,
         q = chuva > 0.5 ? this.ambChuva : this.ambSeco;
       this.#iluminar(m, chuva);
-      if (this.quadro % (virando ? 5 : 20) === 0) this.#assarCeu();
+      if (this.quadro % (virando ? 10 : 20) === 0) this.#assarCeu();
       this.cena.environment = q[Math.round(((m - cedo) / (tarde - cedo)) * (q.length - 1))].texture;
       const s = this.uC.solD.value,
         az = Math.atan2(s.x, -s.z) - this.rumo;

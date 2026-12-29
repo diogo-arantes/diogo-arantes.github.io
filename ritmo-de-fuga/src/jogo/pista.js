@@ -8,7 +8,7 @@
  * @typedef {{tipo:'semBatida'|'combo'|'raspao'|'fichas'|'fitas'|'nitro', meta:number}} Missao
  * @typedef {{id:string, nome:string, regiao:string, nivel:number, receita:Receita, perigos:Perigo[], luz:[number,number,number?], clima:''|'neblina'|'poeira'|'chuva', falha:boolean, missao:Missao, precisao:number}} Fase
  *   luz: do começo ao fim, 0 = hora dourada, 1 = sol no horizonte, 2 = crepúsculo, 3 = noite; o terceiro número são os segundos em que o fim chega (sem ele, no fim da música). falha: a linha-guia pisca.
- * @typedef {{perfeito:number, bom:number, calmo:number, cheio:number, trafego:number, dreno:number, erro:number, minimo:number, rajada:number, curvas:number, folego:number, alivio:boolean}} Regua  janelas em segundos; vãos em pulsos da música; minimo = menor vão em segundos; rajada = menor vão dentro de uma sequência rápida; curvas = tamanho máximo dela; folego = descanso antes e depois; alivio = a polícia recua depois de uma série de falhas.
+ * @typedef {{perfeito:number, bom:number, calmo:number, cheio:number, trafego:number, dreno:number, erro:number, minimo:number, rajada:number, curvas:number, folego:number, alivio:boolean, policia:boolean}} Regua  policia: false = ninguém persegue e a corrida só acaba no fim da música;  janelas em segundos; vãos em pulsos da música; minimo = menor vão em segundos; rajada = menor vão dentro de uma sequência rápida; curvas = tamanho máximo dela; folego = descanso antes e depois; alivio = a polícia recua depois de uma série de falhas.
  * @typedef {{t:number, acao:Acao, de:number, para:number, segura:number, bloco:boolean, queda:boolean, forte:boolean, rajada:number, fim:boolean}} Evento  faixas 0..2; segura = segundos de derrapagem (0 = toque); queda = o grande salto no instante em que a música cai; forte = o "1" do compasso; rajada = número da sequência rápida a que pertence (0 = nenhuma); fim = última curva dela.
  * @typedef {'hatch'|'seda'|'van'|'caminhao'|'onibus'|'moto'|'obra'|'oleo'|'espinhos'|'contramao'|'barreira'|'carreta'} TipoObstaculo
  * @typedef {{t:number, faixa:number, tipo:TipoObstaculo, vem:number}} Obstaculo  faixa -1 ocupa a pista toda; vem = faixa de onde o carro fecha (igual a faixa se não muda).
@@ -17,15 +17,14 @@
  * @typedef {{t:number, faixa:number}} Turbo
  * @typedef {{t:number, faixa:number, tipo:string}} Item  tipo = chave de RF.ITENS; sempre sobre a linha, longe de manobras.
  * @typedef {{t:number, ate:number, tipo:'gaviao'|'arraia', vida:number}} Chefe  aparece quando o refrão começa e foge em `ate`; vida = dano para cair (perfeito tira 2, bom tira 1).
- * @typedef {{t:number, aviso:number, faixa:number}} Investida  uma viatura avança por `faixa` e emparelha em `t`; é anunciada desde `aviso` e nunca vem pela faixa da linha.
  * @typedef {{semente?:number, arco?:number[][]}} Opcoes  semente muda o desenho sem mudar a música; arco = [fração, aperto 0..1], que segura trânsito, perigos e sequências no começo.
- * @typedef {{versao:number, intensidade:Intensidade, investidas:Investida[], eventos:Evento[], itens:Item[], chefes:Chefe[], turbos:Turbo[], radares:number[], quedas:number[], tunel:[number,number]|null, obstaculos:Obstaculo[], moedas:Moeda[], fitas:Fita[], tabela:Float32Array, curva:Float32Array, relevo:Float32Array, amostras:number}} Pista
+ * @typedef {{versao:number, intensidade:Intensidade, eventos:Evento[], itens:Item[], chefes:Chefe[], turbos:Turbo[], radares:number[], quedas:number[], tunel:[number,number]|null, obstaculos:Obstaculo[], moedas:Moeda[], fitas:Fita[], tabela:Float32Array, curva:Float32Array, relevo:Float32Array, amostras:number}} Pista
  * tunel: intervalo em segundos, sempre num trecho calmo da música; radares: instantes em que a foto dispara.
  * tabela: RGBA por amostra = [x da linha, número da batida, derrapagem 0|1, energia].
  */
 import { regua } from './fases.js';
 import { sorteio } from '../nucleo/sorteio.js';
-import { curvaDeIntensidade, intensidadeEm, noArco } from './intensidade.js';
+import { curvaDeIntensidade, noArco } from './intensidade.js';
 import { semBecos } from './validador.js';
 
 /** Versão da geração: muda sempre que a mesma entrada passa a dar outra pista, para um desafio antigo não se dizer igual. */
@@ -43,7 +42,8 @@ export const xFaixa = f => (f - 1) * LARGURA;
 export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
   const D = regua(fase.nivel, modo),
     bt = musica.batidas,
-    tem = p => fase.perigos.includes(p),
+    /** Passeio não tem polícia: nem chefe, nem viatura na contramão, nem espinhos */ comPolicia = modo !== 'passeio',
+    tem = p => fase.perigos.includes(p) && (comPolicia || (p !== 'contramao' && p !== 'espinhos')),
     /** quanto da dificuldade vale neste instante */ aperto = t => (arco ? noArco(arco, t / musica.duracao) : 1),
     temEm = (p, t) => tem(p) && aperto(t) > 0.45;
   const r = sorteio(
@@ -579,7 +579,7 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
   }
   // 11. chefes: um por refrão, enquanto a música está no alto; a vida acompanha quantas curvas há para acertar
   /** @type {Chefe[]} */ const chefes = [];
-  {
+  if (comPolicia) {
     const comeca = musica.quedas.length
       ? musica.quedas
       : musica.secoes.filter((s, i) => i && s.energia >= 0.85 && musica.secoes[i - 1].energia < s.energia).map(s => s.t);
@@ -598,32 +598,13 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
         t,
         ate,
         tipo: chefes.length % 2 ? 'arraia' : 'gaviao',
-        vida: Math.round(n * 2 * { passeio: 0.5, fuga: 0.6, implacavel: 0.75 }[modo])
+        vida: Math.round(n * 2 * (modo === 'fuga' ? 0.6 : 0.75))
       });
-    }
-  }
-  // 12. investidas da polícia: no "1" de um compasso, por uma faixa que a linha não usa e onde não há nada
-  /** @type {Investida[]} */ const investidas = [];
-  const intensidade = curvaDeIntensidade(musica);
-  if (arco || (fase.nivel > 2 && modo !== 'passeio')) {
-    const s = sorteio(eventos.length * 17 + fase.nivel * 5 + semente);
-    let ultima = 0;
-    for (const c of C) {
-      const n = intensidadeEm(intensidade, c.t),
-        t = c.t;
-      if (t < 16 || t > fim - 2 || t - ultima < 15 - 8 * n || (tunel && t > tunel[0] - 1 && t < tunel[1] + 1)) continue;
-      const serve = [0, 1, 2].filter(
-        f => livre(f, t - 0.6, t + 0.5) && !obstaculos.some(o => (o.faixa === f || o.vem === f || o.faixa < 0) && Math.abs(o.t - t) < 0.75)
-      );
-      if (!serve.length) continue;
-      investidas.push({ t, aviso: t - Math.max(1.1, (bt[1] - bt[0]) * 3), faixa: serve[Math.floor(s() * serve.length)] });
-      ultima = t;
     }
   }
   return {
     versao: VERSAO,
-    intensidade,
-    investidas,
+    intensidade: curvaDeIntensidade(musica),
     eventos,
     itens,
     chefes,
@@ -648,6 +629,6 @@ export const impressao = p => {
   };
   for (const e of p.eventos) por(e.t, e.para, ['esq', 'dir', 'pulo', 'baixo'].indexOf(e.acao), e.segura);
   for (const o of p.obstaculos) por(o.t, o.faixa, o.tipo.length);
-  for (const i of [...p.itens, ...p.investidas, ...p.turbos]) por(i.t, i.faixa);
+  for (const i of [...p.itens, ...p.turbos]) por(i.t, i.faixa);
   return h >>> 0;
 };

@@ -14,7 +14,7 @@ export const CARROS = [
     dom: 'Nitro carrega 40% mais rápido, mas larga perto da polícia.',
     cor: '#f0ae1c',
     nitro: 1.4,
-    inicio: 42
+    inicio: 57
   },
   {
     id: 'sucuarana',
@@ -23,7 +23,7 @@ export const CARROS = [
     dom: 'Raspão vale o dobro e enche o nitro.',
     cor: '#d8641c',
     raspao: 2,
-    inicio: 50,
+    inicio: 65,
     nitro: 0.9
   },
   { id: 'maresia', nome: 'Maresia', estilo: 'Conversível de praia', dom: 'Junta 50% mais fichas.', cor: '#2f9fa8', fichas: 1.5 },
@@ -34,7 +34,7 @@ export const CARROS = [
     dom: 'A Febre dura 11 segundos em vez de 8.',
     cor: '#1d4a3a',
     febreSeg: 11,
-    inicio: 48
+    inicio: 63
   },
   {
     id: 'jagunco',
@@ -53,7 +53,7 @@ export const CARROS = [
     cor: '#e6e9ee',
     carga: 50,
     nitro: 1.05,
-    inicio: 50
+    inicio: 65
   },
   {
     id: 'jatoba',
@@ -68,9 +68,9 @@ export const CARROS = [
     id: 'carcara',
     nome: 'Carcará',
     estilo: 'Superesportivo',
-    dom: 'Larga com 80 m de vantagem. A Febre pede mais combo.',
+    dom: 'Larga com 95 m de vantagem. A Febre pede mais combo.',
     cor: '#b01226',
-    inicio: 80,
+    inicio: 95,
     febre: 1.25
   },
   {
@@ -80,7 +80,7 @@ export const CARROS = [
     dom: 'Acende a Febre bem mais cedo, com a polícia na cola.',
     cor: '#3a1f8f',
     febre: 0.65,
-    inicio: 36
+    inicio: 51
   },
   {
     id: 'tatu',
@@ -90,7 +90,7 @@ export const CARROS = [
     cor: '#a9d6b8',
     raspao: 1.5,
     nitro: 1.15,
-    inicio: 46
+    inicio: 61
   },
   {
     id: 'caravela',
@@ -100,7 +100,7 @@ export const CARROS = [
     cor: '#e7a9b4',
     fichas: 1.3,
     febreSeg: 9,
-    inicio: 48,
+    inicio: 63,
     nitro: 0.9
   },
   {
@@ -110,7 +110,7 @@ export const CARROS = [
     dom: 'Motor à mostra: larga com nitro cheio, colado na polícia.',
     cor: '#7c1f16',
     carga: 100,
-    inicio: 34
+    inicio: 49
   },
   {
     id: 'coronel',
@@ -119,7 +119,7 @@ export const CARROS = [
     dom: 'Lataria grossa: perdoa uma batida e larga na frente.',
     cor: '#d3bd8c',
     casca: 1,
-    inicio: 62,
+    inicio: 77,
     nitro: 0.75
   },
   {
@@ -129,10 +129,10 @@ export const CARROS = [
     dom: 'Começa com 2 voos guardados em vez de 1.',
     cor: '#5f8f8a',
     voos: 2,
-    inicio: 50,
+    inicio: 65,
     nitro: 0.9
   }
-].map(c => ({ inicio: 55, nitro: 1, casca: 0, raspao: 1, fichas: 1, febre: 1, febreSeg: 8, carga: 0, voos: 1, ...c }));
+].map(c => ({ inicio: 70, nitro: 1, casca: 0, raspao: 1, fichas: 1, febre: 1, febreSeg: 8, carga: 0, voos: 1, ...c }));
 /** Pinturas da garagem: valem para todos os carros. preco 0 = liberada. @type {{cor:string,nome:string,preco:number}[]} */
 export const PINTURAS = [
   ['#c8401f', 'Urucum', 0],

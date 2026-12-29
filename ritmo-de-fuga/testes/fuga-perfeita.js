@@ -24,8 +24,7 @@ const correr = (c, desvio, falha) => {
   return P;
 };
 let avisos = {},
-  sementes = 0,
-  investidas = 0;
+  sementes = 0;
 const fuga = { passeio: [0, 0], fuga: [0, 0], implacavel: [0, 0] };
 for (const id of RF.MUSICAS) {
   const m = musica(id);
@@ -45,8 +44,12 @@ for (const id of RF.MUSICAS) {
       if (presos.length) erro(id, modo, semente, 'beco em', p.obstaculos[presos[0].i]?.t);
       avisos = {};
       const P = correr(a, 0, 0);
-      if (!P.fugiu || P.batidas || avisos.fechou) erro(id, modo, semente, 'as setas levam a uma batida', P.batidas, avisos.fechou);
-      investidas += p.investidas.length;
+      if (!P.fugiu || P.batidas) erro(id, modo, semente, 'as setas levam a uma batida', P.batidas);
+      if (
+        modo === 'passeio' &&
+        (p.chefes.length || P.cerco || P.distancia !== 100 || p.obstaculos.some(o => o.tipo === 'contramao' || o.tipo === 'espinhos'))
+      )
+        erro(id, 'polícia no Passeio');
       const fraco = correr(a, 0.12, 0.2);
       fuga[modo][0] += fraco.fugiu;
       fuga[modo][1]++;
@@ -58,8 +61,6 @@ for (const id of RF.MUSICAS) {
           m.duracao.toFixed(1) + ' s',
           'setas/s por ato',
           [q(0, 0.2), q(0.2, 0.47), q(0.47, 0.8), q(0.8, 0.96)].map(v => v.toFixed(1)).join(' '),
-          '| investidas',
-          p.investidas.length,
           '| chefes',
           p.chefes.length,
           '| saltos',
@@ -76,8 +77,6 @@ for (const id of RF.MUSICAS) {
 console.log(
   'sementes',
   sementes,
-  'investidas',
-  investidas,
   '| jogador fraco (erra 20%, desvio de 120 ms) escapa:',
   Object.entries(fuga)
     .map(([k, [a, b]]) => `${k} ${a}/${b}`)

@@ -3,13 +3,13 @@ import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); c=b.new_context(viewport={'width':1280,'height':720}); pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
-    U='file://'+os.getcwd()+'/publicar/index.html'; pg.goto(U); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()")
+    U='file://'+os.getcwd()+'/publicar/index.html'; pg.goto(U,timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()")
     S="(()=>{const e=RF.estado();return [document.querySelector('#topo .mudo').innerText,e.som.ctx.state,+e.som.volume.gain.value.toFixed(2),e.G.mudo,!!e.som.tocando]})()"
     print('abriu        ',pg.evaluate(S)); pg.click('#topo .mudo'); pg.wait_for_timeout(700); print('1o toque     ',pg.evaluate(S)); pg.click('#topo .mudo'); pg.wait_for_timeout(200); print('mute         ',pg.evaluate(S)); pg.keyboard.press('m'); pg.wait_for_timeout(200); print('tecla M      ',pg.evaluate(S))
     pg.keyboard.press('m'); pg.reload(); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); pg.click('#fNome'); pg.wait_for_timeout(300); print('recarga muda ',pg.evaluate(S)); pg.click('#topo .mudo'); pg.wait_for_timeout(300); print('religou      ',pg.evaluate(S))
     A="[...document.querySelectorAll('#setas button')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent)+' '+RF.estado().pista.eventos.length"
     print('setas        ',pg.evaluate(A)); pg.click('#setas [data-n="2"]'); pg.wait_for_timeout(400); print('mais         ',pg.evaluate(A)); pg.reload(); pg.wait_for_timeout(2500); print('ao reabrir   ',pg.evaluate(A)); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()")
-    pg.evaluate("localStorage.length"); pg.click('#fugir'); pg.wait_for_timeout(600)
+    pg.evaluate("Object.assign(RF.estado().G.aprendeu,{lado:3,pulo:3,baixo:3});0"); pg.click('#fugir'); pg.wait_for_timeout(600)
     V="(()=>{const P=RF.estado().P;return {t:+P.t.toFixed(2),voos:P.voos,ar:P.emVoo,alt:+P.altura.toFixed(1),faixa:P.faixa,batidas:P.batidas,botao:document.querySelector('#voar').className,ef:document.querySelector('#efeitos').innerText.replace(/\\n/g,' ')}})()"
     pg.evaluate("(()=>{const e=RF.estado(),b=RF.pilotar(e.P);window.bt=setInterval(()=>{const P=RF.estado().P;if(!P.acabou)b(RF.estado().som.tempo())},8)})()")
     pg.wait_for_function("RF.estado().P.t>23",timeout=60000); print('antes        ',pg.evaluate(V)); pg.keyboard.press('x'); pg.wait_for_timeout(1500); print('X +1,5 s     ',pg.evaluate(V)); pg.wait_for_function("!RF.estado().P.emVoo",timeout=30000); print('pousou       ',pg.evaluate(V)); pg.wait_for_function("RF.estado().P.voos>0||RF.estado().P.acabou",timeout=70000); print('pegou turbo  ',pg.evaluate(V))

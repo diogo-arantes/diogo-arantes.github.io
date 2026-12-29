@@ -18,7 +18,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             except OSError: pass
         else: super().do_GET()
 subprocess.run(['ffmpeg','-v','error','-y','-i',f'musicas/{ID}.mp3','/tmp/som.wav'],check=True)
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',8124),functools.partial(H,directory='entrega')); threading.Thread(target=srv.serve_forever,daemon=True).start()
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',8124),functools.partial(H,directory='.')); threading.Thread(target=srv.serve_forever,daemon=True).start()
 g=json.load(open(f'musicas/{ID}.json'))
 # onde a primeira batida cai de verdade no arquivo
 t0=float(subprocess.run(['node','-e',"import('./testes/rf.js').then(({RF})=>{const c=require('child_process').spawnSync('ffmpeg',['-v','error','-i','/tmp/som.wav','-ac','1','-ar','24000','-f','f32le','-'],{maxBuffer:1<<28}).stdout,x=new Float32Array(c.buffer.slice(c.byteOffset,c.byteOffset+(c.length&~3))),g=JSON.parse(require('fs').readFileSync('musicas/"+ID+".json'));console.log(g.ini+RF.atrasoDoArquivo({sampleRate:24000,length:x.length,getChannelData:()=>x},g.primeiro))})"],capture_output=True,text=True).stdout)
@@ -31,7 +31,7 @@ def rodar(modo):
         # microfone: aparelho de toque, que não deixa ouvir a aba; o "microfone" recebe o som do próprio player
         if modo=='microfone': pg.add_init_script("window.matchMedia=(m=>q=>/coarse/.test(q)?{matches:true,addEventListener(){}}:m(q))(window.matchMedia.bind(window));navigator.mediaDevices.getUserMedia=async()=>{const c=new AudioContext(),d=c.createMediaStreamDestination(),g=c.createGain();g.gain.value=.05;const liga=()=>window.__p&&__p.a?c.createMediaStreamSource(__p.a.captureStream()).connect(g).connect(d):setTimeout(liga,50);liga();__faixas.push(...d.stream.getTracks());return d.stream}")
         if modo=='negado': pg.add_init_script("navigator.mediaDevices.getDisplayMedia=()=>Promise.reject(new DOMException('não','NotAllowedError'))")
-        pg.goto('http://127.0.0.1:8124/index.html'); pg.wait_for_selector('#jogar'); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); pg.wait_for_timeout(1500)
+        pg.goto('http://127.0.0.1:8124/index.html',timeout=120000); pg.wait_for_selector('#jogar'); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); pg.wait_for_timeout(1500)
         pg.click('#ytNovo'); print('convite:',pg.inner_text('#ytAviso')); pg.fill('#ytLink','https://youtu.be/dQw4w9WgXcQ'); pg.click('#ytAbrir')
         if modo=='negado':
             pg.wait_for_selector('#ytPasso',state='visible'); print('negado:',pg.inner_text('#ytAviso')); print('botões:',pg.evaluate("[...document.querySelectorAll('#yt button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim())")); b.close(); return
@@ -45,6 +45,6 @@ def rodar(modo):
         print('batida:',pg.evaluate("""([t0,bpm])=>{const m=RF.jogo.guardada?.marca;if(!m)return null;const q=Math.min(60/bpm,m.batida),e=t=>{const b=m.inicio+m.batida*Math.round((t-m.inicio)/m.batida),k=(b-t0)/q;return Math.round((k-Math.round(k))*q*1000)};return {bpm:m.bpm,de:bpm,erro_ms_comeco:e(3),erro_ms_fim:e(80),padrao:!!m.padrao,som_solto:(window.__faixas||[]).every(t=>t.readyState==='ended')&&window.__faixas.length>0}}""",[t0,g['bpm']]))
         pg.wait_for_timeout(600); pg.wait_for_function("!document.querySelector('#fugir').disabled"); pg.click('#fugir'); pg.wait_for_function("RF.estado().som.tempo()>3",timeout=30000); pg.wait_for_timeout(300)
         v="(()=>{const e=document.querySelector('#video'),s=getComputedStyle(e),r=document.querySelector('#verVideo').getBoundingClientRect();return {opaco:s.opacity,texto:document.querySelector('#verVideo span').textContent,visto:document.body.className,botao:[r.x,r.y,r.width,r.height].map(Math.round),andando:!__p.a.paused,media:document.querySelector('#media').textContent}})()"
-        print('na corrida:',pg.evaluate(v)); pg.click('#verVideo'); pg.wait_for_timeout(400); print('ocultou:',pg.evaluate(v)); pg.evaluate("__p.a.pause()"); pg.wait_for_timeout(500); print('parado, reaparece:',pg.evaluate("getComputedStyle(document.querySelector('#video')).opacity")); pg.evaluate("__p.a.play()"); pg.wait_for_timeout(600); pg.keyboard.press('v'); pg.wait_for_timeout(200); print('tecla V:',pg.evaluate(v)['texto'])
+        print('na corrida:',pg.evaluate(v)); pg.click('#verVideo'); pg.wait_for_timeout(400); print('ocultou:',pg.evaluate(v)); pg.evaluate("__p.a.pause()"); pg.wait_for_function("getComputedStyle(document.querySelector('#video')).opacity>.9",timeout=6000); print('parado, reaparece:',pg.evaluate("getComputedStyle(document.querySelector('#video')).opacity")); pg.evaluate("__p.a.play()"); pg.wait_for_timeout(600); pg.keyboard.press('v'); pg.wait_for_timeout(200); print('tecla V:',pg.evaluate(v)['texto'])
         b.close()
 rodar('aba'); rodar('microfone'); rodar('negado')

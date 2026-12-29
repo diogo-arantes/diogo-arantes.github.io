@@ -7,17 +7,18 @@ import { $, G, carro, cobre, faseDe, jogo, liberada, mundo, noMenu, num, salvar,
 import { CARROS } from '../jogo/catalogo.js';
 import { CLIMA, NOVIDADE, TEXTO_MISSAO } from './textos.js';
 import { FASES, MODOS, regua } from '../jogo/fases.js';
+import { nomeDaNota } from '../dados/recordes.js';
 import { Partida } from '../jogo/partida.js';
 import { REGIOES } from '../cena/regioes.js';
 import { abrirGaragem } from './garagem.js';
 import { chaveRec, musicaDa, nomeDaMusica, usaSua, valendo, virarSorteio } from './musicas.js';
 import { PRONTAS } from '../musica/prontas.js';
-import { encerrar } from '../compartilhar/replay.js';
 import { comecar, recomecar } from './partida.js';
 import { corridaDaPista, modoDaFuga } from './corrida.js';
 import { desenharCasa, jogarFuga } from './casa.js';
 import { faseDaFuga, configDe } from '../jogo/fuga-perfeita.js';
 import { desenharMudo, ligarSom } from './audio.js';
+import { esquentarVideo } from './youtube.js';
 import { gerarPista } from '../jogo/pista.js';
 import { piloto } from '../jogo/piloto.js';
 
@@ -40,16 +41,26 @@ export function pintar(fase = jogo.fase) {
   s.setProperty('--fb', c.febre[1]);
 }
 // ---------- menu ----------
+/** Ordem das regiões onde tudo está aberto. */ const VITRINE = ['centro', 'litoral', 'serra', 'deserto'];
+/** O que cada quantidade de setas quer dizer, com o botão apertado. */
+const SETAS = {
+  0.5: 'Menos setas na pista: só as batidas mais fortes. Mais fácil.',
+  1: 'O jogo escolhe pela música: poucas setas nas partes calmas, mais no refrão.',
+  2: 'Mais setas na pista: quase toda batida vira uma curva. Mais difícil.'
+};
 export function desenharMenu() {
-  $('mapa').innerHTML = Object.keys(REGIOES)
+  const fuga = G.rota === 'perfeita',
+    solta = fuga || G.livre;
+  // a campanha segue a ordem em que as pistas se abrem; fora dela, a Capital vem primeiro
+  $('mapa').innerHTML = (solta ? VITRINE : Object.keys(REGIOES))
     .map(
       r =>
         `<div class="regiao" role="group" aria-label="${REGIOES[r].nome}"><h2>${REGIOES[r].nome}</h2><div>${FASES.filter(
           f => f.regiao === r
         )
           .map(
-            f =>
-              `<button data-f="${f.id}" aria-pressed="${f.id === G.fase}" ${liberada(f) ? '' : 'disabled'}><b>${f.nivel}</b><span class="nome">${f.nome}</span><span class="est">${liberada(f) ? estrelas(G.estrelas[f.id] || 0) : '<i>Fechada</i>'}</span></button>`
+            (f, i) =>
+              `<button data-f="${f.id}" aria-pressed="${f.id === G.fase}" ${liberada(f) ? '' : 'disabled'}><b>${solta ? i + 1 : f.nivel}</b><span class="nome">${f.nome}</span><span class="est">${fuga ? '' : liberada(f) ? estrelas(G.estrelas[f.id] || 0) : '<i>Fechada</i>'}</span></button>`
           )
           .join('')}</div></div>`
     )
@@ -78,21 +89,18 @@ export function desenharMenu() {
       return b;
     })
   );
-  const fuga = jogo.rota === 'perfeita';
   $('fuga').setAttribute('aria-pressed', String(fuga));
   $('livre').setAttribute('aria-pressed', String(!fuga && G.livre));
   $('campanha').setAttribute('aria-pressed', String(!fuga && !G.livre));
-  $('mapa').hidden = fuga;
-  $('variacoes').hidden = !fuga;
   $('subir').textContent = jogo.estante.some(r => !r.video) ? 'Subir outro arquivo' : 'Subir arquivo';
   $('conferir').hidden = !usaSua();
   $('conferir').textContent = jogo.guardada?.video ? 'Marcar batida' : 'Ajustar batida';
-  for (const b of $('setas').children) b.setAttribute('aria-pressed', String(+b.dataset.n === jogo.setas));
+  for (const b of $('setas').children) b.setAttribute('aria-pressed', String(+b.dataset.n === G.setas));
   const f = jogo.fase,
     m = musicaDa(f),
     rec = G.quadro[chaveRec(f)]?.[0],
     e = G.estrelas[f.id] || 0;
-  $('fNome').textContent = fuga ? 'Fuga Perfeita' : f.nome;
+  $('fNome').textContent = f.nome;
   const novo = f.nivel > 1 && f.perigos.length > FASES[f.nivel - 2].perigos.length ? NOVIDADE[f.perigos[f.perigos.length - 1]] : '',
     cl = CLIMA[f.clima] || (f.falha ? 'a linha-guia falha' : '');
   if (fuga) desenharFicha(m);
@@ -101,13 +109,17 @@ export function desenharMenu() {
       `${m.bpm} bpm, ${tempo(m.duracao)}`,
       novo && `Novo: ${novo}`,
       cl && cl[0].toUpperCase() + cl.slice(1),
-      rec && `Recorde ${num(rec.pontos)}${rec.nota ? ', nota ' + rec.nota : ''}`
+      rec && `Recorde ${num(rec.pontos)}${rec.nota ? ', nota ' + nomeDaNota(rec.nota) : ''}`
     ]
       .filter(Boolean)
       .join(' · ');
   if (!fuga)
     $('metas').innerHTML =
-      ['Escape da polícia', `Precisão de ${f.precisao}%`, TEXTO_MISSAO[f.missao.tipo](f.missao.meta)]
+      [
+        G.modo === 'passeio' ? 'Chegue ao fim da estrada' : 'Escape da polícia',
+        `Precisão de ${f.precisao}%`,
+        TEXTO_MISSAO[f.missao.tipo](f.missao.meta)
+      ]
         .map(
           (s, i) =>
             `<li>${estrelas(0)
@@ -115,10 +127,12 @@ export function desenharMenu() {
               .replace('class=""', `class="${(e >> i) & 1 ? 'tem' : ''}"`)}</svg>${s}</li>`
         )
         .join('') + (G.modo === 'passeio' ? '<li class="obs">No Passeio só a primeira estrela conta.</li>' : '');
+  const modo = fuga ? modoDaFuga() : G.modo;
   $('modos').innerHTML = Object.entries(MODOS)
-    .map(([k, n]) => `<button data-d="${k}" aria-pressed="${k === (fuga ? modoDaFuga() : G.modo)}">${n}</button>`)
+    .map(([k, n]) => `<button data-d="${k}" aria-pressed="${k === modo}">${n}</button>`)
     .join('');
-  $('fugir').textContent = 'Fugir';
+  $('fugir').textContent = modo === 'passeio' ? 'Passear' : 'Fugir';
+  $('setasT').textContent = SETAS[G.setas];
   $('saldo').textContent = num(G.fichas);
   $('total').textContent = `${FASES.reduce((a, x) => a + [1, 2, 4].filter(b => (G.estrelas[x.id] || 0) & b).length, 0)}/36`;
   desenharCasa();
@@ -126,10 +140,8 @@ export function desenharMenu() {
 }
 /** Ficha da Fuga Perfeita na tela de escolha. @param {Musica} m */
 function desenharFicha(m) {
-  $('fInfo').textContent = `${m.bpm} bpm · cerca de 1:15 · ${jogo.semente ? `pista nº ${jogo.semente}` : 'pista oficial da música'}`;
-  $('metas').innerHTML =
-    '<li class="obs">Todos os carros correm iguais aqui, para dar para comparar. A mesma pista volta sempre do mesmo jeito.</li>';
-  $('oficial').setAttribute('aria-pressed', String(!jogo.semente));
+  $('fInfo').textContent = `${m.bpm} bpm · cerca de 1:15 · ${REGIOES[jogo.fase.regiao].nome}`;
+  $('metas').innerHTML = '<li class="obs">Todos os carros correm iguais aqui, para dar para comparar.</li>';
 }
 /** Parte da tela inicial que está aberta: 'casa' ou 'base' (a de escolha). */
 export const telaDoMenu = () => ($('casa').hidden ? 'base' : 'casa');
@@ -166,9 +178,8 @@ export function sintonizar() {
   }
   jogo.tLivre = Math.max(jogo.tLivre, t);
 }
-/** Na Fuga Perfeita o cenário acompanha a música; nas outras, é a pista escolhida. @returns {Fase} */
-const faseDaVitrine = () =>
-  jogo.rota === 'perfeita' ? faseDaFuga(configDe({ musica: valendo().replace(/^p:/, '').replace('fase', 'tema') })) : jogo.fase;
+/** Na Fuga Perfeita a pista escolhida empresta só a paisagem. @returns {Fase} */
+const faseDaVitrine = () => (G.rota === 'perfeita' ? faseDaFuga(configDe({ cenario: G.fase })) : jogo.fase);
 /** Prepara a cena com um motorista automático ao fundo. */
 export function vitrine() {
   const fase = faseDaVitrine();
@@ -185,9 +196,10 @@ export function vitrine() {
   jogo.ritmoLivre = 1;
   sintonizar();
 }
+/** Troca a vitrine depois de a tela responder ao toque; desiste se a pessoa já saiu para a corrida, que seria trocada por baixo. */
+const vitrineJa = () => setTimeout(() => noMenu() && vitrine(), 20);
 /** @param {boolean} [voltando] vem de uma corrida: o sorteio vira para a próxima música */
 export function irMenu(voltando = false) {
-  encerrar(false);
   clearTimeout(jogo.tarefaFim);
   document.body.classList.remove('comvideo', 'temvideo');
   $('video').className = '';
@@ -200,6 +212,7 @@ export function irMenu(voltando = false) {
   $('aviso').textContent = '';
   desenharMenu();
   vitrine();
+  esquentarVideo();
   if (voltando === true) virarSorteio();
 }
 export function escolher(id) {
@@ -210,24 +223,24 @@ export function escolher(id) {
   salvar();
   desenharMenu();
   $('mapa').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
-  setTimeout(vitrine, 20);
+  vitrineJa();
 }
 /** Troca o tipo de corrida; ao voltar para a campanha, cai na última pista aberta. @param {'perfeita'|'livre'|'campanha'} rota */
 export function definirRota(rota) {
   ligarSom().efeito('clique', rota === 'livre' ? 4 : 2);
-  const antes = jogo.rota,
+  const antes = G.rota,
     fase = jogo.fase;
-  jogo.rota = rota === 'perfeita' ? 'perfeita' : 'pista';
+  G.rota = rota === 'perfeita' ? 'perfeita' : 'pista';
   if (rota !== 'perfeita') {
     G.livre = rota === 'livre';
     if (!liberada(jogo.fase)) {
       jogo.fase = [...FASES].reverse().find(liberada) || FASES[0];
       G.fase = jogo.fase.id;
     }
-    salvar();
   }
+  salvar();
   mostrarTela('base');
-  if (antes !== jogo.rota || fase !== jogo.fase) setTimeout(vitrine, 20);
+  if (antes !== G.rota || fase !== jogo.fase) vitrineJa();
 }
 
 /** Liga os elementos da página a este módulo. */
@@ -240,7 +253,7 @@ export function iniciar() {
     const b = e.target.closest('button');
     if (!b) return;
     ligarSom().efeito('clique', 2);
-    G[jogo.rota === 'perfeita' ? 'modoFuga' : 'modo'] = b.dataset.d;
+    G[G.rota === 'perfeita' ? 'modoFuga' : 'modo'] = b.dataset.d;
     salvar();
     desenharMenu();
   });
@@ -257,18 +270,10 @@ export function iniciar() {
   for (const rota of ['perfeita', 'livre', 'campanha'])
     $(rota === 'perfeita' ? 'fuga' : rota).onclick = () => definirRota(/** @type {any} */ (rota));
   $('fechaBase').onclick = () => mostrarTela('casa');
-  const variar = n => () => {
-    ligarSom().efeito('clique', 3);
-    jogo.semente = n();
-    desenharMenu();
-  };
-  $('oficial').onclick = variar(() => 0);
-  $('sortearPista').onclick = variar(() => 1 + Math.floor(Math.random() * 999998));
-  $('fugir').onclick = () => (jogo.rota === 'perfeita' ? jogarFuga() : comecar(corridaDaPista()));
+  $('fugir').onclick = () => (G.rota === 'perfeita' ? jogarFuga() : comecar(corridaDaPista()));
   $('recomecar').onclick = $('deNovo').onclick = recomecar;
   $('abrirG').onclick = abrirGaragem;
   $('proxima').onclick = async () => {
-    encerrar(false);
     jogo.fase = FASES[jogo.fase.nivel];
     G.fase = jogo.fase.id;
     salvar();

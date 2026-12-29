@@ -1,6 +1,6 @@
 /*
  * MONTAR — junta src/ e musicas/ em uma página só.
- * Garante: publicar/index.html usa three.js e fontes da internet; entrega/index.html não chama nada de fora.
+ * Garante: publicar/index.html usa three.js e fontes da internet; index.html, na raiz, é o jogo pronto para o site e não chama nada de fora.
  * Nunca: altera o código-fonte.
  * As músicas vão depois do jogo, para a tela abrir antes de elas terminarem de chegar.
  */
@@ -9,10 +9,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-/** Página pública do jogo: vai na mensagem do desafio quando a própria página não tem endereço para compartilhar. */
-const ENDERECO = 'https://claude.ai/artifact/A5Qw3ghKihoFM2UbbzhSDb';
+/** Onde o jogo fica no ar: a prévia do link no WhatsApp lê a imagem deste endereço. Igual a SITE, em src/compartilhar/desafio.js. */
+const SITE = 'https://hotflame.com.br/ritmo-de-fuga';
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ler = f => fs.readFileSync(path.join(RAIZ, f));
+const VERSAO = JSON.parse(ler('package.json').toString()).version;
 const b64 = f => ler(f).toString('base64');
 
 const { outputFiles } = await build({
@@ -46,10 +47,23 @@ const fontesDaRede = `<link rel="preconnect" href="https://fonts.googleapis.com"
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800&family=Barlow:wght@500;600&display=swap">`;
 const icone = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#33142b'/><circle cx='32' cy='26' r='13' fill='#ff9a4a'/><path d='M27 34h10l15 24H12z' fill='#2ff0dd'/><path d='M31 38h2l1 6h-4zm-2 10h6l1 8h-8z' fill='#33142b'/></svg>`;
 
+const PREVIA = `\n${[
+  ['og:type', 'website'],
+  ['og:title', 'Ritmo de Fuga'],
+  ['og:description', 'Dirija no ritmo da música. Consegue passar a minha marca?'],
+  ['og:url', `${SITE}/`],
+  ['og:image', `${SITE}/ritmo-de-fuga.jpg`],
+  ['og:image:type', 'image/jpeg'],
+  ['og:image:width', '1200'],
+  ['og:image:height', '630']
+]
+  .map(([p, c]) => `<meta property="${p}" content="${c}">`)
+  .join('\n')}\n<meta name="twitter:card" content="summary_large_image">`;
+
 /** @param {string} pasta @param {string} fontes @param {string} three @param {string} extra */
 function gravar(pasta, fontes, three, extra = '') {
   const partes = {
-    '<!--FONTES-->': fontes + extra,
+    '<!--FONTES-->': `${fontes}\n<meta name="rf-versao" content="${VERSAO}">${extra}`,
     '<!--ESTILO-->': `<style>\n${estilo}</style>`,
     '<!--JOGO-->': `${three}\n${grades}\n<script>\n${codigo}</script>\n${audios}`
   };
@@ -57,18 +71,13 @@ function gravar(pasta, fontes, three, extra = '') {
   for (const marca in partes) html = html.split(marca).join(partes[marca]);
   fs.mkdirSync(path.join(RAIZ, pasta), { recursive: true });
   fs.writeFileSync(path.join(RAIZ, pasta, 'index.html'), html);
-  console.log(`${pasta}/index.html  ${(html.length / 1048576).toFixed(1)} MB`);
+  console.log(`${path.join(pasta, 'index.html')}  ${(html.length / 1048576).toFixed(1)} MB`);
 }
 
+gravar('publicar', fontesDaRede, '<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>');
 gravar(
-  'publicar',
-  fontesDaRede,
-  '<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>',
-  `\n<meta name="rf-endereco" content="${ENDERECO}">`
-);
-gravar(
-  'entrega',
+  '.',
   fontesLocais,
   `<script>${ler('node_modules/three/build/three.min.js')}</script>`,
-  `\n<meta name="theme-color" content="#33142b">\n<link rel="icon" href="data:image/svg+xml;base64,${Buffer.from(icone).toString('base64')}">`
+  `${PREVIA}\n<meta name="theme-color" content="#33142b">\n<link rel="icon" href="data:image/svg+xml;base64,${Buffer.from(icone).toString('base64')}">`
 );

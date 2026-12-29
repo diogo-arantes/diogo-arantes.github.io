@@ -3,7 +3,7 @@
  * Garante: sem consentimento nada é gravado; com ele, só números inteiros e a data de cada dia jogado ficam neste aparelho, e a pessoa pode ver, copiar e apagar.
  * Nunca: envia nada, identifica alguém ou guarda o que foi digitado, a música ou o endereço da página.
  *
- * @typedef {'abriu'|'comecou'|'terminou'|'fugiu'|'revanche'|'desafioCriado'|'desafioAberto'|'clipe'|'imagem'|'replay'|'tutorial'} Passo
+ * @typedef {'abriu'|'comecou'|'terminou'|'fugiu'|'revanche'|'desafioCriado'|'desafioAberto'|'imagem'|'tutorial'} Passo
  * @typedef {{passos:Partial<Record<Passo, number>>, dias:string[], primeiraEm:number}} Contagens  primeiraEm = segundos entre abrir a página e a primeira corrida, na primeira visita.
  */
 
@@ -40,7 +40,7 @@ export const Metricas = class {
       terminou: !!p.terminou,
       segunda: (p.comecou || 0) > 1,
       diaSeguinte: d.some(x => d.includes(x + 1)),
-      compartilhou: !!(p.desafioCriado || p.clipe || p.imagem),
+      compartilhou: !!(p.desafioCriado || p.imagem),
       corridas: p.comecou || 0,
       revanches: p.revanche || 0,
       dias: d.length,

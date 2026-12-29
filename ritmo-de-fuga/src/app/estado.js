@@ -15,20 +15,24 @@ export const CHAVE = 'ritmo-de-fuga';
  * O que fica salvo no aparelho.
  * estrelas: bits 1 escapou, 2 precisão, 4 missão · musica: ver musicas.js · radio: música na tela inicial · mudo: cala tudo, sem mexer no volume ·
  * livre: todas as pistas abertas, em vez da campanha · cores: pintura por carro · colecao: 'buzina:ID', 'placa:ID' e 'rastro:ID' ganhos na caixa ·
- * longe: segundo mais distante alcançado por pista · filmar: gravar o melhor momento ao fim da corrida ·
+ * longe: segundo mais distante alcançado por pista ·
  * modoFuga: dificuldade escolhida para a Fuga Perfeita, '' = a sugerida · quadro: cinco melhores marcas por configuração · metas: ids das metas cumpridas · xp: experiência ·
+ * rota: tela de escolha em uso, 'perfeita' ou 'pista' · setas: 0.5 menos, 1 automático, 2 mais · telefone: último número usado no WhatsApp ·
  * nome: apelido que vai nos desafios · medir: null = ainda não respondeu se aceita as contagens · hudCompleto: painel sempre inteiro · verVideo: vídeo do YouTube à vista na corrida.
  * @type {{fase:string, musica:string, ultima:string, radio:boolean, mudo:boolean, cores:Record<string,string>, pinturas:string[], colecao:string[], placa:string, estiloPlaca:string, buzina:string, buzinaSua:[number,number,number][], rastro:string,
- *         modo:string, vol:number, ajuste:number, auto:boolean, calmo:boolean, vibra:boolean, vibraRitmo:boolean, filmar:boolean, longe:Record<string,number>, qualidade:string, altaPadrao:boolean, temSorteio:boolean, livre:boolean, fichas:number, caixas:number, carro:string,
- *         modoFuga:string, nome:string, medir:boolean|null, hudCompleto:boolean, verVideo:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
+ *         modo:string, vol:number, ajuste:number, auto:boolean, calmo:boolean, vibra:boolean, vibraRitmo:boolean, longe:Record<string,number>, qualidade:string, altaPadrao:boolean, temSorteio:boolean, livre:boolean, fichas:number, caixas:number, carro:string,
+ *         modoFuga:string, rota:string, setas:number, capital:boolean, telefone:string, nome:string, medir:boolean|null, hudCompleto:boolean, verVideo:boolean, xp:number, metas:string[], quadro:Record<string, Marca[]>, estrelas:Record<string,number>, aprendeu:Record<string,number>}}
  */
 export const G = {
-  fase: 'litoral1',
+  rota: 'perfeita',
+  fase: 'centro1',
+  setas: 1,
   musica: 'sorteio',
   ultima: '',
   modo: 'fuga',
   modoFuga: '',
   nome: '',
+  telefone: '',
   livre: true,
   carro: 'brisa',
   // personalização
@@ -49,7 +53,6 @@ export const G = {
   calmo: matchMedia('(prefers-reduced-motion:reduce)').matches,
   vibra: true,
   vibraRitmo: true,
-  filmar: true,
   hudCompleto: false,
   verVideo: true,
   medir: null,
@@ -65,7 +68,8 @@ export const G = {
   aprendeu: {},
   // conversões já feitas
   altaPadrao: true,
-  temSorteio: true
+  temSorteio: true,
+  capital: true
 };
 try {
   const s = JSON.parse(localStorage.getItem(CHAVE) || '{}');
@@ -93,6 +97,12 @@ try {
     if (!s.musica || s.musica === 'fase') s.musica = 'sorteio';
     s.temSorteio = true;
   }
+  if (!s.capital) {
+    // a Capital virou a primeira pista; depois disso vale a última escolhida
+    if (s.livre !== false) s.fase = 'centro1';
+    s.capital = true;
+  }
+  delete s.filmar;
   if (s.carros) {
     s.fichas = (s.fichas || 0) + s.carros.reduce((a, c) => a + ({ faisca: 600, jagunco: 1500, carcara: 3000 }[c] || 0), 0);
     delete s.carros;
@@ -107,6 +117,10 @@ try {
     delete s.recordes;
   }
   Object.assign(G, s);
+  // toda visita abre com som, mesmo que a última tenha terminado muda
+  G.mudo = false;
+  G.radio = true;
+  G.vol = G.vol || 80;
 } catch {
   /* sem armazenamento: segue com os padrões */
 }
@@ -119,10 +133,10 @@ export const salvar = () => {
 };
 export const num = n => Math.round(n).toLocaleString('pt-BR');
 export const tempo = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-export const liberada = f => G.livre || f.nivel === 1 || !!G.estrelas[f.id] || !!G.estrelas[FASES[f.nivel - 2].id];
+export const liberada = f => G.rota === 'perfeita' || G.livre || f.nivel === 1 || !!G.estrelas[f.id] || !!G.estrelas[FASES[f.nivel - 2].id];
 export const faseDe = id => FASES.find(f => f.id === id) || FASES[0];
 if (G.fase === 'sua') {
-  G.fase = 'litoral1';
+  G.fase = 'centro1';
   G.musica = 'ultima';
 }
 if (!liberada(faseDe(G.fase))) G.fase = 'litoral1'; // antes, a música do jogador era uma fase à parte
@@ -150,8 +164,6 @@ export const jogo = {
   estante: [],
   /** registro dono de `escuta` e `sua` @type {Guardada|null} */
   guardada: null,
-  /** quantidade de setas; volta para 1 (automático) ao abrir o jogo e ao trocar de música */
-  setas: 1,
   /** música que saiu no sorteio, e a próxima, já carregada: 'fase' ou 'p:ID' */
   sorteada: 'fase',
   proxima: '',
@@ -163,10 +175,6 @@ export const jogo = {
   corrida: null,
   /** desafio aberto, esperando ser aceito @type {Desafio|null} */
   desafio: null,
-  /** variação da pista na Fuga Perfeita; 0 = a oficial da música */
-  semente: 0,
-  /** o que a tela de escolha monta: 'perfeita' ou 'pista' */
-  rota: 'perfeita',
   /** @type {any} Partida em curso (ou a da vitrine) */
   P: null,
   /** @type {Musica|null} */
@@ -183,9 +191,6 @@ export const jogo = {
   /** laço congelado pelos testes */
   parado: false,
   tarefaFim: 0,
-
-  /** replay sendo gravado; null fora disso (ver gravacao.js) @type {any} */
-  filmando: null,
 
   // painel da corrida
   contagem: 0,

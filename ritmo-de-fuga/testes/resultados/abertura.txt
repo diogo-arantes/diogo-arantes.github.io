@@ -1,0 +1,7 @@
+livre abriu: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
+livre tocou: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
+saiu mudo: True
+voltou: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
+escolhida continua: ['Marginal', '', 'Baile no Viaduto', False, True, 'running', 1]
+bloqueado abriu: ['Marginal', '', 'Giro Vermelho', False, False, 'suspended', 1]
+bloqueado tocou: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]

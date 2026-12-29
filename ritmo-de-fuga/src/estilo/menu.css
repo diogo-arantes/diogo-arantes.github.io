@@ -317,6 +317,12 @@ svg.tem {
   background: var(--papel);
   color: var(--painel);
 }
+#setasT {
+  flex-basis: 100%;
+  font-weight: 500;
+  line-height: 1.35;
+  max-width: 44em;
+}
 #conferir {
   background: none !important;
   text-decoration: underline;
@@ -929,10 +935,16 @@ kbd {
   margin-top: 18px;
   gap: 12px;
 }
+/* fora da corrida o player fica no lugar, invisível, para já ir baixando a próxima partida */
 #video {
-  display: none;
   position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 214px;
+  height: 120px;
   background: #000;
+  opacity: 0;
+  pointer-events: none;
 }
 #video iframe {
   display: block;
@@ -941,7 +953,9 @@ kbd {
   border: 0;
 }
 #video.preparo {
-  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  bottom: auto;
   top: 0;
   left: 50%;
   transform: translateX(-50%);
@@ -954,7 +968,9 @@ kbd {
   pointer-events: none;
 }
 #video.jogo {
-  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  bottom: auto;
   top: 8px;
   left: 50%;
   transform: translateX(-50%);

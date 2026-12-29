@@ -18,3 +18,6 @@ export const anotarMarca = (quadro, chave, m) => {
 };
 /** @param {Record<string, Marca[]>} quadro @param {string} chave */
 export const melhorDe = (quadro, chave) => quadro[chave]?.[0]?.pontos || 0;
+/** Notas guardadas antes de virarem musicais. */ const ANTIGAS = { S: 'Si', A: 'Lá', B: 'Sol', C: 'Mi', D: 'Dó' };
+/** @param {string} n nota de uma `Marca` */
+export const nomeDaNota = n => ANTIGAS[n] || n;

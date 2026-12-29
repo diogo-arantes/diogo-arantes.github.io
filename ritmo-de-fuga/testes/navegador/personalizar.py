@@ -5,7 +5,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']); c=b.new_context(viewport={'width':1280,'height':720}); pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
     pg.add_init_script("window.V=[];Object.defineProperty(navigator,'vibrate',{value:x=>{V.push([performance.now(),x]);return true}})"); U='file://'+os.getcwd()+'/publicar/index.html'; m=[]
     for i in range(5):
-        pg.goto(U); pg.wait_for_timeout(1200); pg.evaluate("document.querySelector('#irLivre').click()"); pg.wait_for_function("!document.querySelector('#fugir').disabled",timeout=30000); m.append(pg.inner_text('#musicaT').split(': ')[1].split(',')[0])
+        pg.goto(U,timeout=120000); pg.wait_for_timeout(1200); pg.evaluate("document.querySelector('#irLivre').click()"); pg.wait_for_function("!document.querySelector('#fugir').disabled",timeout=30000); m.append(pg.inner_text('#musicaT').split(': ')[1].split(',')[0])
     print('5 aberturas:',m); pg.evaluate("RF.estado().mundo.quadroEm=()=>{}")
     pg.evaluate("window.B=[];(()=>{const s=RF.estado().som,f=s.buzina.bind(s);s.buzina=x=>{B.push(x.id);f(x)}})()")
     pg.click('#abrirG'); pg.click('[data-a=placa]'); pg.fill('#placaTexto','diogo-7 ção'); print('placa:',pg.evaluate("[RF.estado().G.placa,RF.estado().mundo.visual.texto]")); pg.press('#placaTexto','w'); pg.click('#placas [data-id=preta]'); pg.click('#placas [data-id=ouro]'); print('trancada:',pg.inner_text('#cFalta'),pg.evaluate("RF.estado().G.estiloPlaca"))

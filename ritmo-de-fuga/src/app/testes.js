@@ -10,8 +10,6 @@ import { atualizarPainel } from './painel.js';
 import { comecar } from './partida.js';
 import { corridaDaPista, corridaPerfeita } from './corrida.js';
 import { configDe } from '../jogo/fuga-perfeita.js';
-import { gestos } from '../compartilhar/replay.js';
-import { conferir } from '../jogo/fita.js';
 import { desenharMenu, irMenu } from './menu.js';
 import { CARROS, ITENS, PINTURAS } from '../jogo/catalogo.js';
 import { sorteio } from '../nucleo/sorteio.js';
@@ -21,8 +19,6 @@ import { piloto } from '../jogo/piloto.js';
 /** @type {any} */
 const RF = /** @type {any} */ (globalThis.RF = { modelos: M, PINTURAS, CARROS, ITENS, pilotar: piloto, idDoVideo, sorteio, jogo });
 
-/** Confere a corrida que acabou refazendo a fita. */
-RF.conferir = () => conferir(jogo.corrida, jogo.corrida.carro, gestos(), { pontos: jogo.P.pontos, fugiu: jogo.P.fugiu });
 /** Igual a `RF.cena`, na Fuga Perfeita. @param {any} config */
 RF.fuga = async (config, t, o) => correrAte(await corridaPerfeita(configDe(config)), t, o);
 /** Congela o laço e desenha a partida no instante t com piloto automático. */
@@ -30,7 +26,7 @@ RF.cena = (id, modo, t, o) => {
   G.fase = id;
   jogo.fase = faseDe(id);
   G.modo = modo;
-  jogo.rota = 'pista';
+  G.rota = 'pista';
   desenharMenu();
   return correrAte(corridaDaPista(), t, o);
 };
@@ -70,7 +66,7 @@ RF.vitrine = (id, t, gar = -1) => {
   jogo.parado = true;
   G.fase = id;
   jogo.fase = faseDe(id);
-  if (gar < 0) jogo.rota = 'pista';
+  if (gar < 0) G.rota = 'pista';
   irMenu();
   if (gar >= 0) {
     abrirGaragem();

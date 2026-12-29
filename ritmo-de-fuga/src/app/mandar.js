@@ -1,35 +1,26 @@
 /*
- * MANDAR — desafios do lado do app: cria o código da corrida que acabou, abre o que veio no endereço ou colado, e manda imagem ou texto.
- * Garante: só vira desafio o que passou por `ler`; endereço ou código estragado é avisado em português e ignorado; a janela diz quando a comparação não será idêntica.
- * Nunca: escreve texto recebido como HTML nem segue endereços que vieram no código.
+ * MANDAR — compartilhar a corrida que acabou e abrir o desafio que veio num link ou colado.
+ * Garante: só vira desafio o que passou por `ler`; link estragado é avisado em português e ignorado; o texto mandado é o que está à vista no campo.
+ * Nunca: manda mensagem sozinho (quem aperta enviar é a pessoa, no WhatsApp), escreve texto recebido como HTML nem segue endereços que vieram no código.
  */
 import { $, G, jogo, num, salvar } from './estado.js';
 import { MODOS } from '../jogo/fases.js';
 import { configDe, montarFuga, temaDaFuga } from '../jogo/fuga-perfeita.js';
 import { impressao } from '../jogo/pista.js';
-import { enderecoDe, escrever, ler, limparNome } from '../compartilhar/desafio.js';
-import { baixar, copiar, podeMandar } from '../compartilhar/arquivo.js';
+import { enderecoDe, escrever, ler, limparNome, limparTelefone, zapDaWeb } from '../compartilhar/desafio.js';
+import { copiar, podeMandar } from '../compartilhar/arquivo.js';
 import { fazerCartao } from '../compartilhar/cartao.js';
-import { encerrar, marcos } from '../compartilhar/replay.js';
+import { marcos } from '../compartilhar/marcos.js';
 import { desenharCasa } from './casa.js';
 import { irMenu, mostrarTela } from './menu.js';
 import { ligarSom } from './audio.js';
 
-/** Onde o jogo está publicado, se a versão souber (ver ferramentas/montar.js). */
-const ENDERECO = /** @type {any} */ (document.querySelector('meta[name="rf-endereco"]'))?.content || '';
-const emoldurada = () => {
-  try {
-    return window.top !== window;
-  } catch {
-    return true;
-  }
-};
 /** O desafio da corrida que acabou. Música da pessoa e pistas da campanha não viajam: vai o tema do jogo, avisado. @returns {Desafio} */
 function desafioDaCorrida() {
   const P = jogo.P,
     c = jogo.corrida,
     viaja = c.tipo === 'perfeita' && c.config.musica !== 'sua',
-    config = viaja ? c.config : configDe({ musica: 'tema', modo: c.modo, semente: 0, setas: 1 });
+    config = viaja ? c.config : configDe({ musica: 'tema', modo: c.modo, cenario: c.config?.cenario || c.fase.id });
   return {
     config,
     impressao: impressao(viaja ? c.pista : montarFuga(config, temaDaFuga()).pista),
@@ -42,39 +33,78 @@ function desafioDaCorrida() {
     marcos: viaja ? marcos() : []
   };
 }
-/** Texto pronto para colar numa conversa. */
-function textoDoDesafio() {
-  const d = desafioDaCorrida(),
-    codigo = escrever(d),
-    url = enderecoDe(codigo, location, emoldurada());
-  return `Fiz ${num(d.pontos)} pontos no Ritmo de Fuga (${MODOS[d.config.modo]}, ${d.precisao}%). Me passa?\n${url || `${ENDERECO ? `Jogue em ${ENDERECO}, toque` : 'Abra o jogo, toque'} em "Tenho um desafio" e cole:\n${codigo}`}`;
+const linkDaCorrida = () => enderecoDe(escrever(desafioDaCorrida()));
+/** Mensagem pronta: resultado, link do jogo e o convite. */
+function mensagem() {
+  const P = jogo.P;
+  return `Fiz ${num(P.pontos)} pontos no Ritmo de Fuga (${MODOS[jogo.corrida.modo]}, ${Math.round(P.precisao * 100)}%).\n${linkDaCorrida()}\nConsegue me passar?`;
 }
-const desenhar = () => {
-  const d = desafioDaCorrida();
-  $('dTexto').value = textoDoDesafio();
-  $('dAviso').textContent = d.igual
-    ? 'Quem abrir corre exatamente a mesma pista que você.'
-    : 'Esta corrida usou uma música ou pista que não vai junto. Quem abrir corre o tema do jogo, e a comparação não é idêntica.';
-  $('dEstado').textContent = '';
-};
-function abrirDesafio() {
-  encerrar(false);
+
+/** Imagem da corrida para ir com a mensagem; feita ao abrir a parte do WhatsApp, porque o envio precisa sair direto do toque. @type {File|null} */
+let imagem = null;
+function abrirMandar() {
   ligarSom();
+  imagem = null;
   $('dNome').value = G.nome;
-  $('dMandar').hidden = !navigator.share;
-  desenhar();
+  $('dTexto').value = mensagem();
+  $('dAviso').textContent = desafioDaCorrida().igual
+    ? 'Quem abrir o link corre exatamente a mesma pista que você.'
+    : 'A sua música não vai junto: quem abrir o link corre com a música do jogo.';
+  $('dEstado').textContent = '';
+  $('dZap').hidden = true;
   $('desafiar').showModal();
 }
-async function mandarImagem() {
-  encerrar(false);
-  const arq = await fazerCartao();
-  if (!arq) {
-    $('dEstado').textContent = 'A imagem não saiu.';
+async function abrirZap() {
+  $('dZap').hidden = false;
+  $('dFone').value = G.telefone;
+  $('dLink').hidden = $('dImagem').hidden = true;
+  $('dEstado').textContent = '';
+  $('dFone').focus();
+  if (matchMedia('(pointer:coarse)').matches) {
+    imagem = await fazerCartao().catch(() => null);
+    $('dImagem').hidden = !imagem || !podeMandar(imagem);
+  }
+}
+const ANDROID = /Android/i.test(navigator.userAgent),
+  IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+/**
+ * Abre a conversa no app e, se ele não responder, deixa o link do navegador.
+ * O navegador não conta quais apps existem: a saída é chamar o WhatsApp e ver se a página perdeu a vez.
+ */
+async function mandarZap() {
+  const numero = limparTelefone($('dFone').value),
+    texto = $('dTexto').value;
+  if (!numero) {
+    $('dEstado').textContent = 'Digite o número com DDD, como 11 91234-5678. De outro país, comece com + e o código.';
+    $('dFone').focus();
     return;
   }
-  jogo.metricas.contar('imagem');
-  if (podeMandar(arq)) navigator.share({ files: [arq], text: textoDoDesafio() }).catch(() => {});
-  else $('dEstado').textContent = (await baixar(arq)) || 'Imagem baixada.';
+  G.telefone = $('dFone').value.trim();
+  salvar();
+  jogo.metricas.contar('desafioCriado');
+  const web = zapDaWeb(numero, texto),
+    app = `send?phone=${numero}&text=${encodeURIComponent(texto)}`;
+  $('dLink').href = web;
+  $('dLink').hidden = false;
+  $('dEstado').textContent = 'Abrindo o WhatsApp…';
+  let saiu = false;
+  const sair = () => (saiu = true);
+  addEventListener('blur', sair, { once: true });
+  document.addEventListener('visibilitychange', sair, { once: true });
+  try {
+    if (ANDROID) location.href = `intent://${app}#Intent;scheme=whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+    else if (IOS)
+      window.open(web, '_blank'); // no iPhone este link abre o app, se houver, ou a página
+    else location.href = `whatsapp://${app}`;
+  } catch {
+    /* a página está num quadro que não deixa sair: o link abaixo resolve */
+  }
+  await new Promise(r => setTimeout(r, 2200));
+  removeEventListener('blur', sair);
+  document.removeEventListener('visibilitychange', sair);
+  $('dEstado').textContent = saiu
+    ? 'Se a conversa não abriu, use o link abaixo.'
+    : 'O WhatsApp não abriu neste aparelho. Use o link abaixo.';
 }
 
 /** @param {string} texto @returns {boolean} */
@@ -88,23 +118,28 @@ function receber(texto) {
 
 /** Liga os elementos da página a este módulo e abre o desafio que veio no endereço. */
 export function iniciar() {
-  $('desafiarB').onclick = abrirDesafio;
+  $('desafiarB').onclick = abrirMandar;
   $('dNome').oninput = () => {
     G.nome = limparNome($('dNome').value);
     salvar();
-    desenhar();
+    $('dTexto').value = $('dTexto').value.replace(/https?:\/\/\S*#RF2\.\S*/, linkDaCorrida()); // o apelido vai dentro do link; o resto do texto é da pessoa
   };
   $('dCopiar').onclick = async () => {
     jogo.metricas.contar('desafioCriado');
-    $('dEstado').textContent = (await copiar(textoDoDesafio(), $('dTexto')))
-      ? 'Copiado. É só colar na conversa.'
-      : 'Copie o texto selecionado acima.';
+    if (await copiar($('dTexto'))) $('copiado').showModal();
+    else $('dEstado').textContent = 'Copie o texto selecionado acima e envie para seu amigo.';
   };
-  $('dMandar').onclick = () => {
-    jogo.metricas.contar('desafioCriado');
-    navigator.share({ title: 'Ritmo de Fuga', text: textoDoDesafio() }).catch(() => {});
+  $('coOk').onclick = () => $('copiado').close();
+  $('dZapB').onclick = abrirZap;
+  $('dAbrir').onclick = mandarZap;
+  $('dFone').onkeydown = e => {
+    if (e.key === 'Enter') mandarZap();
   };
-  $('dImagem').onclick = mandarImagem;
+  $('dImagem').onclick = () => {
+    if (!imagem) return;
+    jogo.metricas.contar('imagem');
+    navigator.share({ files: [imagem], text: $('dTexto').value }).catch(() => {});
+  };
   $('dFechar').onclick = () => $('desafiar').close();
   $('tenhoDesafio').onclick = () => {
     $('cCodigo').value = '';

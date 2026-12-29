@@ -15,7 +15,8 @@ const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
     }
   };
 const H = 'Homologada nos testes',
-  P = 'Implementada, com pendência';
+  P = 'Implementada, com pendência',
+  R = 'Retirada a pedido';
 /** id, atividade, prioridade, estado, evidência, pendência */
 const ATIVIDADES = [
   [
@@ -80,7 +81,7 @@ const ATIVIDADES = [
     'Polícia',
     'P0',
     H,
-    'Cerco de uma a três viaturas conforme a música. Investidas anunciadas com 1 s ou mais, nunca pela faixa das setas.',
+    'De uma a três viaturas, sempre atrás do carro e vistas pelo retrovisor. A sirene cresce conforme chegam. No Passeio não há polícia.',
     '`regras-novas.js`, `fuga-perfeita.js`'
   ],
   [
@@ -105,32 +106,25 @@ const ATIVIDADES = [
     'Resultado e revanche',
     'P0',
     H,
-    'Pontos, precisão, combo, melhores momentos, recorde e próxima meta. TENTAR DE NOVO recomeça a mesma pista na hora.',
+    'Nota de Dó a Si, pontos, acerto médio, distância até a polícia, recorde e próxima meta. TENTAR DE NOVO recomeça a mesma pista na hora.',
     '`primeira-fuga`'
   ],
-  [
-    'RF-14',
-    'Replay',
-    'P1',
-    H,
-    '12 segundos, do melhor trecho ou de cada momento da lista. Refeito pelas regras, com os gestos gravados.',
-    '`primeira-fuga`: a corrida refeita dá os mesmos pontos'
-  ],
+  ['RF-14', 'Replay', 'P1', R, 'Saiu na versão 14.', '—'],
   [
     'RF-15',
     'Clipe vertical',
     'P1',
-    P,
-    'Vídeo 720×1280 com placar e convite. Música da pessoa só entra se ela autorizar. A imagem do resultado é a alternativa.',
-    '`fim-e-video`, `musica-propria`',
-    'Falta gravar e compartilhar em celulares reais.'
+    R,
+    'Saiu na versão 14. No lugar, a mensagem de WhatsApp com link e, no celular, com a imagem da corrida.',
+    '`novidades`',
+    'Falta mandar por um WhatsApp de verdade.'
   ],
   [
     'RF-16',
     'Desafio por link',
     'P1',
     H,
-    'Link quando o jogo está hospedado; mensagem com código dentro do Claude. Compara os pontos a cada 5 s e avisa quando a pista não é idêntica.',
+    'Link curto do site do jogo, por cópia ou WhatsApp. Compara os pontos a cada 5 s e avisa quando a pista não é idêntica.',
     '`primeira-fuga`; `regras-novas.js` recusa 5 mil códigos adulterados'
   ],
   [
@@ -138,7 +132,7 @@ const ATIVIDADES = [
     'Recordes e ranking',
     'P1',
     P,
-    'Cinco melhores marcas por configuração, no aparelho. A conferência de resultado por repetição está pronta e testada.',
+    'Cinco melhores marcas por configuração, no aparelho.',
     '`regras-novas.js`',
     'Ranking público não existe: exige servidor, e esta versão funciona sem um.'
   ],
@@ -198,7 +192,7 @@ const LIMITES = [
   'Nada foi testado em celular, computador com placa de vídeo ou fone sem fio de verdade. Os testes rodam em navegador sem placa de vídeo, com toques e teclas gerados por programa.',
   'Nenhum jogador participou. As metas de produto são hipóteses.',
   'Sem servidor não há ranking público nem soma das métricas de vários aparelhos. Cada pessoa vê só as suas.',
-  'O YouTube foi testado com um player simulado, tocando música de verdade. Replay e vídeo dessas corridas saem sem a música.',
+  'O YouTube foi testado com um player simulado, tocando música de verdade.',
   'As cinco músicas prontas foram conferidas por medição, não de ouvido.',
   'Os recordes antigos continuam valendo, mas agora combos pagam bônus, então ficou um pouco mais fácil passá-los.',
   'O brief cita um HTML original que não veio anexado. A base foi a versão do jogo publicada no mesmo dia.'
@@ -206,7 +200,8 @@ const LIMITES = [
 const testes = [...resultado('nucleo.txt').split('\n'), ...resultado('resumo.txt').split('\n')].filter(l => /^(ok|FALHA)/.test(l)),
   passou = testes.filter(l => l.startsWith('ok')).length,
   feitas = ATIVIDADES.filter(a => a[3] === H).length,
-  comPend = ATIVIDADES.length - feitas,
+  comPend = ATIVIDADES.filter(a => a[3] === P).length,
+  saiu = ATIVIDADES.length - feitas - comPend,
   latencia = resultado('latencia.txt')
     .split('\n')
     .map(l => /atraso +(\d+) ms -> \{'ajuste_ms': -?(\d+)[^}]*?'aos_30s': '(\d+%)', 'fim': '(\d+%)'/.exec(l))
@@ -223,7 +218,7 @@ fs.writeFileSync(
 
 # Ritmo de Fuga: relatório de implementação
 
-${feitas} de 20 atividades homologadas nos testes, ${comPend} implementadas com pendência declarada. ${passou} de ${testes.length} testes passaram. Aprovação técnica não prova retenção nem viralidade.
+${feitas} de 20 atividades homologadas nos testes, ${comPend} implementadas com pendência declarada, ${saiu} retiradas a pedido. ${passou} de ${testes.length} testes passaram. Aprovação técnica não prova retenção nem viralidade.
 
 ## Atividades
 
@@ -234,7 +229,7 @@ ${tabela(
 
 ## Evolução acumulada
 
-Atividades com teste passando ao fim de cada rodada desta implementação.
+Atividades com teste passando ao fim de cada rodada da versão 13.
 
 ${tabela(['Rodada', 'Atividades'], EVOLUCAO)}
 
@@ -300,16 +295,16 @@ h1{font-size:32px;line-height:1.15;margin:4px 0 12px}h2{font-size:22px;margin:44
 svg{width:100%;max-width:760px;height:auto;display:block}svg text{fill:var(--s);font:12px system-ui,sans-serif}svg .vl{fill:var(--t);font-weight:600;font-size:14px}.gr{stroke:var(--l)}.ln{fill:none;stroke:var(--az);stroke-width:2}.pt{fill:var(--az);stroke:var(--f);stroke-width:2}li{margin:5px 0;max-width:80ch}
 </style></head><body><main>
 <p class="sel">${TITULO}</p><h1>Ritmo de Fuga: relatório de implementação</h1>
-<p>Todas as 20 atividades foram implementadas. ${comPend} delas têm uma pendência que não dá para resolver aqui: aparelhos reais, jogadores ou servidor.</p>
+<p>As 20 atividades foram implementadas; ${saiu} saíram depois, a pedido. ${comPend} têm uma pendência que não dá para resolver aqui: aparelhos reais, jogadores ou servidor.</p>
 <div class="kpi"><div><b>${feitas}</b><span>homologadas nos testes</span></div><div><b>${comPend}</b><span>com pendência declarada</span></div><div><b>${passou}/${testes.length}</b><span>testes passaram</span></div></div>
-<h2>Evolução acumulada</h2><p>Atividades com teste passando ao fim de cada rodada desta implementação. Começou em zero.</p>${grafico()}
+<h2>Evolução acumulada</h2><p>Atividades com teste passando ao fim de cada rodada da versão 13. Começou em zero.</p>${grafico()}
 <h2>Atividades</h2>${tab(
     ['ID', 'Atividade', 'Prioridade', 'Estado', 'O que há', 'Evidência', 'Pendência'],
     ATIVIDADES.map(([a, b, c, s, q, ev, pe]) => [
       a,
       b,
       c,
-      `<span class="${s === H ? 'ok' : 'av'}">${s === H ? '✓' : '!'} ${s}</span>`,
+      `<span class="${s === H ? 'ok' : 'av'}">${s === H ? '✓' : s === P ? '!' : '–'} ${s}</span>`,
       q,
       ev,
       pe || '—'

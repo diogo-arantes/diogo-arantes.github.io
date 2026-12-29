@@ -11,8 +11,6 @@ import { pausar, recomecar, retomar } from './partida.js';
 import { escolher, irMenu, telaDoMenu } from './menu.js';
 import { marcar } from './batida.js';
 import { passarCarro } from './garagem.js';
-import { anotar } from '../compartilhar/replay.js';
-import { exato } from '../jogo/fita.js';
 import { acaoPrincipal } from './casa.js';
 import { tocarBuzina } from './personalizar.js';
 
@@ -36,21 +34,18 @@ const TECLAS = {
 const agir = (a, ts) => {
   if (a === 'buzina') return buzinar(ts);
   if (jogo.estado !== 'jogando' || jogo.P.acabou) return;
-  const t = exato(jogo.som.tempoDe(ts));
-  anotar('apertar', t, a);
+  const t = jogo.som.tempoDe(ts);
   jogo.P.apertar(a, t);
 };
 const largar = (a, ts) => {
   if (jogo.estado !== 'jogando' || jogo.P.acabou || ['nitro', 'voo', 'buzina'].includes(a)) return;
-  const t = exato(jogo.som.tempoDe(ts));
-  anotar('soltar', t, a);
+  const t = jogo.som.tempoDe(ts);
   jogo.P.soltar(a, t);
 };
 /** Na corrida, as regras decidem se foi no tempo; fora dela, só toca. */
 const buzinar = ts => {
   if (jogo.estado === 'jogando' && !jogo.P.acabou) {
-    const t = exato(jogo.som.tempoDe(ts));
-    anotar('buzinar', t);
+    const t = jogo.som.tempoDe(ts);
     jogo.P.buzinar(t);
   } else if (noMenu() || jogo.estado === 'jogando') tocarBuzina();
 };
@@ -129,6 +124,12 @@ export function iniciar() {
       else if (jogo.estado === 'garagem') irMenu();
       return;
     }
+    if (jogo.estado === 'pausa' && (e.code === 'Space' || e.code === 'Enter')) {
+      if (e.target instanceof HTMLButtonElement && e.target !== $('voltar')) return; // o foco está em outro botão: vale o botão
+      e.preventDefault();
+      if (!e.repeat) retomar();
+      return;
+    }
     if (e.code === 'KeyR' && !e.repeat && (jogo.estado === 'jogando' || jogo.estado === 'fim' || jogo.estado === 'pausa')) {
       recomecar();
       return;
@@ -136,7 +137,7 @@ export function iniciar() {
     if (
       e.code === 'Space' &&
       !e.repeat &&
-      ((jogo.estado === 'fim' && !(jogo.filmando?.final || jogo.P).fugiu) || (jogo.estado === 'jogando' && jogo.P.acabou && !jogo.P.fugiu))
+      ((jogo.estado === 'fim' && !jogo.P.fugiu) || (jogo.estado === 'jogando' && jogo.P.acabou && !jogo.P.fugiu))
     ) {
       e.preventDefault();
       recomecar();
@@ -162,7 +163,7 @@ export function iniciar() {
     }
     const d = a === 'dir' ? 1 : -1;
     if (jogo.estado === 'garagem') passarCarro(d);
-    if (jogo.estado === 'menu' && telaDoMenu() === 'base' && jogo.rota === 'pista') {
+    if (jogo.estado === 'menu' && telaDoMenu() === 'base') {
       const v = FASES.filter(liberada),
         i = v.findIndex(f => f.id === G.fase);
       escolher(v[(i + d + v.length) % v.length].id);
@@ -190,6 +191,10 @@ export function iniciar() {
         largar(a, p.timeStamp);
       }
     });
+  // na pausa, um clique em qualquer lugar que não seja botão nem janela continua a corrida
+  document.addEventListener('click', e => {
+    if (jogo.estado === 'pausa' && !(/** @type {Element} */ (e.target).closest('button, dialog'))) retomar();
+  });
   campo.addEventListener('contextmenu', e => e.preventDefault());
   $('buzinar').addEventListener('pointerdown', e => {
     e.preventDefault();
