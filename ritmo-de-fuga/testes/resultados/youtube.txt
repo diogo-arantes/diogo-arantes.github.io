@@ -5,8 +5,8 @@ procurou: ['Banda Azul - Noite Alta'] | Ritmo encontrado: 148 bpm. Na primeira c
 em silêncio: [0, 'permissões 0', 'bpm 148', 'afinada false']
 toques: ['video', 'Entre no ritmo', 'toque aqui, no ritmo', '8']
 tocou 8 vezes
-grade: {'bpm': 148, 'erro_ms_comeco': 11, 'erro_ms_fim': 11, 'um_certo': True}
-relógio x vídeo (ms): -4
+grade: {'bpm': 148, 'erro_ms_comeco': 12, 'erro_ms_fim': 12, 'um_certo': True}
+relógio x vídeo (ms): -5
 vídeo à vista: ['0', False]
 pausa segura: True
 voltou: ['jogando', True]

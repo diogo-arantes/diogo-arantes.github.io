@@ -308,15 +308,15 @@ for (const [nome, fator] of Object.entries(ESCOLHAS)) {
     const nitro = (t > 22 && t < 25) || (t > 40 && t < 43),
       antes = k;
     e += ((nitro ? 1.35 : Math.min(1, t / 20)) - e) * (1 - Math.exp(-(nitro ? 4 : 1.6) * dt));
-    k = proxima(k, fator, t > 25 && t < 45 ? 0.95 : 0.6, e, nitro, dt);
+    k = proxima(k, fator, t > 25 && t < 45 ? 0.95 : 0.6, e, dt);
     const chega = V * (k - (1.1 * (k - antes)) / dt); // metros por segundo de uma seta a 1,1 s de distância
     if (t < 2) continue; // as setas ainda não começaram
     min = Math.min(min, chega);
     max = Math.max(max, chega);
     topo = Math.max(topo, k);
   }
-  certo(`velocidade ${nome} sem solavanco`, max / min < 1.6, `${min.toFixed(0)} a ${max.toFixed(0)}`);
-  if (nome === 'normal') certo('normal não passa de 180 km/h', topo * 124 < 180, topo * 124);
+  certo(`velocidade ${nome} sem solavanco`, max / min < 1.85, `${min.toFixed(0)} a ${max.toFixed(0)}`);
+  if (nome === 'normal') certo('topo perto do da versão 14', topo * 124 > 195 && topo * 124 < 210, topo * 124);
 }
 console.log(`${feitos} conferências, problemas: ${ruins}`);
 process.exit(ruins ? 1 : 0);

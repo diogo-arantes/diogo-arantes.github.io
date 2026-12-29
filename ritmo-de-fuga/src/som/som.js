@@ -155,8 +155,6 @@ export const Som = class {
     this.guia = null;
     /** a música acabou e o carro arranca até a chegada */ this.arrancada = false;
     this.cala = musica.video ? Infinity : calaEm(musica);
-    /** quanto a música está aberta, 0 a 1: sobe com acertos; fora da corrida toca inteira */ this.brio = volume < 1 ? 1 : 0.5;
-    this.escorrega = 0;
     this.visto = performance.now();
     this.mesa = c.createGain();
     if (volume < 1) {
@@ -165,7 +163,7 @@ export const Som = class {
     }
     this.filtro = c.createBiquadFilter();
     this.filtro.type = 'lowpass';
-    this.filtro.frequency.value = this.#aberto();
+    this.filtro.frequency.value = 19000;
     // cadeia final: abafador, passa-altas (tensão antes da queda) e reforço de graves e brilho (febre)
     this.alta = c.createBiquadFilter();
     this.alta.type = 'highpass';
@@ -443,45 +441,24 @@ export const Som = class {
       some * 1000 + 80
     );
   }
-  /** Corte do filtro para o brio atual: sem brio a música soa abafada, com brio cheio soa inteira. */
-  #aberto() {
-    return 2600 * 7.6 ** Math.min(1, this.brio * 1.15);
-  }
-  /** Os gestos mexem na música: cada acerto a abre mais um pouco, com um sopro de brilho; o perfeito vale o dobro. @param {boolean} perfeito */
+  /** Cada acerto dá um sopro de brilho na música. Não mexe no andamento nem no volume dela: é por ela que a mão se guia. @param {boolean} perfeito */
   abrir(perfeito) {
-    this.brio = Math.min(1, this.brio + (perfeito ? 0.07 : 0.035));
     if (!this.mesa || this.arrancada) return;
     const t = this.ctx.currentTime,
-      f = this.filtro.frequency;
-    f.cancelScheduledValues(t);
-    f.setTargetAtTime(this.#aberto(), t, 0.05);
-    const b = this.brilho.gain,
+      b = this.brilho.gain,
       base = this.febril ? 3.5 : 0;
     b.cancelScheduledValues(t);
-    b.setTargetAtTime(base + (perfeito ? 5 : 2.5), t, 0.008);
+    b.setTargetAtTime(base + (perfeito ? 4 : 2), t, 0.008);
     b.setTargetAtTime(base, t + 0.05, 0.09);
   }
-  /** O erro abafa e afunda a música por um instante; ela volta menos aberta do que estava. @param {boolean} [batida] bateu: afunda mais e demora mais */
-  abafar(batida = false) {
-    this.brio = Math.max(0.12, this.brio - (batida ? 0.3 : 0.16));
+  /** Abafa a música por um instante depois de uma batida. */
+  abafar() {
     if (!this.mesa || this.arrancada) return;
-    const t = this.ctx.currentTime,
-      dura = batida ? 0.95 : 0.5,
-      f = this.filtro.frequency;
+    const f = this.filtro.frequency,
+      t = this.ctx.currentTime;
     f.cancelScheduledValues(t);
-    f.setValueAtTime(batida ? 300 : 520, t);
-    f.exponentialRampToValueAtTime(this.#aberto(), t + dura);
-    if (!this.fonte) return;
-    // o disco escorrega: freia e depois recupera o mesmo tanto, para terminar no lugar certo da música
-    if (t < this.escorrega) return;
-    const p = this.fonte.playbackRate,
-      q = batida ? 0.13 : 0.065,
-      m = dura * 0.42;
-    this.escorrega = t + m * 2 + 0.02;
-    p.setValueAtTime(1, t);
-    p.linearRampToValueAtTime(1 - q, t + m * 0.5);
-    p.linearRampToValueAtTime(1 + q, t + m * 1.5);
-    p.linearRampToValueAtTime(1, t + m * 2);
+    f.setValueAtTime(420, t);
+    f.exponentialRampToValueAtTime(19000, t + 0.9);
   }
   /** Tira os graves aos poucos até a queda e devolve tudo, com impacto, no instante exato. @param {number} queda segundos da música @param {number} dur duração da tensão */
   tensao(queda, dur) {

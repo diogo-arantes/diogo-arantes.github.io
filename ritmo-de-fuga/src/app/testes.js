@@ -49,6 +49,7 @@ const correrAte = (
   { erro = 0, falha = 0, dist = null, dt = 1 / 60, preparo = 3, passo = null, novo = false, chuva = null } = {}
 ) => {
   jogo.parado = true;
+  $('splash').hidden = true;
   if (!novo) G.aprendeu = { lado: 9, segura: 9, pulo: 9, baixo: 9, nitro: 9, voo: 9, ceu: 9 };
   comecar(corrida);
   mundo.chuva = corrida.chuva = chuva;
@@ -77,6 +78,7 @@ const correrAte = (
 };
 RF.vitrine = (id, t, gar = -1) => {
   jogo.parado = true;
+  $('splash').hidden = true;
   G.fase = id;
   jogo.fase = faseDe(id);
   if (gar < 0) G.rota = 'pista';

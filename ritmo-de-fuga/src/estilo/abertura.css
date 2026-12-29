@@ -1,0 +1,54 @@
+/* ABERTURA — a tela que carrega a música e espera o toque que liga o som. */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 18px;
+  padding: max(5vh, 24px) max(6vw, 24px) max(9vh, 40px);
+  background: var(--painel);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.35s;
+}
+#splash.viva {
+  background: linear-gradient(to top, var(--painel) 30%, color-mix(in srgb, var(--painel) 25%, transparent) 75%, transparent);
+}
+#splash.some {
+  opacity: 0;
+  pointer-events: none;
+}
+#splash h1 {
+  font: italic 800 clamp(64px, 19vw, 170px) / 0.86 var(--t);
+}
+#splash .trilho {
+  width: min(440px, 100%);
+  height: 10px;
+  margin: 0;
+}
+#splashB {
+  transition: transform 0.25s;
+}
+#splash.pronta .trilho {
+  display: none;
+}
+#carregando {
+  font-weight: 600;
+  font-size: 18px;
+  min-height: 1.4em;
+}
+#carregando:empty {
+  display: none;
+}
+#entrar {
+  font-size: clamp(30px, 8.4vw, 52px);
+  margin-left: 6px;
+  animation: espera 0.7s ease-in-out infinite alternate;
+}
+/* o menu só aparece quando a abertura sai */
+body:has(#splash:not([hidden], .some)) #menu {
+  visibility: hidden;
+}

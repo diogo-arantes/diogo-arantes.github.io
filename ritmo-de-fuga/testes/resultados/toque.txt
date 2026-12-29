@@ -1,6 +1,6 @@
 fora dos lados: []
 dica: Toque no lado da seta quando as hastes fecharem | botões na corrida: ['buzinar', 'pausar']
-fim: Passeio completo 149.442 | zonas acesas: ['esq', 'dir', 'alto'] | nitro pelo botão: 4 | fora: [] | largura [412, 412]
+fim: Passeio completo 149.053 | zonas acesas: ['esq', 'dir', 'alto'] | nitro pelo botão: 4 | fora: [] | largura [412, 412]
 #desafiar []
 #quadro []
 escolha []

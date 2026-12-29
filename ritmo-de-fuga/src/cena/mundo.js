@@ -1980,7 +1980,7 @@ export const Mundo = class {
       nitro = p.emNitro ? 1 : 0,
       preso = p.acabou && !p.fugiu;
     this.embalo = suave(this.embalo, preso ? 0 : nitro ? 1.35 : Math.min(1, p.combo / 48), nitro ? 4 : 1.6);
-    this.k = proxima(this.k, this.pressa, en, this.embalo, !!nitro, dt);
+    this.k = proxima(this.k, this.pressa, en, this.embalo, dt);
     U.uS.value = S;
     U.uK.value = this.k;
     U.uPulso.value = pulso;
@@ -2047,18 +2047,19 @@ export const Mundo = class {
     const J = this.jog,
       alvo = o.garagem ? 0 : xFaixa(p.faixa),
       xa = this.x;
-    this.x = suave(this.x, alvo, 17);
+    this.x = suave(this.x, alvo, 22);
     this.vx = suave(this.vx, dt ? (this.x - xa) / dt : 0, 20);
-    const der = p.derrapando ? (p.derrapando.acao === 'dir' ? 1 : -1) : 0,
+    // a traseira só sai quando a seta é segurada de verdade; um toque rápido é uma troca limpa
+    const der = p.derrapando && t - p.derrapando.t > 0.2 ? (p.derrapando.acao === 'dir' ? 1 : -1) : 0,
       y = fecho ? fecho.altura : o.menu ? Math.min(1.4, p.altura) : p.altura,
       bx = p.rebaixo,
       ol = Math.min(1, (t - p.tOleo) / 0.9),
       furo = t - p.tFuro < 1.6 ? 1 : 0;
-    this.giro = suave(this.giro, der * 0.46, 9);
+    this.giro = suave(this.giro, der * 0.26, 7);
     J.position.set(this.x, y, 0);
     J.rotation.set(
       y ? Math.cos(Math.min(1, (t - p.tPulo) / p.dPulo) * Math.PI) * (p.dPulo > 0.6 ? 0.24 : 0.16) : 0,
-      -this.vx * 0.012 - this.giro + (ol < 1 ? (1 - (1 - ol) ** 2) * 6.283 : 0) + furo * Math.sin(t * 17) * 0.09,
+      -this.vx * 0.009 - this.giro + (ol < 1 ? (1 - (1 - ol) ** 2) * 6.283 : 0) + furo * Math.sin(t * 17) * 0.09,
       -this.vx * 0.006
     );
     if (fecho) J.rotation.x = fecho.nariz;

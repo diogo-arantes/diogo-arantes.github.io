@@ -3,7 +3,7 @@ import os
 from playwright.sync_api import sync_playwright
 import tempfile
 with sync_playwright() as p:
-    c=p.chromium.launch_persistent_context(tempfile.mkdtemp(),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],viewport={'width':1100,'height':700})
+    c=p.chromium.launch_persistent_context(tempfile.mkdtemp(),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'],viewport={'width':1100,'height':700})
     def abrir():
         pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
         pg.goto('file://'+os.getcwd()+'/publicar/index.html',timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()"); return pg

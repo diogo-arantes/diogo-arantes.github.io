@@ -1,4 +1,4 @@
 tela inicial: Samba lento
 corrida: ['Samba lento', 60, 'fp13:sua:Samba lento/passeio', 61]
 fim: Passeio completo
-desafio: A sua música não vai junto: quem abrir o link corre com a música do jogo. | Fiz 88.496 pontos no Ritmo de Fuga (Passeio, 100%).
+desafio: A sua música não vai junto: quem abrir o link corre com a música do jogo. | Fiz 88.498 pontos no Ritmo de Fuga (Passeio, 100%).

@@ -3,7 +3,7 @@
  * Garante: com internet, a página é sempre a mais nova; música só é baixada uma vez; versão antiga é apagada quando a nova entra.
  * Nunca: guarda nada que não seja deste site.
  */
-const CASA = 'ritmo-de-fuga-15.0.1-d15e6ea7';
+const CASA = 'ritmo-de-fuga-15.1.0-da77e566';
 const SOM = 'ritmo-de-fuga-faixas';
 const LEVES = ["./", "manifesto.webmanifest", "icones/192.png", "icones/512.png"];
 const FAIXAS = ["faixas/baile.js?v=4c0b04b1", "faixas/farol.js?v=4c0b04b1", "faixas/freio.js?v=4c0b04b1", "faixas/fumaca.js?v=4c0b04b1", "faixas/fume.js?v=4c0b04b1", "faixas/giro.js?v=4c0b04b1", "faixas/motor_aberto.js?v=4c0b04b1", "faixas/poeira.js?v=4c0b04b1", "faixas/retrovisor.js?v=4c0b04b1", "faixas/ultima.js?v=4c0b04b1"];

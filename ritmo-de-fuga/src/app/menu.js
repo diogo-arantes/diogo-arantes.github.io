@@ -10,7 +10,7 @@ import { FASES, MODOS, regua } from '../jogo/fases.js';
 import { Partida } from '../jogo/partida.js';
 import { REGIOES } from '../cena/regioes.js';
 import { abrirGaragem } from './garagem.js';
-import { chaveRec, musicaDa, usaSua, valendo, virarSorteio } from './musicas.js';
+import { deFundo, chaveRec, musicaDa, usaSua, valendo, virarSorteio } from './musicas.js';
 import { PRONTAS } from '../musica/prontas.js';
 import { comecar, recomecar } from './partida.js';
 import { corridaDaPista, modoDaFuga } from './corrida.js';
@@ -162,20 +162,24 @@ export function mostrarTela(qual) {
 export function sintonizar() {
   const vivo = jogo.som?.ctx.state === 'running';
   desenharMudo();
-  if (!noMenu() || !G.radio || !vivo || jogo.musica.video) {
+  const alheia = jogo.musica.video ? deFundo() : null; // o vídeo não toca no menu: entra a música de abertura, só como fundo
+  if (!noMenu() || !G.radio || !vivo || (jogo.musica.video && !alheia)) {
     if (jogo.ouvindo && noMenu()) {
       jogo.som.parar(0.3);
       jogo.ouvindo = null;
     }
     return;
   }
-  const fonte = jogo.musica.audio || jogo.musica.id;
+  const m = alheia || jogo.musica,
+    fonte = m.audio || m.id;
+  jogo.aoFundo = !!alheia;
   if (jogo.ouvindo !== fonte) {
     jogo.som.parar(0.45);
-    const q = jogo.musica.quedas[0];
-    jogo.som.tocar(jogo.musica, 0.3, Math.max(0, Math.min(jogo.musica.duracao - 45, q ? q - 7 : jogo.musica.duracao * 0.3)), 0.62);
+    const q = m.quedas[0];
+    jogo.som.tocar(m, 0.3, Math.max(0, Math.min(m.duracao - 45, q ? q - 7 : m.duracao * 0.3)), 0.62);
     jogo.ouvindo = fonte;
   }
+  if (alheia) return;
   const t = jogo.som.tempo();
   for (let x = Math.max(-1, jogo.tLivre); x < t; x += 1 / 40) {
     jogo.bot(x);

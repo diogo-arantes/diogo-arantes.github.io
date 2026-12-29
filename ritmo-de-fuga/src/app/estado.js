@@ -122,7 +122,7 @@ try {
   // toda visita abre com som, mesmo que a última tenha terminado muda
   G.mudo = false;
   G.radio = true;
-  G.vol = G.vol || 80;
+  G.vol = Math.max(G.vol || 80, 40);
 } catch {
   /* sem armazenamento: segue com os padrões */
 }
@@ -173,6 +173,7 @@ export const jogo = {
   proxima: '',
   /** o que toca no menu (áudio ou id da composição); null = silêncio, e a vitrine anda em `tLivre` */
   ouvindo: null,
+  /** o que toca no menu não é a música escolhida (caso do YouTube) */ aoFundo: false,
 
   // corrida
   /** o que está sendo corrido ou acabou de ser (ver corrida.js) @type {Corrida|null} */

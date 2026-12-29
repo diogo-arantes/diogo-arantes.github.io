@@ -14,10 +14,10 @@ def catalogo(r):
 pedidos=[]
 h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='publicar'); http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
 s=http.server.ThreadingHTTPServer(('127.0.0.1',8123),h); threading.Thread(target=s.serve_forever,daemon=True).start()
-TOCAR="""([q,ini,n])=>new Promise(ok=>{const r=RF.sorteio(4),des=()=>(r()-.5)*.05;let i=Math.ceil((__p.real()-ini)/q/4)*4,k=0,alvo=ini+i*q+des();const v=setInterval(()=>{if(__p.real()>=alvo){document.querySelector('#ytBater').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));i++;alvo=ini+i*q+des();if(++k>=n||RF.estado().estado!=='video'){clearInterval(v);ok(k)}}},1)})"""
+TOCAR="""([q,ini,n])=>new Promise(ok=>{const r=RF.sorteio(4),des=()=>(r()-.5)*.05;let i=Math.ceil((__p.real()-ini)/q/4)*4,k=0,alvo=ini+i*q+des();const v=setInterval(()=>{if(__p.real()>=alvo){document.querySelector('#ytBater').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));i++;alvo=ini+i*q+des();if(++k>=n+6||RF.estado().estado!=='video'){clearInterval(v);ok(k)}}},1)})"""
 VER="[RF.estado().estado,document.querySelector('#ytTit').textContent,document.querySelector('#ytConta').textContent,document.querySelector('#ytNum').textContent]"
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
     c=b.new_context(viewport={'width':390,'height':664})
     def abrir(mock=True):
         pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))

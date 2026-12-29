@@ -1,6 +1,6 @@
 {
   "name": "ritmo-de-fuga",
-  "version": "15.0.1",
+  "version": "15.1.0",
   "private": true,
   "type": "module",
   "description": "Jogo de ritmo e perseguição em 3D, em português, para navegador.",

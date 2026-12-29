@@ -43,11 +43,33 @@ export const chaveRec = f => {
 /** @type {Record<string, any>|null} */ let grades = null;
 /** Áudios em base64 que já chegaram, por id: cada arquivo de `faixas/` põe o seu aqui e ele sai assim que é decodificado. */
 const chegou = /** @type {Record<string,string>} */ (/** @type {any} */ (window).RF_FAIXAS = {});
-/** Cada música é um arquivo à parte, carregado só quando vai tocar. É um script para funcionar também com a página aberta do disco. @param {string} id @returns {Promise<string>} */
-const textoDoAudio = id =>
+/** Letras de uma faixa, por alto: serve só para a barra da abertura andar. */ const TAMANHO = 1.72e6;
+/** Quem quer saber quanto da faixa já chegou. @type {(parte:number)=>void} */ let aoChegar = () => {};
+/** Cada música é um arquivo à parte, carregado só quando vai tocar. @param {string} id @returns {Promise<string>} */
+const textoDoAudio = async id => {
+  const url = `faixas/${id}.js?v=${/** @type {any} */ (document.querySelector('meta[name="rf-faixas"]'))?.content || 0}`;
+  if (location.protocol.startsWith('http'))
+    try {
+      const r = await fetch(url);
+      if (!r.ok || !r.body) throw new Error('faixa não chegou');
+      const leitor = r.body.getReader(),
+        tradutor = new TextDecoder();
+      let s = '';
+      for (let p = await leitor.read(); !p.done; p = await leitor.read()) {
+        s += tradutor.decode(p.value, { stream: true });
+        aoChegar(Math.min(0.97, s.length / TAMANHO));
+      }
+      return s.slice(s.indexOf('="') + 2, s.lastIndexOf('"'));
+    } catch {
+      /* tenta como script */
+    }
+  return porScript(id, url);
+};
+/** O arquivo da faixa também é um script, para funcionar com a página aberta do disco. @param {string} id @param {string} url @returns {Promise<string>} */
+const porScript = (id, url) =>
   new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = `faixas/${id}.js?v=${/** @type {any} */ (document.querySelector('meta[name="rf-faixas"]'))?.content || 0}`;
+    s.src = url;
     s.onload = () => {
       const a = chegou[id];
       delete chegou[id];
@@ -149,6 +171,17 @@ export async function virarSorteio() {
   jogo.sorteada = jogo.proxima || sortear();
   jogo.proxima = '';
   await carregarValendo();
+}
+
+/** A música que toca ao fundo no menu quando a escolhida é do YouTube, que não toca ali. @returns {Musica|undefined} */
+export const deFundo = () => prontas.get(ABERTURA.slice(2));
+/** Espera a música desta visita ficar pronta para tocar. @param {(parte:number)=>void} aoAndar 0 a 1 */
+export async function carregarAbertura(aoAndar) {
+  aoChegar = aoAndar;
+  const v = valendo();
+  await abrirPronta(v.startsWith('p:') ? v.slice(2) : ABERTURA.slice(2));
+  aoChegar = () => {};
+  await new Promise(r => setTimeout(r)); // deixa a vitrine receber a música antes de a tela sair
 }
 
 // ---------- música da pessoa ----------

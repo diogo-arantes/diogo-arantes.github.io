@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); c=b.new_context(viewport={'width':1280,'height':720}); pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
+    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']); c=b.new_context(viewport={'width':1280,'height':720}); pg=c.new_page(); pg.on('pageerror',lambda e:print('ERRO',e)); pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
     U='file://'+os.getcwd()+'/publicar/index.html'; pg.goto(U,timeout=120000); pg.wait_for_timeout(2500); pg.evaluate("RF.estado().mundo.quadroEm=()=>{};document.querySelector('#irLivre').click()")
     S="(()=>{const e=RF.estado();return [document.querySelector('#topo .mudo').innerText,e.som.ctx.state,+e.som.volume.gain.value.toFixed(2),e.G.mudo,!!e.som.tocando]})()"
     print('abriu        ',pg.evaluate(S)); pg.click('#topo .mudo'); pg.wait_for_timeout(700); print('1o toque     ',pg.evaluate(S)); pg.click('#topo .mudo'); pg.wait_for_timeout(200); print('mute         ',pg.evaluate(S)); pg.keyboard.press('m'); pg.wait_for_timeout(200); print('tecla M      ',pg.evaluate(S))

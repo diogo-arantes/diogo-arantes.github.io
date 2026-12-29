@@ -1,8 +1,8 @@
 5 aberturas: ['Giro Vermelho', 'Giro Vermelho', 'Giro Vermelho', 'Giro Vermelho', 'Giro Vermelho']
 placa: ['DIOGO-7 ', 'DIOGO-7 ']
 trancada: Ouro vem garantida no nível 15 de piloto, ou antes, na caixa surpresa (lendária). preta
-própria: ['sua', '[[0,60,0.2],[0.182,64,0.2],[0.366,67,0.2],[0.546,72,0.2]]']
+própria: ['sua', '[[0,60,0.2],[0.18,64,0.2],[0.363,67,0.2],[0.545,72,0.2]]']
 tocou: caminhao nota nota nota nota sua
 W na pista: pontos 0 -> 30 pulou? False Buzina no tempo +30
-vibração: {'n': 26, 'bpm': 174, 'intervalo': 172, 'atraso': 10, 'forcas': [24, 8, 15]}
+vibração: {'n': 27, 'bpm': 174, 'intervalo': 172, 'atraso': 8, 'forcas': [24, 8, 15]}
 desligada: 0

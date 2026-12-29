@@ -14,6 +14,7 @@ const casos = [
   ['regras-novas.js', /problemas: 0\b/, 'polícia, Passeio, alívio, câmera, metas, recordes, métricas, desafio e WhatsApp'],
   ['trechos.js', /problemas: 0\b/, 'batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone'],
   ['tempo.js', /problemas: 0\b/, 'chuva de 30 s fora do deserto e da neve; cidade e campo anoitecem em um minuto'],
+  ['direcao.js', /problemas: 0\b/, 'um toque atrasado não vira duas trocas de faixa'],
   ['chefes-e-caixa.js', /passeio +perfeito +chefes (\d+) derrubados \1 /, 'chefes derrubáveis e caixa sem repetição']
 ];
 let falhas = 0;

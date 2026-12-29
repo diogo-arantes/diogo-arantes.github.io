@@ -59,7 +59,7 @@ export function quadro(agora) {
   if (jogo.estado === 'fim') return; // o resultado cobre a tela inteira: nada a desenhar
   if (jogo.estado === 'menu' || jogo.estado === 'garagem' || jogo.estado === 'calibra' || jogo.estado === 'batida') {
     if (jogo.estado === 'batida') desenharOnda();
-    if (jogo.ouvindo) jogo.tLivre = Math.max(jogo.tLivre, jogo.som.tempo());
+    if (jogo.ouvindo && !jogo.aoFundo) jogo.tLivre = Math.max(jogo.tLivre, jogo.som.tempo());
     else jogo.tLivre += dt;
     if (jogo.tLivre > jogo.musica.duracao - 4) {
       jogo.ouvindo = null;

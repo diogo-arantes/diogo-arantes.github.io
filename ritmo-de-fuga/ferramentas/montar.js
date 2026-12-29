@@ -26,7 +26,7 @@ const { outputFiles } = await build({
   target: 'es2022'
 });
 const codigo = outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const estilo = ['base', 'menu', 'casa', 'configurar', 'youtube', 'corrida', 'janelas', 'caixa']
+const estilo = ['base', 'abertura', 'menu', 'casa', 'configurar', 'youtube', 'corrida', 'janelas', 'caixa']
   .map(n => ler(`src/estilo/${n}.css`).toString())
   .join('\n');
 

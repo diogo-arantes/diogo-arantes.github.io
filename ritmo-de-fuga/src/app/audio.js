@@ -124,12 +124,13 @@ export function iniciar() {
     desenharMudo();
     if (noMenu() && jogo.som.ctx.state === 'running') sintonizar();
   });
-  {
-    const nomes = ['pointerdown', 'pointerup', 'keydown'],
-      acordar = () => {
-        ligarSom();
-        if (jogo.som.ctx.state === 'running') for (const n of nomes) removeEventListener(n, acordar, true);
-      };
-    for (const n of nomes) addEventListener(n, acordar, true);
-  }
+  // e se o aparelho calar o som depois (ligação, outro app), qualquer toque o religa
+  for (const n of ['pointerdown', 'pointerup', 'click', 'keydown'])
+    addEventListener(
+      n,
+      () => {
+        if (jogo.som.ctx.state !== 'running' && (noMenu() || jogo.estado === 'jogando')) ligarSom();
+      },
+      true
+    );
 }

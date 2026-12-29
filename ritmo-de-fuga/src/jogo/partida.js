@@ -28,6 +28,7 @@ const NITRO = 5;
 const NO_CEU = 5;
 const ALTURA = 4;
 const CARGAS = 3; // segundos; metros; voos guardados
+/** Segundos em que o toque atrasado ainda vale para a troca que o carro já fez sozinho, em vez de virar uma segunda troca. */ const ATRASO = 0.28;
 const VALE = { perfeito: 100, bom: 60, cedo: 15, erro: 0 };
 /** Quanto o cerco de 1, 2 ou 3 viaturas aproxima a polícia. */ const PRESSAO = [0, 0.7, 0.95, 1.1];
 const PESO = { perfeito: 1, bom: 0.7, cedo: 0.25, erro: 0 };
@@ -112,6 +113,7 @@ export const Partida = class {
     this.maiorPerfeitos = 0;
     this.buzinasNoTempo = 0;
     /** @type {Evento|null} */ this.derrapando = null;
+    /** última troca que o carro fez sozinho por falta de toque @type {{acao:string, t:number}} */ this.sozinho = { acao: '', t: -9 };
     this.acabou = false;
     this.fugiu = false;
   }
@@ -463,6 +465,8 @@ export const Partida = class {
       this.#julgar(melhor, dm <= this.D.perfeito ? 'perfeito' : 'bom', t - ev.t);
       this.#mudar(ev.para, t);
       if (ev.segura) this.derrapando = ev;
+    } else if (acao === this.sozinho.acao && t - this.sozinho.t < ATRASO) {
+      this.sozinho.t = -9; // a mão chegou depois do carro: a troca já está feita
     } else if (acao === 'esq' || acao === 'dir') {
       this.#mudar(Math.max(0, Math.min(2, this.faixa + (acao === 'dir' ? 1 : -1))), t);
       if (ev && (ev.acao === 'esq' || ev.acao === 'dir')) this.#julgar(melhor, 'erro', 0); // virou para o lado errado
@@ -560,7 +564,10 @@ export const Partida = class {
       const e = evs[this.iE],
         ok = e.acao === 'pulo' ? this.noAr : e.acao === 'baixo' ? this.abaixado : this.faixa === e.para;
       this.#julgar(this.iE, ok ? 'cedo' : 'erro', 0);
-      if (!ok && e.para !== e.de && !e.bloco) this.#mudar(e.para, t); // sem obstáculo à frente: volta à linha sozinho
+      if (!ok && e.para !== e.de && !e.bloco) {
+        this.#mudar(e.para, t);
+        this.sozinho = { acao: e.acao, t };
+      } // sem obstáculo à frente: volta à linha sozinho
     }
     for (; this.iM < P.moedas.length && P.moedas[this.iM].t <= t; this.iM++) {
       const ima = t < this.ate.ima;

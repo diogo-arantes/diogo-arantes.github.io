@@ -12,7 +12,7 @@ h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='publicar'); 
 http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
 threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
     pg=b.new_page(viewport={'width':1280,'height':720}); pg.on('pageerror',lambda e:print('ERRO',e))
     pg.route('**/three.min.js',lambda r:r.fulfill(path='node_modules/three/build/three.min.js',content_type='text/javascript'))
     pg.route('https://www.youtube.com/**',lambda r:r.fulfill(body=MOCK,content_type='text/javascript'))

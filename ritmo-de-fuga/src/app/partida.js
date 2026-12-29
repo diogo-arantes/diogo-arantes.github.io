@@ -145,7 +145,6 @@ export function reagir(a) {
         jogo.som.efeito('erro');
         anel('erro', RUIM);
         borda('erro');
-        jogo.som.abafar();
         if (comboAntes > 5) jogo.som.tombo(comboAntes);
         vibrar([35, 30, 45], 0.7);
       }
@@ -179,7 +178,7 @@ export function reagir(a) {
       if (comboAntes > 5) jogo.som.tombo(comboAntes);
       comboAntes = 0;
       vibrar([90, 40, 60], 1);
-      jogo.som.abafar(true);
+      jogo.som.abafar();
       mundo.tremor = 1;
       mundo.faiscas(40, [x, 0.9, -2.4], '#ffc27a', 15);
       mundo.fumaca(8, [x, 0.6, -2], 0.5, 1.8);

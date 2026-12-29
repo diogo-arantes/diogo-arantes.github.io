@@ -1,7 +1,10 @@
-livre abriu: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
-livre tocou: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
+livre entrou sozinho: ['Giro Vermelho', True, False, True, 'running', True]
 saiu mudo: True
-voltou: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
-escolhida continua: ['Marginal', '', 'Baile no Viaduto', False, True, 'running', 1]
-bloqueado abriu: ['Marginal', '', 'Giro Vermelho', False, False, 'suspended', 1]
-bloqueado tocou: ['Marginal', '', 'Giro Vermelho', False, True, 'running', 1]
+voltou com som: ['Giro Vermelho', True, False, True, 'running', True]
+escolhida continua: ['Baile no Viaduto', True, False, True, 'running', True]
+espera o toque: [True, True, 'Toque para começar', 'suspended']
+não entra sem toque: True
+um toque liga: ['Giro Vermelho', True, False, True, 'running', True] | ainda no menu: menu
+toque durante a carga: ['Giro Vermelho', True, False, True, 'running', True]
+sem a faixa, toca o tema: ['Centro', True, False, True, 'running', True] menu
+música do YouTube escolhida: ['Vídeo de teste', True, False, True, 'running', True]

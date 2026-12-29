@@ -53,7 +53,9 @@ Tudo em `src/`. As músicas ficam em `musicas/`, a montagem em `ferramentas/` e 
 
 ## Música que responde
 
-- Acertos abrem a música (`abrir`), erros a abafam e a afundam por um instante (`abafar`): `som/som.js`.
+- O jogo sempre abre com som. `app/abertura.js` carrega a música e espera o toque para entrar, porque o navegador só libera som depois de um toque.
+- Acertos dão um sopro de brilho na música (`abrir`); só batidas a abafam (`abafar`): `som/som.js`. O andamento e o volume dela nunca mudam, porque é por ela que a mão se guia.
+- O carro só derrapa quando a seta é segurada por mais de 0,2 s (`der`, em `cena/mundo.js`); toque atrasado não vira segunda troca de faixa (`ATRASO`, em `jogo/partida.js`).
 - Se a música acabar antes da chegada, ela para e a estrada corre 30% mais rápido: `ARRANCADA`, em `som/som.js`.
 
 ## Noite e chuva

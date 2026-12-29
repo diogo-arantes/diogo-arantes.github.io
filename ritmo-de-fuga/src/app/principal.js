@@ -3,7 +3,8 @@
  * Garante: é o único que age ao carregar; os outros módulos só declaram e esperam `iniciar`.
  * Nunca: contém lógica.
  */
-import { $, jogo } from './estado.js';
+import { jogo } from './estado.js';
+import { abrir } from './abertura.js';
 import { iniciar as ajustes } from './ajustes.js';
 import { iniciar as audio } from './audio.js';
 import { iniciar as batida } from './batida.js';
@@ -15,7 +16,7 @@ import { iniciar as mandar } from './mandar.js';
 import { iniciar as quadroDeRecordes } from './quadro.js';
 import { iniciar as laco, quadro } from './laco.js';
 import { iniciar as menu, irMenu, vitrine } from './menu.js';
-import { iniciar as musicas } from './musicas.js';
+import { carregarAbertura, iniciar as musicas } from './musicas.js';
 import { iniciar as partida } from './partida.js';
 import { iniciar as voltar } from './voltar.js';
 import { iniciar as youtube } from './youtube.js';
@@ -44,8 +45,8 @@ for (const ligar of [
 ])
   ligar();
 vestir();
-$('carregando').hidden = true;
 irMenu();
 musicas(); // depois do menu pronto: já mostra a música sorteada
 document.fonts?.ready.then(() => jogo.estado === 'menu' && vitrine());
 requestAnimationFrame(quadro);
+abrir(carregarAbertura);

@@ -107,13 +107,6 @@ kbd {
   border-radius: 4px;
 }
 
-#carregando {
-  position: fixed;
-  left: max(4vw, 18px);
-  bottom: 28px;
-  font-weight: 600;
-}
-
 @media (pointer: coarse) {
   .teclado {
     display: none !important;

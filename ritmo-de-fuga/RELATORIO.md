@@ -2,7 +2,7 @@
 
 # Ritmo de Fuga: relatório de implementação
 
-15 de 20 atividades homologadas nos testes, 3 implementadas com pendência declarada, 2 retiradas a pedido. 26 de 26 testes passaram. Aprovação técnica não prova retenção nem viralidade.
+15 de 20 atividades homologadas nos testes, 3 implementadas com pendência declarada, 2 retiradas a pedido. 27 de 27 testes passaram. Aprovação técnica não prova retenção nem viralidade.
 
 ## Atividades
 
@@ -60,9 +60,9 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 
 | Atraso do aparelho | Ajuste que o jogo achou | Precisão aos 30 s | Precisão no fim |
 | --- | --- | --- | --- |
-| 0 ms | 0 ms | 100% | 100% |
-| 90 ms | 92 ms | 95% | 98% |
-| 180 ms | 186 ms | 71% | 89% |
+| 0 ms | 6 ms | 100% | 100% |
+| 90 ms | 93 ms | 95% | 98% |
+| 180 ms | 178 ms | 71% | 89% |
 
 ## Testes
 
@@ -74,24 +74,25 @@ A mão simulada acerta o som, com variação de 20 ms, e o som chega atrasado.
 - Passou: polícia, Passeio, alívio, câmera, metas, recordes, métricas, desafio e WhatsApp
 - Passou: batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone
 - Passou: chuva de 30 s fora do deserto e da neve; cidade e campo anoitecem em um minuto
+- Passou: um toque atrasado não vira duas trocas de faixa
 - Passou: chefes derrubáveis e caixa sem repetição
-- Passou: primeira-fuga    um toque até a corrida, fim, revanche, desafio, métricas (396 s)
-- Passou: toque            celular só com toque, nada fora da tela (163 s)
-- Passou: musica-propria   música da pessoa na Fuga Perfeita e no desafio (106 s)
-- Passou: latencia         sincronia alcança atraso de 0, 90 e 180 ms (271 s)
+- Passou: primeira-fuga    um toque até a corrida, fim, revanche, desafio, métricas (414 s)
+- Passou: toque            celular só com toque, nada fora da tela (161 s)
+- Passou: musica-propria   música da pessoa na Fuga Perfeita e no desafio (114 s)
+- Passou: latencia         sincronia alcança atraso de 0, 90 e 180 ms (276 s)
 - Passou: corrida          campanha: salto do refrão, vibração, captura e recomeço (125 s)
-- Passou: mudo-setas-voo   som, quantidade de setas, voo e pausa (120 s)
-- Passou: carros-menu      troca dos 15 carros (27 s)
-- Passou: personalizar     placa, buzina, rastro e vibração (179 s)
-- Passou: estante          subir, guardar, trocar e remover músicas (67 s)
-- Passou: youtube          YouTube: ritmo achado pelo título em silêncio, sem permissões, oito toques, vídeo nunca à vista (player e catálogo simulados) (97 s)
-- Passou: youtube-reserva  YouTube com rede ruim: reserva antes da largada, soluço ignorado, uma parada só na queda (87 s)
+- Passou: mudo-setas-voo   som, quantidade de setas, voo e pausa (117 s)
+- Passou: carros-menu      troca dos 15 carros (29 s)
+- Passou: personalizar     placa, buzina, rastro e vibração (167 s)
+- Passou: estante          subir, guardar, trocar e remover músicas (79 s)
+- Passou: youtube          YouTube: ritmo achado pelo título em silêncio, sem permissões, oito toques, vídeo nunca à vista (player e catálogo simulados) (103 s)
+- Passou: youtube-reserva  YouTube com rede ruim: reserva antes da largada, soluço ignorado, uma parada só na queda (92 s)
 - Passou: voltar           botão voltar do telefone em cada tela (57 s)
-- Passou: base             músicas separadas, falta de uma faixa, teste do aparelho, sem internet, arrancada final e gestos na música (130 s)
-- Passou: velocidade       velocidade da estrada sem solavanco, nas três escolhas (22 s)
-- Passou: migracao         dados salvos por versões antigas (23 s)
-- Passou: abertura         abre com som em Giro Vermelho; a música escolhida continua (130 s)
-- Passou: novidades        pausa, Passeio sem polícia, última escolha, link, WhatsApp e imagem (193 s)
+- Passou: base             músicas separadas, falta de uma faixa, teste do aparelho, sem internet, arrancada final e gestos na música (129 s)
+- Passou: velocidade       velocidade da estrada sem solavanco, nas três escolhas (23 s)
+- Passou: migracao         dados salvos por versões antigas (28 s)
+- Passou: abertura         abre sempre com som: carrega a música e o toque para entrar o liga; mudo, sem a faixa e com YouTube (136 s)
+- Passou: novidades        pausa, Passeio sem polícia, última escolha, link, WhatsApp e imagem (235 s)
 
 ## Metas para testes com jogadores
 

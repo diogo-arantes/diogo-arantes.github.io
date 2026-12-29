@@ -1,6 +1,6 @@
-largada: [[[13, 'Carregando a música 5', -1.1, 50], [14.8, 'Carregando a música 4', -1.1, 45.1], [15.1, 'Carregando a música 3', -1.1, 45.1], [16, 'Carregando a música 2', -1.1, 45.1], [17, 'Carregando a música 1', -1.1, 45.1], [18, '', -1.09, 45.1]], 'reserva 45 s', 'mudo false', True]
-soluço: {'maior_parada_ms': 60, 'mensagens': 0, 'desvio_ms': 0}
-queda: [['Carregando a música', 'Voltando em 3', 'Voltando em 2', 'Voltando em 1', ''], 'reserva na volta 12.1', 'parado em 1 ponto', 'desvio_ms 3']
+largada: [[[13, 'Carregando a música 5', -1.1, 45], [14.8, 'Carregando a música 4', -1.1, 45.2], [15, 'Carregando a música 3', -1.1, 45.2], [16, 'Carregando a música 2', -1.1, 45.2], [17, 'Carregando a música 1', -1.1, 45.2], [18, '', -1.09, 45.2]], 'reserva 45 s', 'mudo false', True]
+soluço: {'maior_parada_ms': 68, 'mensagens': 0, 'desvio_ms': -4}
+queda: [['Carregando a música', 'Voltando em 3', 'Voltando em 2', 'Voltando em 1', ''], 'reserva na volta 12.1', 'parado em 1 ponto', 'desvio_ms -4']
 pausa segura: True
 voltou: ['jogando', True, True]
 recomeço: ['jogando', True, True, True]

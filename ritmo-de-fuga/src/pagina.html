@@ -15,12 +15,17 @@
     <canvas id="tela" aria-label="Estrada em 3D"></canvas>
     <div id="campo" hidden></div>
 
-    <p id="carregando">Montando a estrada…</p>
+    <section id="splash" aria-label="Abertura">
+      <h1>Ritmo<br />de Fuga</h1>
+      <div class="trilho"><u id="splashB"></u></div>
+      <p id="carregando" role="status">Montando a estrada…</p>
+      <button id="entrar" class="cheio" hidden>Toque para começar</button>
+    </section>
     <script>
       // sem placa de vídeo liberada, o jogo não abre: melhor dizer do que ficar montando a estrada para sempre
       addEventListener('error', () => {
         const e = document.getElementById('carregando');
-        if (!e.hidden)
+        if (!document.getElementById('splash').classList.contains('viva'))
           e.textContent = 'O jogo não abriu neste navegador. Ele precisa de gráficos 3D (WebGL): atualize o navegador ou tente outro.';
       });
     </script>

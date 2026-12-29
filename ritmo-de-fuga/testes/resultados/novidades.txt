@@ -3,7 +3,7 @@ some: [False, False, False, False, False] | Passeio: Começar
 setas: Quase toda batida vira seta. Mais difícil.
 Fuga: Fugir
 corrida: ['serra', False, 0, 'none']
-pausa: ['pausa', 'Passeio pausado', 'Voltar', 'clique volta', 'Space volta', False, 'Enter volta', False, 'outro botão pausa True'] | Versão 15.0.0
+pausa: ['pausa', 'Passeio pausado', 'Voltar', 'clique volta', 'Space volta', False, 'Enter volta', False, 'outro botão pausa True'] | Versão 15.1.0
 ao voltar outro dia: ['serra2', 'p:baile', 2, 'perfeita']
 fim: Passeio completo | Você chegou ao fim da estrada. | sem nota: True | cobre a tela: True
 copiado: Fiz 21.980 pontos no Ritmo de Fuga (Passeio, 68%). | https://hotflame.com.br/ritmo-de-fuga#RF2.d1 | Consegue me passar? | link com 81 letras | modal: Agora envie este link para seu amigo.
