@@ -356,13 +356,13 @@
           minWidth: 200,
           scale: 1,
           scaleMobile: 1,
-          color: 0x4bb08a,
-          color2: 0x7ac8a7,
-          backgroundColor: 0x0f1718,
+          color: 0x3c9b77,
+          color2: 0x91bf97,
+          backgroundColor: 0xf5faf6,
           backgroundAlpha: 0,
           showLines: false,
-          size: 1.8,
-          spacing: 24.0
+          size: 2.0,
+          spacing: 23.0
         }));
       }
       // Dois efeitos WebGL simultâneos podem pesar em celulares de entrada.
@@ -375,12 +375,12 @@
           gyroControls: false,
           minHeight: 200,
           minWidth: 200,
-          baseColor: 0x3f8068,
-          backgroundColor: 0x0f1718,
-          size: 0.72,
-          amplitudeFactor: 0.55,
-          xOffset: 0.18,
-          yOffset: -0.06
+          baseColor: 0x4e9477,
+          backgroundColor: 0x112629,
+          size: 1.10,
+          amplitudeFactor: 1.20,
+          xOffset: 0.35,
+          yOffset: -0.15
         }));
       }
     } catch (error) {
