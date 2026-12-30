@@ -1,17 +1,17 @@
-abriu         ['Som', 'running', 1, False, True]
-1o toque      ['Sem som', 'running', 0, True, True]
-mute          ['Som', 'running', 1, False, True]
-tecla M       ['Sem som', 'running', 0, True, True]
-recarga muda  ['Som', 'running', 1, False, True]
-religou       ['Sem som', 'running', 0, True, True]
-setas         Automático 199
-mais          Mais 208
-ao reabrir    Mais 208
-antes         {'t': 23, 'voos': 2, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
-X +1,5 s      {'t': 24.52, 'voos': 1, 'ar': True, 'alt': 4, 'faixa': 1, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
-pousou        {'t': 28.22, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
-pegou turbo   {'t': 28.22, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 2, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
-botão         {'t': 29.19, 'voos': 0, 'ar': True, 'alt': 4, 'faixa': 2, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
+abriu         ['Som', 'running', 1, False, False]
+1o toque      ['Sem som', 'running', 0, True, False]
+mute          ['Som', 'running', 1, False, False]
+tecla M       ['Sem som', 'running', 0, True, False]
+recarga muda  ['Som', 'running', 1, False, False]
+religou       ['Sem som', 'running', 0, True, False]
+setas         Automático 504
+mais          Maior 660
+ao reabrir    Maior 660
+antes         {'t': 23.01, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 1, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
+X +1,5 s      {'t': 24.52, 'voos': 0, 'ar': True, 'alt': 4, 'faixa': 2, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
+pousou        {'t': 29.27, 'voos': 0, 'ar': False, 'alt': 0, 'faixa': 1, 'batidas': 0, 'botao': '', 'ef': ''}
+pegou turbo   {'t': 53.27, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 0, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
+botão         {'t': 54.25, 'voos': 0, 'ar': True, 'alt': 4, 'faixa': 0, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
 mute na pista [True, 0, 'jogando']
 pausa         ['pausa', 'Sem som']
               [False, 'Som']

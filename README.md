@@ -1,35 +1,45 @@
-# Portfólio pessoal — Diogo Privato Arantes
+# Portfólio — Diogo Privato Arantes
 
-Página estática criada a partir da estrutura da antiga página do curso, com conteúdo completamente novo, navegação leve e layout responsivo.
+Revisão 3 de 30/12/2026. Site estático, responsivo e sem etapa de build.
 
-## Arquivos
-
-- `index.html` — conteúdo, estrutura, cards e detalhes de projetos.
-- `styles.css` — identidade visual, responsividade e animações CSS.
-- `scripts.js` — menu, filtros de projetos, modais, accordion, exemplos de código, animações de entrada, Vanta DOTS/HALO.
-
-## Visualizar
-
-Coloque os três arquivos na mesma pasta e abra com um servidor HTTP. Por exemplo:
+## Como executar
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Acesse `http://localhost:8000/`.
+Abra `http://localhost:8000/` no navegador. Para publicar, envie **todos os arquivos** da pasta `portfolio-diogo/`, incluindo `assets/`, `styles.css`, `scripts.js` e `translations.js`.
 
-## Publicar
+## Principais alterações desta revisão
 
-Salve uma cópia da página antiga e envie **os três arquivos juntos** para a raiz estática do novo site, mantendo os nomes e os caminhos relativos. A publicação pode usar Nginx, S3 + CloudFront ou outra hospedagem estática, sem build e sem Python/venv.
+- Ordem dos dez projetos: **RobustLaw, Trevo, Ritmo de Fuga, Meu Quintal, HotFlame, Hórus, Phoenix, Scraping inteligente, Crypto e Laboratório de ideias**. Petroplus segue documentada na seção da trajetória profissional.
+- Cartões com imagem em uma linha e demais projetos em duas colunas; todos visíveis, sem filtros.
+- Botões externos em nova aba para RobustLaw, Trevo, Ritmo de Fuga, Meu Quintal e HotFlame. Botões `Ver detalhes` abrem os modais na própria página.
+- Texto sobre testes, qualidade e resolução de problemas, descrição dos dashboards e interesses pessoais revisados. Laboratório de ideias inclui vídeos no texto e nas tags.
+- Sem Vanta HALO. Vanta DOTS mais visível e mais rápido no início; permanece em outras seções em intensidade reduzida, com criação/destruição por visibilidade. Há partículas CSS como alternativa quando WebGL/CDN não estiverem disponíveis e respeito ao movimento reduzido do sistema.
+- Cartões se elevam ao passar o mouse. O botão `X` dos modais foi redesenhado para o tema escuro.
+- Traduções da seção inteira em português, inglês e espanhol; opções de idioma, WhatsApp e cópia de e-mail preservados.
 
-O HTML carrega fontes do Google e, para os fundos animados, Three.js + Vanta via CDN. Caso faltem conexões ou o visitante prefira movimento reduzido, os fundos ficam estáticos e o restante continua funcional. O efeito HALO é desativado em telas pequenas para reduzir consumo de recursos.
+## Links configurados
 
-Os exemplos de código no final são ilustrativos e locais, sem leitura de arquivos privados ou dependências do site antigo.
+- WhatsApp: `https://wa.me/5511986408282`
+- RobustLaw: `http://robustlaw.com.br/`
+- Trevo: `https://trevo.eco.br/`
+- Ritmo de Fuga: `https://hotflame.com.br/ritmo-de-fuga/`
+- HotFlame, curso de programação: `https://hotflame.com.br/`
+- **Meu Quintal: `https://meuquintalsabonetes.com.br/` (PROVISÓRIO / NÃO VERIFICADO).** Não foi localizado no histórico um URL fornecido pelo proprietário para essa loja. O endereço anteriormente sugerido `meuquintal.com.br` pertence a uma empresa de eventos, portanto **não foi utilizado**. Antes de publicar, substitua o endereço provisório em `index.html` (botão do cartão) e em `scripts.js` (`projectLinks.quintal`).
 
-## Conteúdo
+## Testes
 
-Dados e textos foram baseados no currículo fornecido e no histórico de projetos descrito pelo usuário. O Trevo aparece de modo resumido, sem atribuir funcionalidades não confirmadas. Projetos em evolução não são apresentados como concluídos.
+Com Playwright Python e Chromium instalados:
 
-## Contato
+```bash
+python3 test_site.py
+python3 test_ajustes_v3.py
+```
 
-Alterar o e-mail e o número de WhatsApp nos respectivos links `mailto:` e `wa.me` do `index.html` quando necessário.
+Os testes incluem a execução offline, sem depender de fontes externas, nas larguras 1440, 820, 390 e 350 pixels. Validam: dez cartões na ordem solicitada, links e abertura em nova aba, cinco imagens, idiomas, modal e botão de fechar, cópia do e-mail, comportamento do hover, animações DOTS com montagens/desmontagens controladas e ausência de erros JavaScript e de overflow horizontal.
+
+## Antes de publicar
+
+Confira o URL real do Meu Quintal e verifique se os dados visíveis nas imagens dos sistemas são fictícios ou autorizados para publicação pública. As imagens do ZIP mantêm os dados presentes nas capturas fornecidas e **não foram anonimizadas**.

@@ -11,7 +11,7 @@ import { abertos } from '../jogo/objetivos.js';
 import { TEXTO_MISSAO } from './textos.js';
 import { ajusteDe, ligarSom, vibrar } from './audio.js';
 import { atualizarCarro, recordeDa } from './corrida.js';
-import { anel, borda, clarao } from './efeitos.js';
+import { anel, borda, clarao, tarjas } from './efeitos.js';
 import { aprender, tipoDe } from './tutorial.js';
 import { dizer, grande, lateral, radio } from './painel.js';
 import { sortearChuva } from '../cena/tempo.js';
@@ -21,6 +21,7 @@ import { terminar } from './fim.js';
 import { zerarMarcos } from '../compartilhar/marcos.js';
 import { tocarBuzina } from './personalizar.js';
 import { afinar, precisaAfinar } from './youtube.js';
+import { calarAmostra } from './amostra.js';
 import { corridaDaPista, corridaPerfeita } from './corrida.js';
 
 let toques = [];
@@ -32,16 +33,15 @@ export function comecar(c, rapido = false) {
     return;
   }
   zerarMarcos();
+  jogo.estado = 'jogando';
+  calarAmostra();
   const mesma = rapido && !atualizarCarro(c) && jogo.montada === c;
   jogo.corrida = jogo.montada = c;
   c.recorde = recordeDa(c);
   c.metas = abertos(G.metas, c.recorde > 0).map(o => ({ ...o, feita: false }));
   clearTimeout(jogo.tarefaFim);
   ligarSom();
-  if (jogo.ouvindo) {
-    jogo.som.parar(0.35);
-    jogo.ouvindo = null;
-  }
+  jogo.som.pararLaco(0.35);
   jogo.musica = c.musica;
   jogo.pista = c.pista;
   jogo.P = new Partida(c.musica, c.pista, c.regua, c.fase, c.carro, reagir);
@@ -89,8 +89,16 @@ export function comecar(c, rapido = false) {
     const b = 60 / jogo.musica.bpm;
     jogo.som.tocar(jogo.musica, mesma || jogo.musica.video ? Math.max(1, b * 2 + 0.1) : Math.max(2.2, b * 4 + 0.15));
   }
-  $('hud').classList.remove('febril', 'dobro', 'voando', 'sumido', 'comchefe');
+  $('hud').classList.remove('febril', 'dobro', 'voando', 'sumido', 'comchefe', 'cena');
+  tarjas(false);
   $('recordeVivo').hidden = true;
+  mostrarZonas();
+}
+/** No toque, as áreas de pular e de abaixar aparecem na largada: são as duas que ninguém adivinha. */
+function mostrarZonas() {
+  if (matchMedia('(pointer: coarse)').matches)
+    for (const e of document.querySelectorAll('#zonas .alto, #zonas .baixo'))
+      e.animate({ opacity: [0, 0.7, 0.7, 0], offset: [0, 0.12, 0.8, 1] }, 4600);
 }
 /** Outra vez a mesma corrida, na hora. */
 export function recomecar() {

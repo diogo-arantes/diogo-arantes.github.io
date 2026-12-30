@@ -6,7 +6,7 @@
     <title>Ritmo de Fuga</title>
     <meta
       name="claude:search"
-      content="Jogo de ritmo e corrida em 3D no navegador, com campanha de dezoito fases. O jogador dirige um carro em fuga e vira, salta, abaixa e derrapa no compasso da música, desvia de tráfego, óleo, obras e viaturas na contramão, junta fichas e compra carros. Litoral, serra, deserto, capital, neve e uma cidade de néon, com luz realista. Também monta a pista a partir de um MP3. Rhythm racing game, lane runner, music game."
+      content="Jogo de ritmo e corrida em 3D no navegador, com campanha de vinte e uma fases. O jogador dirige um carro em fuga e vira, salta, abaixa e derrapa no compasso da música, desvia de tráfego, óleo, obras e viaturas na contramão, junta fichas e compra carros. Litoral, serra, deserto, capital, neve e uma cidade de néon, com luz realista. Também monta a pista a partir de um MP3. Rhythm racing game, lane runner, music game."
     />
     <!--FONTES-->
     <!--ESTILO-->
@@ -17,6 +17,7 @@
 
     <section id="splash" aria-label="Abertura">
       <h1>Ritmo<br />de Fuga</h1>
+      <p id="splashF">Jogue no ritmo das <b>suas músicas preferidas</b></p>
       <div class="trilho"><u id="splashB"></u></div>
       <p id="carregando" role="status">Montando a estrada…</p>
       <button id="entrar" class="cheio" hidden>Toque para começar</button>
@@ -86,15 +87,15 @@
               <div id="estante"></div>
             </div>
             <div class="extras">
-              <button id="subir">Subir arquivo</button><button id="ytNovo">Link do YouTube</button
-              ><button id="conferir">Ajustar batida</button><button id="apagarSua" hidden>Remover da lista</button>
+              <button id="subir">Subir minha MP3</button><button id="ytNovo">Música do YouTube</button
+              ><button id="conferir">Conferir batida</button><button id="apagarSua" hidden>Remover da lista</button>
             </div>
             <p id="aviso" role="status"></p>
           </section>
           <section id="setasS">
-            <h3 id="setasL">Setas</h3>
+            <h3 id="setasL">Intensidade</h3>
             <div id="setas" role="group" aria-labelledby="setasL">
-              <button data-n=".5">Menos</button><button data-n="1">Automático</button><button data-n="2">Mais</button>
+              <button data-n=".5">Menor</button><button data-n="1">Automático</button><button data-n="2">Maior</button>
             </div>
             <p id="setasT"></p>
           </section>
@@ -108,7 +109,7 @@
     </main>
     <section id="yt" hidden aria-label="Música do YouTube" data-p="link">
       <div>
-        <h2 id="ytTit">Link do YouTube</h2>
+        <h2 id="ytTit">Música do YouTube</h2>
         <div id="ytLinha">
           <input
             id="ytLink"
@@ -179,7 +180,10 @@
       <div id="borda"></div>
       <div id="aneis" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div id="tarjas" aria-hidden="true"><i></i><i></i></div>
-      <div id="zonas" aria-hidden="true"><i class="esq"></i><i class="dir"></i><i class="alto"></i><i class="baixo"></i></div>
+      <div id="zonas" aria-hidden="true">
+        <i class="esq"></i><i class="dir"></i><i class="alto"><b>Pular</b></i
+        ><i class="baixo"><b>Abaixar</b></i>
+      </div>
       <div id="rota"></div>
       <div id="retro">
         <div id="espelho"></div>

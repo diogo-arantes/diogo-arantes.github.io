@@ -49,8 +49,8 @@ const ATIVIDADES = [
     'Modo Fuga Perfeita',
     'P0',
     H,
-    'De 72 a 85 s nas onze músicas do jogo. Semente, versão, dificuldade e música formam a configuração.',
-    '`fuga-perfeita.js`: 825 pistas geradas duas vezes, sempre iguais'
+    'De 72 a 90 s nas doze músicas do jogo. Semente, versão, dificuldade e música formam a configuração.',
+    '`fuga-perfeita.js`: 900 pistas geradas duas vezes, sempre iguais'
   ],
   [
     'RF-06',
@@ -81,7 +81,7 @@ const ATIVIDADES = [
     'Polícia',
     'P0',
     H,
-    'De uma a três viaturas, sempre atrás do carro e vistas pelo retrovisor. A sirene cresce conforme chegam. No Passeio não há polícia nem retrovisor.',
+    'De uma a três viaturas, sempre atrás do carro e vistas pelo retrovisor. Ao pegar o carro, duas fecham a frente dele, e os policiais tiram o motorista. No Passeio não há polícia.',
     '`regras-novas.js`, `fuga-perfeita.js`'
   ],
   [
@@ -179,7 +179,11 @@ const MEDICOES = [
   ['Tentar de novo até a contagem', '19 ms (tecla R)', '65 ms (clique, com o teste no meio)'],
   ['Código por quadro, sem placa de vídeo', '0,07 ms', '0,09 ms'],
   ['Baixado antes da primeira tela', '9,6 MB', '1,6 MB, mais 1,7 MB por música tocada'],
-  ['Trânsito que formava beco (108 pistas)', '73 obstáculos', '0']
+  ['Trânsito que formava beco (108 pistas)', '73 obstáculos', '0'],
+  ['MP3 enviada: batidas no lugar certo (30 músicas com gabarito)', '85%', '100%'],
+  ['MP3 enviada: "1" do compasso no lugar certo', '71%', '100%'],
+  ['MP3 enviada: refrões achados / inventados', '21 de 29 / 42', '95% / 2'],
+  ['MP3 enviada: viradas rápidas achadas', '10%', '45%']
 ];
 const METAS = [
   ['Iniciam a primeira partida', '> 80%'],
@@ -194,7 +198,8 @@ const LIMITES = [
   'Sem servidor não há ranking público nem soma das métricas de vários aparelhos. Cada pessoa vê só as suas.',
   'O YouTube foi testado com player e catálogo simulados; a prévia analisada era música de verdade. O catálogo do Deezer respondeu a cinco buscas reais fora do jogo.',
   'A instalação foi testada no Chromium, sem internet. Falta instalar em um Android e em um iPhone.',
-  'As dez músicas prontas foram conferidas por medição, não de ouvido.',
+  'As onze músicas prontas foram conferidas por medição, não de ouvido.',
+  'O gabarito das 30 músicas foi composto por programa, com vários estilos e andamento humano. Em gravações reais, com mixagem mais cheia, o acerto pode ser menor.',
   'Os recordes antigos continuam valendo, mas agora combos pagam bônus, então ficou um pouco mais fácil passá-los.',
   'O brief cita um HTML original que não veio anexado. A base foi a versão do jogo publicada no mesmo dia.'
 ];

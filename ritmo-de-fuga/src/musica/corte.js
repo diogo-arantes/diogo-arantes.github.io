@@ -9,6 +9,12 @@ import { atrasoDoArquivo, pronta } from './prontas.js';
 
 /** Compassos [de, ate) de cada pronta que passa de 90 s; as outras já nascem curtas. Fica com abertura, estrofe, primeiro refrão, subida e refrão final. @type {Record<string, [number, number][]>} */
 const COMPASSOS = {
+  no_brakes: [
+    [0, 8],
+    [19, 40],
+    [82, 92],
+    [105, 112]
+  ],
   retrovisor: [
     [0, 24],
     [32, 54]
@@ -31,6 +37,8 @@ const COMPASSOS = {
     [34, 57]
   ]
 };
+/** O laço das telas de menu: trecho da música em compassos [de, ate), quanto dura e quanto o arquivo tem a mais de cada lado. */
+export const LACO = { faixa: 'no_brakes', compassos: [26, 38], segundos: 22.8312, sobra: 0.15 };
 export const CURTA = 60;
 export const LONGA = 90;
 const ALVO = 75;
@@ -106,15 +114,26 @@ const emendar = (audio, fatias, duracao, atraso, sai = 0) => {
   return saida;
 };
 
+/** Grade do laço do menu repetida `vezes`: faz a cena de fundo andar no ritmo do que está tocando. @param {Grade} grade @param {number} vezes @returns {Musica} */
+export const doLaco = (grade, vezes) => {
+  const m = pronta(LACO.faixa, grade, null),
+    [de, ate] = LACO.compassos.map(k => m.compassos[k].t);
+  return fatiar(
+    m,
+    Array.from({ length: vezes }, (_, i) => ({ de, ate, em: i * (ate - de) })),
+    vezes * (ate - de)
+  );
+};
+
 /** Corte de uma música pronta. @param {string} id @param {Grade} grade @param {AudioBuffer|null} audio @returns {Musica} */
 export const cortarPronta = (id, grade, audio) => {
   const base = pronta(id, grade, null),
-    dur = 240 / grade.bpm,
+    linha = k => base.compassos[k].t,
     /** @type {Fatia[]} */ fatias = [];
   let em = 0;
   for (const [a, b] of COMPASSOS[id] || [[0, grade.compassos.length]]) {
-    const de = a ? grade.ini + a * dur : 0,
-      ate = b >= grade.compassos.length ? grade.duracao : grade.ini + b * dur;
+    const de = a ? linha(a) : 0,
+      ate = b >= grade.compassos.length ? grade.duracao : linha(b);
     fatias.push({ de, ate, em });
     em += ate - de;
   }

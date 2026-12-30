@@ -30,7 +30,8 @@ const PLANOS = {
  * @param {any} c THREE.PerspectiveCamera @param {any} mundo estado visual (ver mundo.js) @param {number} t @param {any} p Partida @param {number} pulso 0 a 1 na batida @param {{garagem?:boolean, menu?:boolean}} o
  */
 export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
-  const { w, h, recuo, recuoLado, x, vx, giro, tremor, embalo, febre, tensao, soco, calmo, cine, momentoAtual } = mundo;
+  const { w, h, recuo, recuoLado, x, vx, giro, tremor, embalo, febre, tensao, soco, calmo, cine, momentoAtual, adiante, dobraCurva } =
+    mundo;
   const pe = w / h,
     retr = Math.max(0, 1 - pe),
     tr = calmo ? 0 : tremor ** 2;
@@ -61,7 +62,6 @@ export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
   const sub = p.subida,
     y = p.altura,
     bx = p.rebaixo,
-    preso = p.acabou && !p.fugiu,
     vel = Math.max(0, embalo - 0.35) * 0.9 + Math.max(0, 1 - (t - p.tTurbo) / 0.9) * 0.7 + sub * 0.5,
     alto = p.emVoo ? y : 0,
     yc = y - alto,
@@ -72,21 +72,14 @@ export function posicionar(c, mundo, t, p, pulso, { garagem, menu }) {
     (calmo ? 0 : embalo * 11 + pulso * (0.4 + febre * 1.1) + soco ** 2 * 19 - tensao * 5 + febre * 3 + sub * 7) +
     (m ? m.fov * cine : 0);
   let px = x * (0.62 + sub * 0.28) + Math.sin(t * 91) * tr * 0.4 + (m ? m.x * cine * Math.min(1, pe) : 0),
-    py =
-      3.15 +
-      retr * (1.3 - sub) +
-      yc * 0.25 +
-      alto * 0.69 -
-      bx * 0.55 +
-      Math.sin(t * 77) * tr * 0.32 +
-      (preso ? 1.3 : 0) +
-      (m ? m.y * cine : 0),
+    py = 3.15 + retr * (1.3 - sub) + yc * 0.25 + alto * 0.69 - bx * 0.55 + Math.sin(t * 77) * tr * 0.32 + (m ? m.y * cine : 0),
     pz = 7.3 + retr * (1.3 + sub * 1.6) - embalo * 0.6 - tensao * 0.3 + (p.dPulo > 0.6 ? yc * 0.55 : 0) + (m ? m.z * cine : 0),
-    ox = x * (0.72 + sub * 0.2) + (calmo ? 0 : vx * 0.01),
-    oy = 1.2 + yc * 0.2 + alto * 0.46 - bx * 0.1 + (m ? m.olha * cine : 0),
+    // acompanha a estrada uns 34 m à frente: na curva olha para dentro dela, na ladeira para cima ou para baixo
+    ox = x * (0.72 + sub * 0.2) + (calmo ? 0 : vx * 0.01) + adiante[0] * 12,
+    oy = 1.2 + yc * 0.2 + alto * 0.46 - bx * 0.1 + (m ? m.olha * cine : 0) + adiante[1] * 11,
     oz = -11;
   c.position.set(px, py, pz);
   c.lookAt(ox, oy, oz);
-  if (!calmo) c.rotateZ(-vx * 0.0022 - giro * 0.06);
+  if (!calmo) c.rotateZ(-vx * 0.0022 - giro * 0.06 - dobraCurva * 6);
   return vel;
 }

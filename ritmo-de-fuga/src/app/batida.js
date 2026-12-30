@@ -5,6 +5,7 @@
  */
 import { $, jogo } from './estado.js';
 import { afinar } from './youtube.js';
+import { calarAmostra } from './amostra.js';
 import { adotar, esquecer, trocarMusica } from './musicas.js';
 import { desenharMenu, irMenu, vitrine } from './menu.js';
 import { ligarSom } from './audio.js';
@@ -12,6 +13,7 @@ import { ligarSom } from './audio.js';
 const bpmDe = b => (60 * (b.length - 1)) / (b[b.length - 1] - b[0]);
 /** Abre a conferência: toca a música com um clique em cada batida encontrada. */
 function conferir() {
+  calarAmostra();
   if (jogo.guardada?.video) {
     afinar(irMenu);
     return;
@@ -29,8 +31,8 @@ function conferir() {
 }
 function ouvirDe(t) {
   if (!jogo.ed) return;
-  jogo.ouvindo = null;
-  ligarSom().tocar(jogo.ed.musica, 0.12, t);
+  ligarSom().pararLaco(0.1);
+  jogo.som.tocar(jogo.ed.musica, 0.12, t);
   jogo.ed.tocando = true;
   if ($('bClique').checked) jogo.som.guiar(jogo.ed.batidas);
   $('bTocar').textContent = 'Parar';
@@ -64,8 +66,8 @@ function mudarGrade(b, texto) {
     (f > 0.8
       ? 'Batida encontrada com firmeza. Ouça: o clique deve cair junto com a música, e o mais agudo no 1 do compasso, onde sempre há curva.'
       : f > 0.55
-        ? 'Batida encontrada, mas confira de ouvido: o clique deve cair junto com a música.'
-        : 'Esta música tem batida pouco marcada. Confira de ouvido e marque o ritmo se precisar.');
+        ? 'Batida encontrada. Ouça: o clique deve cair junto com a música.'
+        : 'Ouça: o clique deve cair junto com a música.');
   if (jogo.ed.tocando && $('bClique').checked) jogo.som.guiar(b);
 }
 export function marcar(ts) {

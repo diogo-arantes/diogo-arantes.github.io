@@ -6,6 +6,7 @@
 import { $, G, jogo, mundo, num } from './estado.js';
 import { RADIO } from './textos.js';
 import { ITENS } from '../jogo/catalogo.js';
+import { NITRO } from '../jogo/partida.js';
 import { clarao, tarjas } from './efeitos.js';
 import { ensinar, novato } from './tutorial.js';
 import { andamento } from '../jogo/objetivos.js';
@@ -214,9 +215,9 @@ export function atualizarPainel(t) {
   }
   desenharMeta(t);
   compararDesafio(t);
-  tarjas(mundo.cine > 0.25);
+  tarjas(jogo.P.acabou || mundo.cine > 0.25);
   esticar(barras.viatura, jogo.P.distancia / 100);
-  esticar(barras.tanque, jogo.P.emNitro ? 1 - (t - jogo.P.tNitro) / 5 : jogo.P.nitro / 100);
+  esticar(barras.tanque, jogo.P.emNitro ? 1 - (t - jogo.P.tNitro) / NITRO : jogo.P.nitro / 100);
   {
     const n = jogo.P.voos,
       u = jogo.P.emVoo ? (jogo.P.pouso - t) / (jogo.P.pouso - jogo.P.tVoo) : 0,

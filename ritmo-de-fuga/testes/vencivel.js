@@ -67,5 +67,13 @@ console.log('pistas com problema:', ruins);
 for (const F of RF.FASES) {
   const m = RF.compor(F.id, F.receita),
     p = RF.gerarPista(m, F, 'fuga');
-  console.log(F.nome, 'túnel', p.tunel && p.tunel.map(v => v.toFixed(1)).join('-'), 'turbos', p.turbos.length, 'radares', p.radares.length);
+  console.log(
+    F.nome,
+    'túneis',
+    p.tuneis.map(v => v.map(x => x.toFixed(1)).join('-')).join(' '),
+    'turbos',
+    p.turbos.length,
+    'radares',
+    p.radares.length
+  );
 }

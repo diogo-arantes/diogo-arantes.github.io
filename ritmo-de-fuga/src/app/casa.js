@@ -54,7 +54,7 @@ export async function jogarFuga(d = null) {
 async function jogarUltima() {
   if (jogo.desafio || G.rota === 'perfeita') return jogarFuga(jogo.desafio);
   ligarSom();
-  for (let i = 0; i < 25 && $('fugir').disabled; i++) await new Promise(r => setTimeout(r, 100)); // a música ainda está chegando
+  for (let i = 0; i < 120 && $('fugir').disabled; i++) await new Promise(r => setTimeout(r, 100)); // a música ainda está chegando
   if (jogo.estado === 'menu') comecar(corridaDaPista());
 }
 /** O que o Enter faz: a ação principal da tela aberta. */

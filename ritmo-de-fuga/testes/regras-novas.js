@@ -295,6 +295,57 @@ const correr = (corrida, desvio, falha) => {
   }
   certo('outro andamento é recusado', RF.encaixar(dedos(0.5, 0.01), marca) === null);
   certo('toques tortos são recusados', RF.encaixar(dedos(0.4, 0.19), marca) === null);
+  certo('versão 4% mais rápida é recusada', RF.encaixar(dedos(0.384, 0.015), marca) === null);
+  // no limite de quinze toques sempre sai uma grade, e a pessoa não é chamada de novo
+  const erro = (m, passo) => {
+    const d = (m.inicio - 12.3) / passo;
+    return Math.abs(d - Math.round(d)) * passo;
+  };
+  let pior = 0;
+  for (let i = 0; i < 200; i++) pior = Math.max(pior, erro(RF.marcaDosToques(dedos(0.4, 0.07, 15), marca), 0.4));
+  certo('quinze toques trêmulos: a fase ainda sai certa', pior < 0.05, pior);
+  const m2 = RF.marcaDosToques(dedos(0.384, 0.02, 15), marca);
+  certo('outra versão: vale o andamento da pessoa', Math.abs(m2.batida / 0.384 - 1) < 0.006, m2.bpm);
+  const m3 = RF.marcaDosToques(dedos(60 / 117, 0.03, 15), null);
+  certo('quinze toques acham o andamento de uma desconhecida', Math.abs(m3.bpm - 117) < 0.8, m3.bpm);
+  const falho = dedos(0.5, 0.02, 15).map((t, i) => t + (i === 6 ? 0.19 : 0) + (i > 9 ? 0.5 : 0));
+  const m4 = RF.marcaDosToques(falho, null);
+  certo('um toque errado e um esquecido não estragam', Math.abs(m4.batida - 0.5) < 0.006 && erro(m4, 0.5) < 0.03, m4.batida);
+  const parou = [...dedos(0.5, 0.02, 5), ...dedos(0.5, 0.02, 10).map(t => t + 9.27)],
+    m5 = RF.marcaDosToques(parou, null);
+  certo('quem para no meio e volta ainda sai com a grade certa', Math.abs(m5.batida - 0.5) < 0.01, m5.batida);
+  for (const ruim of [[1], [1, 1.2], Array.from({ length: 15 }, () => 5 + r() * 9).sort((a, b) => a - b)]) {
+    const m = RF.marcaDosToques(ruim, null);
+    certo(
+      'toques sem nexo ainda dão uma grade usável',
+      m.batida > 0.15 && Number.isFinite(m.inicio) && RF.marcada('x', m, 90, 'v').compassos.length > 4
+    );
+  }
+}
+// traçado: curvas, ladeiras e túneis em todas as regiões
+{
+  const quantos = {};
+  let tranco = 0,
+    igual = true,
+    curvaMax = 0;
+  for (const F of RF.FASES) {
+    const m = RF.compor(F.id, F.receita),
+      a = RF.gerarPista(m, F, 'fuga'),
+      b = RF.gerarPista(m, F, 'fuga');
+    quantos[F.regiao] = (quantos[F.regiao] || 0) + a.tuneis.length;
+    igual &&= a.curva.every((v, i) => v === b.curva[i]) && String(a.tuneis) === String(b.tuneis);
+    for (let i = 1; i < a.curva.length; i++) {
+      tranco = Math.max(tranco, Math.abs(a.curva[i] - a.curva[i - 1]));
+      curvaMax = Math.max(curvaMax, Math.abs(a.curva[i]));
+    }
+  }
+  certo(
+    'deserto sem túnel, e todas as outras regiões com pelo menos um',
+    Object.entries(quantos).every(([r, n]) => (r === 'deserto' ? !n : n > 0)),
+    JSON.stringify(quantos)
+  );
+  certo('a mesma música dá sempre a mesma estrada', igual);
+  certo('curvas sem tranco', tranco < 0.0004 && curvaMax > 0.002, `${tranco.toFixed(5)} ${curvaMax.toFixed(4)}`);
 }
 // estrada: as setas chegam num passo parecido, mesmo ligando e desligando o nitro no refrão
 for (const [nome, fator] of Object.entries(ESCOLHAS)) {

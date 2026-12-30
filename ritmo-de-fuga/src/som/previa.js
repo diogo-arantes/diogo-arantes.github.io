@@ -3,7 +3,7 @@
  * Garante: não pede permissão nenhuma, não toca nada e não guarda o áudio; devolve null quando não tem certeza de que é a mesma música.
  * Nunca: sabe em que instante do vídeo cai a primeira batida — isso vem dos toques da pessoa (ver musica/marcada.js).
  */
-import { NITIDA, acharMarca } from '../musica/trechos.js';
+import { ouvir } from '../musica/ouvir.js';
 
 const CATALOGO = 'https://api.deezer.com';
 /** Milissegundos de paciência com a rede em cada passo. */ const PACIENCIA = 7000;
@@ -78,21 +78,31 @@ export const mesmaFaixa = (lista, titulo, canal, duracao) => {
   }
   return melhor;
 };
-/** Um canal só, para a análise. @param {AudioBuffer} a @param {number} de @param {number} seg @returns {any} */
-const pedaco = (a, de, seg) => {
-  const fs = a.sampleRate,
-    i = Math.round(de * fs),
-    x = a.getChannelData(0).slice(i, i + Math.round(seg * fs));
-  return { numberOfChannels: 1, sampleRate: fs, length: x.length, duration: x.length / fs, getChannelData: () => x };
+/** Força média de cada semicolcheia do compasso, de 0 a 1. @param {Compasso[]} compassos */
+const desenho = compassos => {
+  const v = Array(16).fill(0);
+  for (const c of compassos) for (const g of c.golpes) v[g.passo] += g.forca / compassos.length;
+  const topo = Math.max(...v) || 1;
+  return v.map((y, i) => {
+    const f = (0.95 * y) / topo;
+    return i ? (f < 0.28 ? 0 : +f.toFixed(2)) : Math.max(0.8, +f.toFixed(2));
+  });
 };
-/** Andamento e desenho rítmico de uma prévia já decodificada, ou null se a batida não for firme. @param {AudioBuffer} a @returns {Marca|null} */
+/**
+ * Andamento e desenho rítmico de uma prévia já decodificada, ou null se a batida não for firme e constante.
+ * @param {import('../musica/espectro.js').Audio} a
+ *
+ * @typedef {{inicio:number, batida:number, bpm:number, padrao?:number[]}} Marca  segundos da música; padrao = força média de cada semicolcheia do compasso, 0 a 1.
+ * @returns {Marca|null}
+ */
 export const ritmoDa = a => {
-  const d = a.duration,
-    r = acharMarca({ em: 0, audio: pedaco(a, 0, d) }, [
-      { em: 0, audio: pedaco(a, 0, 8) },
-      { em: d - 8, audio: pedaco(a, d - 8, 8) }
-    ]);
-  return r.nitidez[0] >= NITIDA && r.escorrega < 0.03 ? r.marca : null;
+  const e = ouvir(a, 6);
+  if (!e.constante || e.nitidez < 0.8) return null;
+  const v = e.batidas,
+    b = (v[v.length - 1] - v[0]) / (v.length - 1),
+    inteiro = Math.round(60 / b),
+    batida = Math.abs(60 / b - inteiro) < 0.2 ? 60 / inteiro : b; // música gravada com metrônomo tem bpm inteiro
+  return { inicio: v[0], batida, bpm: +(60 / batida).toFixed(2), padrao: desenho(e.montar(v, '').compassos) };
 };
 /**
  * @param {string} titulo @param {string} canal @param {number} duracao do vídeo, em segundos @param {(parte:number)=>void} aoAndar 0 a 1

@@ -59,21 +59,19 @@ export function quadro(agora) {
   if (jogo.estado === 'fim') return; // o resultado cobre a tela inteira: nada a desenhar
   if (jogo.estado === 'menu' || jogo.estado === 'garagem' || jogo.estado === 'calibra' || jogo.estado === 'batida') {
     if (jogo.estado === 'batida') desenharOnda();
-    if (jogo.ouvindo && !jogo.aoFundo) jogo.tLivre = Math.max(jogo.tLivre, jogo.som.tempo());
+    const noTema = !!jogo.som?.noLaco;
+    if (noTema) jogo.tLivre = Math.max(jogo.tLivre, jogo.som.tempoDoLaco() - jogo.noTema);
     else jogo.tLivre += dt;
-    if (jogo.tLivre > jogo.musica.duracao - 4) {
-      jogo.ouvindo = null;
-      vitrine();
-    }
+    if (jogo.tLivre > jogo.P.musica.duracao - 4) vitrine();
     jogo.bot(jogo.tLivre);
     jogo.P.atualizar(jogo.tLivre);
-    if (jogo.ouvindo) jogo.som.bandas(mundo.bandas);
+    if (noTema) jogo.som.bandas(mundo.bandas);
     else pulsar(mundo.bandas, jogo.P.t);
     mundo.quadroEm(jogo.tLivre, dt, jogo.P, jogo.estado === 'garagem' ? { garagem: true } : { menu: true });
   } else {
     let t;
     if (jogo.P.acabou) {
-      jogo.ritmoLivre = jogo.P.fugiu ? mundo.final.ritmo : Math.max(0, jogo.ritmoLivre - dt * 0.75);
+      jogo.ritmoLivre = jogo.P.fugiu ? mundo.final.ritmo : Math.max(0, jogo.ritmoLivre - dt * 0.72);
       jogo.tLivre += dt * jogo.ritmoLivre;
       t = jogo.tLivre;
     } else {

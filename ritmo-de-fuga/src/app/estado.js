@@ -168,12 +168,12 @@ export const jogo = {
   guardada: null,
   /** música que saiu no sorteio, e a próxima, já carregada: 'fase' ou 'p:ID' */
   sorteada: 'fase',
+  /** música tocando nas Configurações: '' = nenhuma, 'espera' = pedida, 'toca' = soando @type {''|'espera'|'toca'} */ amostra: '',
   /** pula a cena do fim; null fora dela @type {(()=>void)|null} */
   pularFim: null,
   proxima: '',
   /** o que toca no menu (áudio ou id da composição); null = silêncio, e a vitrine anda em `tLivre` */
-  ouvindo: null,
-  /** o que toca no menu não é a música escolhida (caso do YouTube) */ aoFundo: false,
+  /** diferença entre o relógio do tema e o da cena de fundo */ noTema: 0,
 
   // corrida
   /** o que está sendo corrido ou acabou de ser (ver corrida.js) @type {Corrida|null} */

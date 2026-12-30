@@ -4,8 +4,8 @@
  * Nunca: contém código que roda.
  *
  * @typedef {(r:()=>number, g:number)=>number[]} Poe  recebe um sorteio próprio e o número da cópia; devolve [x, y, giroY, escala, escalaY, escalaZ].
- * @typedef {{liso?:1, desl?:number, alcance?:number, voa?:1, gira?:1, zona?:[number,number], comprido?:number, seme?:number, luz?:(x:number, S:number)=>number[]}} Extra
- *   liso = sem sorteio de posição ao longo da pista; desl e alcance em metros; comprido = metros que a peça avança além da posição; voa = plana em círculos; luz = [x, y, S, r, g, b, tamanho].
+ * @typedef {{liso?:1, desl?:number, alcance?:number, voa?:1, gira?:1, tunel?:[number,number], longe?:1, comprido?:number, seme?:number, luz?:(x:number, S:number)=>number[]}} Extra
+ *   liso = sem sorteio de posição ao longo da pista; desl e alcance em metros; comprido = metros que a peça avança além da posição; voa = plana em círculos; tunel = só existe dentro dos túneis, com estas folgas nas pontas; longe = fica atrás dos morros, então não some perto deles; luz = [x, y, S, r, g, b, tamanho].
  * @typedef {{
  *   camada:(pecas:any[][], passo:number, poe:Poe, extra?:Extra)=>void,
  *   solido:any, liso:any, janelas:any,

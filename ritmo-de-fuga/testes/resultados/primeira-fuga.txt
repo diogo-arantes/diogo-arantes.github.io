@@ -1,17 +1,17 @@
-até poder jogar: 29.9 s
-toque -> corrida: 0.5 s ['Fuga Perfeita', 'passeio', 'Giro Vermelho', 73.76327586206897]
+até poder jogar: 32.5 s
+toque -> corrida: 0.5 s ['Fuga Perfeita', 'passeio', 'No Brakes', 87.16210000000001]
 painel no começo: rota placar veloz pausar dica | dica: ← → Vire para o lado da seta quando as hastes fecharem
-fim: Passeio completo |  | Você chegou ao fim da estrada. |  | 149.471pontos | 100%de acerto médio nas batidas | Sua primeira marca nesta configuração | DE NOVO R | Subir para Fuga | Compartilhar | Voltar | Caixa surpresa | Toque para abrir |  | Comum 68%, rara 29%, lendária 3%. Uma em cada quatro traz fichas. |  | Próxima meta: Chegue a 100 de combo 73/100 |  | Use o nitro uma vez · +50 fichas | Use o nitro 3 vezes · +120 fichas | Passe raspando por 15 obstáculos · +80 fichas | Passe raspando por 40 obstáculos · +180 fichas | e mais 9 metas · +1570 fichas | Nível 2: Placa Cereja | Nível 3: 150 fichas | Nível 4: Rastro Fogo | 73 | Maior combo | 73 | Perfeitos seguidos | 5/5 | Sequências | 41 | Raspões | +2.346 | Fichas | Perfeito 73 | Bom 0 | Fora do tempo 0 | Errou 0 |  | Pé na tábua, nível 4 · +650 de experiência · próximo prêmio: Buzina Charanga |  | Posso contar neste aparelho quantas corridas você começa e termina? Nada é enviado, e dá para ver e apagar em Ajustes. |  | PodeNão
-foco: deNovo | salvo: [650, ['combo15', 'combo30', 'combo60', 'cinco5', 'cinco10', 'cinco20', 'precisao80', 'precisao90', 'precisao95', 'nitro1', 'nitro3', 'raspao15', 'raspao40'], ['fp13:giro/passeio'], 1, 2496]
-métricas gravadas: {"passos":{"abriu":1,"comecou":1,"tutorial":1,"terminou":1,"fugiu":1},"dias":["2026-12-29"],"primeiraEm":35}
-desafio: Fiz 149.471 pontos no Ritmo de Fuga (Passeio, 100%). / https://hotflame.com.br/ritmo-de-fuga#RF2.d190111.1vz9lbo-37bz-2s-2 ... 187 letras | Quem abrir o link corre exatamente a mesma pista que você.
-tentar de novo: 79 ms ['jogando', 149471]
-segunda: Passeio completo | Seu recorde: 149.471 · esta foi sua 2ª melhor | foi pego em 73.7 | quadro [2]
+fim: Passeio completo |  | Você chegou ao fim da estrada. |  | 241.562pontos | 100%de acerto médio nas batidas | Sua primeira marca nesta configuração | DE NOVO R | Subir para Fuga | Compartilhar | Voltar | Caixa surpresa | Toque para abrir |  | Comum 68%, rara 29%, lendária 3%. Uma em cada quatro traz fichas. |  | Próxima meta: Chegue a 100 de combo 95/100 |  | Use o nitro uma vez · +50 fichas | Use o nitro 3 vezes · +120 fichas | Passe raspando por 15 obstáculos · +80 fichas | Passe raspando por 40 obstáculos · +180 fichas | e mais 9 metas · +1570 fichas | Nível 2: Placa Cereja | Nível 3: 150 fichas | Nível 4: Rastro Fogo | 95 | Maior combo | 95 | Perfeitos seguidos | 15/15 | Sequências | 45 | Raspões | +2.286 | Fichas | Perfeito 95 | Bom 0 | Fora do tempo 0 | Errou 0 |  | Pé na tábua, nível 4 · +650 de experiência · próximo prêmio: Buzina Charanga |  | Posso contar neste aparelho quantas corridas você começa e termina? Nada é enviado, e dá para ver e apagar em Ajustes. |  | PodeNão
+foco: deNovo | salvo: [650, ['combo15', 'combo30', 'combo60', 'cinco5', 'cinco10', 'cinco20', 'precisao80', 'precisao90', 'precisao95', 'nitro1', 'nitro3', 'raspao15', 'raspao40'], ['fp14:no_brakes/passeio'], 1, 2436]
+métricas gravadas: {"passos":{"abriu":1,"comecou":1,"tutorial":1,"terminou":1,"fugiu":1},"dias":["2026-12-30"],"primeiraEm":46}
+desafio: Fiz 241.562 pontos no Ritmo de Fuga (Passeio, 100%). / https://hotflame.com.br/ritmo-de-fuga#RF2.eb90111.y9x45v-56e2-2s-2n ... 192 letras | Quem abrir o link corre exatamente a mesma pista que você.
+tentar de novo: 88 ms ['jogando', 241562]
+segunda: Passeio completo | Seu recorde: 241.562 · esta foi sua 2ª melhor | foi pego em 87.1 | quadro [2]
 menu: menu True
 código ruim: Este código não é válido. Copie de novo a mensagem inteira que você recebeu.
-convite: Ana bxb desafiou você: 149.471 pontos | Passeio, 100% de precisão, combo 73. | Dispensar | ACEITAR DESAFIO
-ao vivo: +5 à frente
-duelo: Faltaram 854 pontos para passar Ana bxb. | pontos 149471 148617 | sem permissão, métricas gravadas: None
+convite: Ana bxb desafiou você: 241.562 pontos | Passeio, 100% de precisão, combo 95. | Dispensar | ACEITAR DESAFIO
+ao vivo: +44 à frente
+duelo: Você passou Ana bxb por 2.009 pontos. | pontos 241562 243571 | sem permissão, métricas gravadas: None
 pelo endereço: True | endereço limpo: True
 endereço estragado: True False
 pedidos para fora: [] | erros: 0

@@ -1,17 +1,19 @@
 /*
- * YOUTUBE — música por link: acha o ritmo em silêncio e, na primeira corrida, pede uns toques para saber onde cai a batida.
- * Garante: o som vem sempre do player oficial; nada é baixado do vídeo nem gravado; nenhuma permissão é pedida; os toques são pedidos uma vez por música.
+ * YOUTUBE — música por link: acha o ritmo em silêncio e, logo em seguida, pede uns toques para saber onde cai a batida.
+ * Garante: o som vem sempre do player oficial; nada é baixado do vídeo nem gravado; nenhuma permissão é pedida; os toques são pedidos uma vez por música, no máximo `TOQUES[1]`, e nunca são recusados.
+ * O navegador não deixa a página ouvir o vídeo: por isso o andamento vem de uma prévia da música, e o lugar da batida, da pessoa.
  * Nunca: mostra o player. Enquanto o ritmo é procurado, nada toca.
  */
 import { $, G, filme, jogo, salvar } from './estado.js';
 import { CABEM, adotar, esquecer, usaSua } from './musicas.js';
 import { acharRitmo } from '../som/previa.js';
-import { doToque, encaixar } from '../musica/marcada.js';
+import { encaixar, marcaDosToques } from '../musica/marcada.js';
 import { idDoVideo } from '../som/video.js';
 import { irMenu } from './menu.js';
+import { calarAmostra } from './amostra.js';
 import { ligarSom } from './audio.js';
 
-/** Toques pedidos quando o andamento já é conhecido, e quando não é. */ const TOQUES = [8, 24];
+/** Toques pedidos quando o andamento já é conhecido, e quando não é. */ const TOQUES = [8, 15];
 
 /** @param {Guardada} r */ export function usarVideo(r) {
   jogo.guardada = r;
@@ -22,7 +24,7 @@ import { ligarSom } from './audio.js';
 /** Deixa o vídeo da música escolhida baixado e parado no começo, para a próxima largada; falhas ficam para quando a corrida começar. */
 export function esquentarVideo() {
   const id = usaSua() && jogo.guardada?.video;
-  if (id)
+  if (id && !jogo.amostra)
     filme
       .aquecer(
         id,
@@ -44,6 +46,7 @@ export function falhaVideo(texto) {
     } else dizerVideo(texto);
     return;
   }
+  if (jogo.amostra) return calarAmostra(texto);
   if (jogo.musica?.video && (jogo.estado === 'jogando' || jogo.estado === 'pausa' || jogo.estado === 'volta')) {
     irMenu();
     $('aviso').textContent = texto;
@@ -52,21 +55,20 @@ export function falhaVideo(texto) {
 /** O que a tela mostra: o campo do link, a procura do ritmo ou os toques. @param {'link'|'procurando'|'toques'} p */
 function passo(p) {
   $('yt').dataset.p = p;
-  $('ytTit').textContent = p === 'toques' ? 'Entre no ritmo' : 'Link do YouTube';
+  $('ytTit').textContent = p === 'toques' ? 'Toque no ritmo' : 'Música do YouTube';
   $('ytLinha').hidden = p === 'toques';
   $('ytOuvindo').hidden = p !== 'procurando';
   $('ytPasso').hidden = $('ytZerar').hidden = $('ytPular').hidden = p !== 'toques';
 }
 export function abrirVideo() {
-  jogo.som?.parar(0.2);
-  jogo.ouvindo = null;
+  calarAmostra();
   jogo.estado = 'video';
   jogo.vd = null;
   $('menu').hidden = true;
   $('yt').hidden = false;
   $('ytLink').value = '';
   passo('link');
-  dizerVideo('Cole o link de uma música. O jogo acha o ritmo sozinho, em silêncio.');
+  dizerVideo('Cole o link de uma música.');
   $('ytLink').focus();
   filme.preparar().catch(e => jogo.estado === 'video' && !jogo.vd && dizerVideo(e.message));
 }
@@ -92,6 +94,7 @@ export async function carregarVideo() {
     G.musica = ja.id;
     usarVideo(ja);
     $('aviso').textContent = 'Você já tinha essa música.';
+    if (precisaAfinar()) afinar(irMenu);
     return;
   }
   const vd = (jogo.vd = { id, toques: [], meta: 0, r: null, tocando: false, depois: null }),
@@ -113,7 +116,7 @@ export async function carregarVideo() {
     const titulo = filme.titulo,
       marca = await acharRitmo(titulo, filme.canal, d, v => valendo() && barra(0.1 + 0.9 * v));
     if (!valendo()) return;
-    guardarVideo(id, titulo, d, marca);
+    marcarNova(id, titulo, d, marca);
   } catch (e) {
     if (!valendo()) return;
     jogo.vd = null;
@@ -123,8 +126,9 @@ export async function carregarVideo() {
     $('ytAbrir').disabled = false;
   }
 }
-/** Põe o vídeo na estante e volta ao menu com ele escolhido. @param {string} id @param {string} titulo @param {number} duracao @param {Marca|null} marca */
-function guardarVideo(id, titulo, duracao, marca) {
+/** Com o ritmo procurado, colhe os toques e só então põe a música na estante; quem desiste não fica com ela pela metade.
+ *  @param {string} id @param {string} titulo @param {number} duracao @param {Marca|null} marca */
+function marcarNova(id, titulo, duracao, marca) {
   /** @type {Guardada} */ const r = {
     id: 'v' + id,
     densidade: 1,
@@ -137,18 +141,15 @@ function guardarVideo(id, titulo, duracao, marca) {
     duracao,
     ajuste: 0
   };
-  jogo.estante.unshift(r);
-  if (jogo.estante.length > CABEM) esquecer(jogo.estante[jogo.estante.length - 1].id);
-  G.musica = r.id;
-  jogo.vd = null;
-  $('yt').hidden = true;
-  jogo.guardada = r;
-  irMenu();
-  usarVideo(r);
-  const n = TOQUES[marca ? 0 : 1];
-  $('aviso').textContent = marca
-    ? `Ritmo encontrado: ${bpm(r.marca)} bpm. Na primeira corrida, toque ${n} vezes junto com a música para acertar a largada.`
-    : `Não achei o ritmo pelo título. Na primeira corrida, toque ${n} vezes junto com a música e ele fica pronto.`;
+  pedirToques(r, () => {
+    jogo.estante = [r, ...jogo.estante.filter(x => x.id !== r.id)];
+    if (jogo.estante.length > CABEM) esquecer(jogo.estante[jogo.estante.length - 1].id);
+    G.musica = r.id;
+    jogo.guardada = r;
+    irMenu();
+    usarVideo(r);
+    $('aviso').textContent = `Música pronta: ${bpm(r.marca)} bpm.`;
+  });
 }
 const bpm = m => m.bpm.toFixed(m.bpm % 1 ? 1 : 0).replace('.', ',');
 
@@ -156,22 +157,31 @@ const bpm = m => m.bpm.toFixed(m.bpm % 1 ? 1 : 0).replace('.', ',');
 
 /** Falta saber onde cai a batida desta música? */
 export const precisaAfinar = () => !!jogo.guardada?.video && jogo.guardada.afinada === false && usaSua();
-/** Toca a música e colhe os toques; no fim, chama `depois`. @param {()=>void} depois */
+/** Refaz os toques da música escolhida; no fim, chama `depois`. @param {()=>void} depois */
 export function afinar(depois) {
   const r = jogo.guardada;
   if (!r?.video) return;
-  jogo.som?.parar(0.2);
-  jogo.ouvindo = null;
+  calarAmostra();
+  pedirToques(r, () => {
+    adotar([]);
+    depois();
+  });
+}
+/** Toca o vídeo do começo e colhe os toques. @param {Guardada} r @param {()=>void} depois chamado com `r.marca` já certa */
+function pedirToques(r, depois) {
+  jogo.som?.pararLaco(0.2);
   jogo.estado = 'video';
   $('menu').hidden = true;
   $('yt').hidden = false;
   jogo.vd = { id: r.video, toques: [], meta: TOQUES[r.conhecida ? 0 : 1], r, tocando: true, depois };
   passo('toques');
-  dizerVideo('Quando a batida entrar, toque junto com ela. Comece no 1: um, dois, três, quatro. É só uma vez por música.');
+  dizerVideo(
+    `${r.conhecida ? `Ritmo encontrado: ${bpm(r.marca)} bpm. ` : ''}Quando a batida entrar, toque ${jogo.vd.meta} vezes junto com ela, começando no 1. É só desta vez.`
+  );
   mostrarToques();
   $('ytBater').focus();
   filme.volume(G.mudo ? 0 : G.vol);
-  filme.tocar(r.video, 0);
+  filme.tocar(/** @type {string} */ (r.video), 0);
 }
 function mostrarToques() {
   const { toques, meta } = jogo.vd,
@@ -191,22 +201,17 @@ export function baterVideo(carimbo) {
     q = vd.toques,
     u = q[q.length - 1];
   if (q.length && t > u && t - u < 0.18) return;
-  if (q.length && (t < u || t - u > 3)) q.length = 0; // pulou ou parou de tocar: começa de novo
+  if (q.length < 3 && t - u > 3) q.length = 0; // um ou dois toques soltos na introdução não contam
   q.push(t);
   $('ytBater').animate([{ background: 'var(--acento)', transform: 'scale(1.05)' }, {}], 170);
   if (q.length < vd.meta) return mostrarToques();
-  const certa = vd.r.conhecida ? encaixar(q, vd.r.marca) : doToque(q);
-  if (certa) return concluir(certa);
-  if (vd.r.conhecida) {
-    // o andamento do catálogo não é o deste vídeo: vale o que a pessoa está marcando
-    vd.r.conhecida = false;
+  if (vd.meta < TOQUES[1] && !encaixar(q, vd.r.marca)) {
+    // o andamento achado não bate com o que a pessoa ouve: os toques que faltam até o limite resolvem
     vd.meta = TOQUES[1];
-    dizerVideo('Este vídeo tem outro andamento. Continue tocando.');
-  } else {
-    q.length = 0;
-    dizerVideo('Os toques saíram irregulares. Tente de novo, um toque por batida.');
+    dizerVideo('Continue tocando, só mais um pouco.');
+    return mostrarToques();
   }
-  mostrarToques();
+  concluir(marcaDosToques(q, vd.r.conhecida ? vd.r.marca : null));
 }
 /** @param {Marca} marca */
 function concluir(marca) {
@@ -216,7 +221,6 @@ function concluir(marca) {
   jogo.vd = null;
   $('yt').hidden = true;
   jogo.estado = 'menu';
-  adotar([]);
   jogo.som?.efeito('pronto');
   depois();
 }

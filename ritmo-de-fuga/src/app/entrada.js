@@ -49,7 +49,7 @@ const buzinar = ts => {
     jogo.P.buzinar(t);
   } else if (noMenu() || jogo.estado === 'jogando') tocarBuzina();
 };
-/** No centro da tela, dali para cima é pulo; para baixo, abaixar. */ const PULO_ATE = 0.8;
+/** No centro da tela, dali para cima é pulo; para baixo, abaixar. Os dois cabem sob o polegar, longe dos botões e da borda. */ const PULO_ATE = 0.64;
 const dedos = new Map();
 const campo = $('campo');
 let botoes = {};

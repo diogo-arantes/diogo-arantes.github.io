@@ -7,12 +7,14 @@
  */
 import { LARGADA, proxima } from './velocidade.js';
 import * as M from './modelos/index.js';
-import { CORES_ACAO, MOMENTOS, NOMES_COR, REGIOES, URBANAS } from './regioes.js';
+import { CORES_ACAO, DIA, MOMENTOS, MORROS, NOMES_COR, REGIOES, URBANAS } from './regioes.js';
 import { montarFuturo } from './regiao-futuro.js';
 import { montarNeve } from './regiao-neve.js';
+import { montarMata } from './regiao-mata.js';
 import { D0, DP, FRENTE, G_FRAG, G_VERT, LUZES, LUZES_AMB, NB, passe } from './shaders.js';
 import { Final } from './final.js';
 import { Policia } from './policia.js';
+import { Prisao } from './prisao.js';
 import { pesoDoCinema, posicionar } from './camera.js';
 import { ITENS } from '../jogo/catalogo.js';
 import { PASSO, T0, V, xFaixa } from '../jogo/pista.js';
@@ -23,7 +25,7 @@ const T = /** @type {any} */ (globalThis).THREE,
   cor = M.cor;
 
 /** Postes de luz: metros entre eles, em lados alternados, e distância da lâmpada ao eixo. */
-const POSTES = { centro: [17, 7], serra: [44, 6.6], futuro: [21, 7.2] };
+const POSTES = { centro: [17, 7], serra: [44, 6.6], futuro: [21, 7.2], serradomar: [60, 6.6] };
 /** Cor da luz dos postes; as outras regiões usam a de sódio. */ const LUZ_POSTE = { futuro: [0.42, 0.85, 1] };
 export const Mundo = class {
   /** @param {HTMLCanvasElement} tela @param {HTMLElement} espelho elemento que marca a posição do retrovisor */
@@ -57,6 +59,7 @@ export const Mundo = class {
       uNevoaSol: c(),
       uAmb: c(),
       uAmbChao: c(),
+      uEncosta: v(0),
       uDens: v(0.004),
       uPulso: v(0),
       uNoite: v(0),
@@ -107,6 +110,8 @@ export const Mundo = class {
     this.embalo = 0;
     this.tremor = 0;
     this.rumo = 0;
+    /** curvatura da estrada sob o carro, sem tremor */ this.dobraCurva = 0;
+    /** para onde a estrada vai logo adiante: lado e altura, por metro */ this.adiante = [0, 0];
     this.quadro = 0;
     this.giro = 0;
     this.o = new T.Object3D();
@@ -158,7 +163,10 @@ export const Mundo = class {
 
   // ---------- materiais ----------
   /** Acrescenta dobra, terreno, névoa e (opcional) posição por S a um material do three. */
-  #dobrar(m, { porS = false, mat = false, janelas = false, tinta = null, plano = false, brilho = false, danca = false } = {}) {
+  #dobrar(
+    m,
+    { porS = false, mat = false, janelas = false, tinta = null, plano = false, brilho = false, danca = false, fora = false } = {}
+  ) {
     m.rf = { porS, plano, mat };
     const uT = { value: cor(tinta || '#ffffff') };
     m.tinta = uT.value;
@@ -169,7 +177,8 @@ export const Mundo = class {
       ...(janelas ? { RF_JANELA: 1 } : {}),
       ...(plano ? { RF_PLANO: 1 } : {}),
       ...(brilho ? { RF_BRILHO: 1 } : {}),
-      ...(danca ? { RF_DANCA: 1 } : {})
+      ...(danca ? { RF_DANCA: 1 } : {}),
+      ...(fora ? { RF_FORA: 1 } : {}) // o morro por onde o túnel passa: a luz de dentro não chega nele
     };
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, this.U, { uTinta: uT });
@@ -206,7 +215,10 @@ export const Mundo = class {
           '#include <common>',
           `#include <common>\n${G_FRAG}\nuniform float uS;varying vec3 vMv,vL,vMundo;varying float vSx,vXp;flat varying float vSem;uniform vec3 uTinta;\n#ifdef RF_MAT\nvarying vec4 vMat;\n#endif`
         )
-        .replace('#include <fog_fragment>', 'gl_FragColor.rgb=nevoarT(gl_FragColor.rgb,vMv,vSx);');
+        .replace(
+          '#include <fog_fragment>',
+          '#ifdef RF_FORA\ngl_FragColor.rgb=nevoar(gl_FragColor.rgb,vMv);\n#else\ngl_FragColor.rgb=nevoarT(gl_FragColor.rgb,vMv,tunel(vSx)*step(abs(vXp),9.));\n#endif'
+        );
       if (mat)
         s.fragmentShader = s.fragmentShader
           .replace(
@@ -261,6 +273,37 @@ export const Mundo = class {
     m.rf = { porS: true, mapa: vento < 2 ? mapa : null, folha: true };
     return m;
   }
+  /** Água que cai pela rocha, ou bruma parada no vale: cartões translúcidos sem sombra. @param {boolean} bruma */
+  #agua(bruma) {
+    const m = new T.ShaderMaterial({
+      uniforms: this.U,
+      side: T.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      defines: bruma ? { BRUMA: 1 } : {},
+      vertexShader: `${G_VERT}varying vec3 vMv,vMundo;varying vec2 vU;varying float vSem;void main(){vU=uv;vec4 w=vec4(position,1.);vSem=.37;
+          #ifdef USE_INSTANCING
+            float oS=instanceMatrix[3].z,oX=instanceMatrix[3].x;vSem=fract(oS*.137+oX*.31);w=instanceMatrix*w;w.y+=terra(oX,oS);w.z=(w.z-oS)-((oS-uS)*uK+${FRENTE.toFixed(1)});
+          #endif
+          w=modelMatrix*w;w.xy+=dobra(-w.z);vMundo=w.xyz;vec4 mv=viewMatrix*w;vMv=mv.xyz;gl_Position=projectionMatrix*mv;
+          #ifdef USE_INSTANCING
+            if(dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz)<1e-6)gl_Position=vec4(9.,9.,9.,1.);
+          #endif
+          }`,
+      fragmentShader: `${G_FRAG}varying vec3 vMv,vMundo;varying vec2 vU;varying float vSem;void main(){
+          #ifdef BRUMA
+            vec2 q=vU*2.-1.;float n=texture2D(uRuido,vec2(vU.x*.5+vSem*7.+uTempo*.006,vU.y*.24+vSem)).r,a=smoothstep(1.,.15,length(q*vec2(1.,1.1)))*smoothstep(.22,.68,n)*.62*smoothstep(12.,45.,-vMv.z);
+            gl_FragColor=vec4(mix(uNevoa,uNevoaSol,.35)*1.12+uAmb*.1,a);
+          #else
+            float t=uTempo*.62,n=texture2D(uRuido,vec2(vU.x*.55+vSem,vU.y*.028-t*.5)).r,f=texture2D(uRuido,vec2(vU.x*2.3+vSem*3.,vU.y*.05-t)).a,g=texture2D(uRuido,vec2(vU.x*4.7,vU.y*.11-t*1.7)).r;
+            float beira=smoothstep(0.,.16,vU.x+(f-.5)*.18)*smoothstep(1.,.84,vU.x+(n-.5)*.18),branco=clamp(n*.55+f*.5+g*.35-.18,0.,1.2),sb=sombra(vMundo);
+            vec3 c=mix(vec3(.24,.42,.46),vec3(1.),smoothstep(.2,.75,branco))*(uAmb*1.25+uSolCor*(.2+.34*sb)+.1);
+            gl_FragColor=vec4(nevoar(c,vMv),beira*smoothstep(.12,.5,branco)*.95);
+          #endif
+        }`
+    });
+    return m;
+  }
   #malha(geo, mat, pai = this.cena) {
     const m = new T.Mesh(geo, mat);
     m.frustumCulled = false;
@@ -287,6 +330,7 @@ export const Mundo = class {
         noite: v(0),
         chuva: this.U.uChuva,
         giro: v(0),
+        /** inclinação da estrada, em radianos */ rampa: v(0),
         serra: v(new T.Color()),
         nev: this.U.uNevoa,
         nevSol: this.U.uNevoaSol,
@@ -333,11 +377,15 @@ export const Mundo = class {
         defines: amb ? { AMB: 1 } : {},
         vertexShader:
           'varying vec3 v;void main(){v=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-        fragmentShader: `varying vec3 v;uniform sampler2D ruido,uCeu;uniform vec3 solD,sol,hor,serra,nev,nevSol,chao;uniform float giro,noite,tempo,tipo,forca,chuva,uFebre,uPulso;uniform vec3 uFebA,uFebB;
+        fragmentShader: `varying vec3 v;uniform sampler2D ruido,uCeu;uniform vec3 solD,sol,hor,serra,nev,nevSol,chao;uniform float giro,rampa,noite,tempo,tipo,forca,chuva,uFebre,uPulso;uniform vec3 uFebA,uFebB;
         float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
         float cr(float x,float k){return textureLod(ruido,vec2(x,k),0.).r;}
         float crista(float a,float q,float k){float s=cr(a*q*.05,k)*.46+cr(a*q*.17,k+.3)*.29+cr(a*q*.47,k+.6)*.16+cr(a*q*1.5,k+.1)*.09;if(tipo>1.5&&tipo<2.5){float t=cr(a*q*.045,k+.2);return smoothstep(.45,.53,t)*.62+smoothstep(.62,.66,t)*.25+s*.25;}if(tipo>2.5)return h2(vec2(floor(a*q*6.),k))*.75+.12;return smoothstep(.3,.72,s);}
-        void main(){vec3 d=normalize(v);float a=d.z<0.?atan(d.x,-d.z):atan(d.x,d.z)+3.14159;float el=asin(d.y),az=atan(d.x,-d.z)+giro;
+        void main(){vec3 d=normalize(v);
+          #ifndef AMB
+            d.yz=mat2(cos(rampa),sin(rampa),-sin(rampa),cos(rampa))*d.yz;
+          #endif
+          float a=d.z<0.?atan(d.x,-d.z):atan(d.x,d.z)+3.14159;float el=asin(d.y),az=atan(d.x,-d.z)+giro;
           vec3 c=textureLod(uCeu,vec2(az/6.28318+.5,clamp((el+.1)/1.67,.002,.998)),0.).rgb;
           vec3 dg=vec3(sin(az)*cos(el),d.y,-cos(az)*cos(el));float s=dot(dg,normalize(solD));
           #ifdef AMB
@@ -362,12 +410,12 @@ export const Mundo = class {
     this.pmrem = new T.PMREMGenerator(this.r);
     this.ambientes = [];
   }
-  /** Ajusta toda a luz para o instante m (0 dourado .. 2 crepúsculo .. 3 noite). @param {number} m @param {number} chuva 0 a 1 */
+  /** Ajusta toda a luz para o instante m (-1 dia claro .. 0 dourado .. 2 crepúsculo .. 3 noite). @param {number} m @param {number} chuva 0 a 1 */
   #iluminar(m, chuva) {
-    m = Math.max(0, Math.min(MOMENTOS.length - 1.001, m));
+    m = Math.max(-1, Math.min(MOMENTOS.length - 1.001, m));
     const i = Math.floor(m),
       f = m - i,
-      a = MOMENTOS[i],
+      a = MOMENTOS[i] || DIA,
       b = MOMENTOS[i + 1],
       R = this.reg,
       u = this.uC,
@@ -389,7 +437,7 @@ export const Mundo = class {
     this.escuro = Math.max(0, m - 2);
     u.forca.value = Math.min(1, 0.35 + mix('forca') * 0.28);
     U.uChuva.value = chuva;
-    const limpo = { litoral: 0.53, serra: 0.52, deserto: 0.56, centro: 0.51, neve: 0.5, futuro: 0.6 }[this.fase.regiao];
+    const limpo = { litoral: 0.53, serra: 0.52, deserto: 0.56, centro: 0.51, neve: 0.5, futuro: 0.6, serradomar: 0.55 }[this.fase.regiao];
     u.cob.value = limpo + (0.28 - limpo) * chuva;
     U.uSolCor.value.copy(u.sol.value).multiplyScalar(forca);
     U.uNevoa.value.copy(u.nev.value).lerp(u.hor.value, 0.25).multiplyScalar(0.82);
@@ -415,7 +463,7 @@ export const Mundo = class {
     this.hemi.groundColor.copy(U.uAmbChao.value);
     this.hemi.intensity = 0.5;
     u.serra.value.copy(cor(R.serra));
-    this.exposicao = 1.02 + U.uNoite.value * 0.62 + chuva * 0.15 - this.escuro * 0.1;
+    this.exposicao = 1.02 + Math.max(0, -m) * 0.22 + U.uNoite.value * 0.62 + chuva * 0.15 - this.escuro * 0.1;
   }
   #assarCeu() {
     const q = this.quad;
@@ -461,6 +509,7 @@ export const Mundo = class {
     this.uChao = {
       ...this.U,
       tab: v(this.tab),
+      /** a linha da música: 1 acesa, 0 apagada */ linha: v(1),
       tw: v(1),
       bd: v(24),
       nitro: v(0),
@@ -480,12 +529,12 @@ export const Mundo = class {
       uniforms: this.uChao,
       extensions: { derivatives: true },
       vertexShader: `${G_VERT}varying float vX,vD,vS;varying vec3 vMv,vW,vN;void main(){vec4 w=vec4(position,1.);vX=w.x;vD=-w.z;vS=(vD-${FRENTE.toFixed(1)})/uK+uS;w.y=terra(vX,vS);vN=normalize(vec3(terra(vX-1.5,vS)-terra(vX+1.5,vS),3.,terra(vX,vS+1.5)-terra(vX,vS-1.5)));w.xy+=dobra(vD);vW=w.xyz;vec4 mv=viewMatrix*w;vMv=mv.xyz;gl_Position=projectionMatrix*mv;}`,
-      fragmentShader: `precision highp float;precision highp sampler2D;${G_FRAG}varying float vX,vD,vS;varying vec3 vMv,vW,vN;uniform sampler2D tab,uRefl;uniform float tw,bd,nitro,molhado,cidade,nevada,falha,uMar,uChuva,uReflOn;uniform vec2 uRes;uniform vec3 c0,c1,mt,ac;
+      fragmentShader: `precision highp float;precision highp sampler2D;${G_FRAG}varying float vX,vD,vS;varying vec3 vMv,vW,vN;uniform sampler2D tab,uRefl;uniform float linha,tw,bd,nitro,molhado,cidade,nevada,falha,uMar,uChuva,uReflOn;uniform vec2 uRes;uniform vec3 c0,c1,mt,ac;
         vec4 le(float t){float f=max(0.,(t-(${T0}.))/${PASSO});float i=floor(f);vec4 a=texelFetch(tab,ivec2(int(mod(i,tw)),int(i/tw)),0),b=texelFetch(tab,ivec2(int(mod(i+1.,tw)),int((i+1.)/tw)),0);return mix(a,b,f-i);}
         float fx(float d,float h,float w){return 1.-smoothstep(h-w*.5,h+w*.5,abs(d));}
         void main(){float t=vS/${V}.;vec4 q=le(t);float b=q.y,ax=abs(vX),wx=fwidth(vX)*1.2,wd=fwidth(vD)*1.2,dist=length(vMv);vec3 V=normalize(cameraPosition-vW);vec2 pe=vec2(vX,vS);
           vec4 n1=texture2D(uRuido,pe*.017),n2=texture2D(uRuido,pe*.11),n3=texture2D(uRuido,pe*.83),n4=texture2D(uRuido,pe*2.9);float perto=exp(-dist*.035);
-          vec3 N=normalize(vN),al,emi=vec3(0.);float tn=tunel(vS),sb=sombra(vW)*(1.-tn);vec3 sol=uSolCor*sb;float ref=0.,liso=0.;
+          vec3 N=normalize(vN),al,emi=vec3(0.);float tn=tunel(vS)*step(abs(vX),8.2),sb=sombra(vW)*(1.-tn);vec3 sol=uSolCor*sb;float ref=0.,liso=0.;
           float borda=mix(6.15+(n2.r-.5)*.7,8.4,cidade);
           if(uMar>.5&&vX<-14.){ // areia molhada e mar
             float mg=-23.-2.2*sin(vS*.035+uTempo*.5)-1.4*n1.r;float mar=smoothstep(mg+.5,mg-.5,vX);
@@ -495,7 +544,7 @@ export const Mundo = class {
             float es=max(dot(R,uSolM),0.);ag=mix(ag,ceuEm(R,2.),F)+uSolCor*(pow(es,260.)*7.+pow(es,30.)*.35);
             float esp=smoothstep(.55,.75,n2.r+a2.x*.6)*fx(vX-mg+1.2,1.5,2.4)+smoothstep(.62,.72,n2.r)*fx(vX-mg+7.+2.*sin(uTempo*.6),.9,1.6)*.7;ag=mix(ag,vec3(.85)*(uAmb+uSolCor*.35),clamp(esp,0.,1.));
             vec3 ar=al*(uAmb*.95+sol*(max(dot(N,uSolM),0.)+.1)*1.2);float um=smoothstep(mg+5.,mg,vX);ar=mix(ar,ceuEm(reflect(-V,N),4.),um*.55);
-            vec3 c=mix(ar,ag,mar);gl_FragColor=vec4(nevoarT(c,vMv,vS),1.);return;}
+            vec3 c=mix(ar,ag,mar);gl_FragColor=vec4(nevoarT(c,vMv,tn),1.);return;}
           float pista=1.-smoothstep(borda-.12,borda+.12,ax);
           // terreno
           float mo=smoothstep(.38,.62,n1.r*.6+n2.a*.5);vec3 te=mix(c0,c1,mo)*(.62+.55*n3.a+.25*(n3.g-.5)*perto);te=mix(te,mt*(.6+.7*n3.a),smoothstep(.52,.7,n1.a*.6+n2.r*.45)*.55*(1.-cidade));
@@ -519,10 +568,10 @@ export const Mundo = class {
           c+=al*luzNoite(vX,vS,vD,0.)*5.;
           vec3 rf=ceuEm(R,mix(5.,1.5,liso))*(1.-.93*tn)*mix(.75,1.,sb);if(uReflOn>.01){vec4 rl=textureLod(uRefl,gl_FragCoord.xy/uRes+vec2(Np.x,Np.z*.5)*.05,mix(4.2,.6,liso));rf=mix(rf,rl.rgb+rf*(1.-rl.a),uReflOn);ref=max(ref,mix(.04,.3,poca)*pista*uReflOn);}c=mix(c,rf,ref*mix(.0,1.,pista));float es=max(dot(R,uSolM),0.);c+=luzTunel(vS+9.)*tn*pista*.05*(.5+n3.a);c+=sol*pista*(pow(es,mix(34.,220.,liso))*mix(.13,1.6,liso)*(.4+n3.a));
           // linha da música
-          float fr=smoothstep(-1.5,2.5,vD),hl=mix(.11+.07*uFebre,.95,q.z),dx=vX-q.x,ap=mix(1.,step(.45,fract(b*.25)),falha);float ch=q.z*smoothstep(.45,.5,fract(b*4.-abs(dx)*.55));float lin=fx(dx,hl,wx+.02)*fr*ap*exp(-dist*.004);
+          float fr=smoothstep(-1.5,2.5,vD)*linha,hl=mix(.11+.07*uFebre,.95,q.z),dx=vX-q.x,ap=mix(1.,step(.45,fract(b*.25)),falha);float ch=q.z*smoothstep(.45,.5,fract(b*4.-abs(dx)*.55));float lin=fx(dx,hl,wx+.02)*fr*ap*exp(-dist*.004);
           c*=1.-.6*fx(dx,hl+.16,.12)*fr*ap*pista*exp(-dist*.004);vec3 acF=mix(ac,mix(uFebA,uFebB,.5+.5*sin(b*3.1416))*1.6,uFebre);vec3 luz=acF*(1.05+uPulso*.5+nitro*.6+uFebre*.7);emi+=uFebre*mix(uFebA,uFebB,step(.5,fract(b*.5)))*(exp(-pow((ax-5.25)*5.,2.))*1.6+exp(-pow((ax-1.7)*7.,2.))*.5)*(.35+1.4*exp(-pow((fract(b-uBat*2.)-.5)*5.,2.)));c=mix(c,luz,lin*mix(.95,.25+.6*ch,q.z)*pista);c+=ac*exp(-dx*dx*1.1)*.11*fr*ap*(1.+nitro+uPulso)*pista;
           if(uFebre>.001){float ux=vX-uCarroX,uz=vD+.2;c+=mix(uFebA,uFebB,step(.5,fract(uBat*.5)))*uFebre*(.24+.4*uPulso)*exp(-ux*ux*.34-uz*uz*.075);}
-          c+=emi*pista;gl_FragColor=vec4(nevoarT(c,vMv,vS),1.);}`
+          c+=emi*pista;gl_FragColor=vec4(nevoarT(c,vMv,tn),1.);}`
     });
     this.mChao = this.#malha(g, mt);
     this.mChao.renderOrder = -5;
@@ -772,6 +821,7 @@ export const Mundo = class {
     };
     const s = this.uC.solD.value,
       dir = new T.Vector3(Math.sin(Math.atan2(s.x, -s.z) - this.uC.giro.value), s.y, -Math.cos(Math.atan2(s.x, -s.z) - this.uC.giro.value))
+        .applyAxisAngle(new T.Vector3(1, 0, 0), -this.uC.rampa.value)
         .multiplyScalar(500)
         .add(this.cam.position)
         .project(this.cam),
@@ -936,6 +986,10 @@ export const Mundo = class {
   momento(tipo, t, dura) {
     this.momentoAtual = { tipo, t, dura };
   }
+  /** Material de água corrente para peças que não se repetem. */
+  aguaSolta() {
+    return this.#agua(false);
+  }
   /** Material das peças vistas pelos dois lados. */
   duasFaces() {
     const m = this.#solido();
@@ -959,6 +1013,7 @@ export const Mundo = class {
     this.onda = 9;
     this.momentoAtual = null;
     this.policia.reiniciar();
+    this.prisao.reiniciar();
     for (const p of this.ps) p.v = p.s = 0;
   }
   /** Está chovendo para valer agora? */
@@ -1082,7 +1137,8 @@ export const Mundo = class {
     U.uTerra.value = R.terra;
     U.uPoste.value.set(...(POSTES[fase.regiao] || [0, 0]));
     U.uMar.value = fase.regiao === 'litoral' ? 1 : 0;
-    this.uC.tipo.value = { litoral: 0, serra: 1, deserto: 2, centro: 3, neve: 1, futuro: 3 }[fase.regiao];
+    U.uEncosta.value = fase.regiao === 'serradomar' ? 1 : 0;
+    this.uC.tipo.value = { litoral: 0, serra: 1, deserto: 2, centro: 3, neve: 1, futuro: 3, serradomar: 1 }[fase.regiao];
     const w = 512,
       alt = Math.ceil(pista.amostras / w) + 1,
       dados = new Float32Array(w * alt * 4);
@@ -1135,6 +1191,7 @@ export const Mundo = class {
       return g;
     });
     this.policia = new Policia(viaturas, (...v) => this.luz(...v));
+    this.prisao = new Prisao(this);
     const tintas = Object.values(this.pintura),
       P = (this.piscina = {});
     const qts = {
@@ -1326,10 +1383,12 @@ export const Mundo = class {
       }),
       G
     );
-    const tn = pista.tunel;
-    U.uTun.value.set(tn ? tn[0] * V : 0, tn ? tn[1] * V : 0);
+    U.uTun.value.set(0, 0);
     U.uBS.value = (60 / musica.bpm) * V;
-    this.tun = tn ? [tn[0] * V, tn[1] * V] : null;
+    /** começo e fim de cada túnel, em metros de música @type {[number,number][]} */ this.tuneis = pista.tuneis.map(([a, b]) => [
+      a * V,
+      b * V
+    ]);
     this.pupila = 1;
     this.final = new Final(this, fase.regiao, musica.duracao);
     this.#cenario(fase.regiao);
@@ -1342,19 +1401,15 @@ export const Mundo = class {
       this.marcos.push({ m, S });
       return m;
     };
-    if (this.tun) {
-      const [ro, ma] = {
-          litoral: ['#6a5148', '#66703a'],
-          serra: ['#5c564c', '#45592f'],
-          deserto: ['#a5583a', '#8a5a3c'],
-          centro: ['#5a5254', '#4a5a38'],
-          neve: ['#5c6780', '#e9f1fc'],
-          futuro: ['#2a2d44', '#343a5e']
-        }[fase.regiao],
-        g = M.portal(ro, ma),
-        mt = this.#solido({ porS: false });
-      marco(g, mt, this.tun[0]);
-      marco(g, mt, this.tun[1], 0, Math.PI);
+    // morros e pedras que a estrada atravessa: cada boca traz o seu
+    if (this.tuneis.length) {
+      const [forma, rocha, mato] = MORROS[fase.regiao],
+        mt = this.#solido({ porS: false, fora: true }),
+        bocas = [0, 1].map(k => M.portal(rocha, mato, forma, k));
+      this.tuneis.forEach(([a, b], i) => {
+        marco(bocas[i % 2], mt, a);
+        marco(bocas[(i + 1) % 2], mt, b, 0, Math.PI);
+      });
     }
     const mT = this.#solido({ tinta: R.acento }),
       gT = M.turbo(),
@@ -1534,13 +1589,28 @@ export const Mundo = class {
     g.add(this.casco);
     this.#malha(M.carro(carro.id, { rodas: false }), mat, this.casco);
     const rds = E.rs.map(r => M.rodaSolta(r, E.aro, E.raios));
+    this.mBorrao?.map.dispose();
+    this.mBorrao = this.#dobrar(
+      new T.MeshStandardMaterial({
+        map: M.borraoDaRoda(E.aro || '#b9bcc2', E.raios),
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        roughness: 0.45,
+        metalness: 0.35
+      })
+    );
     this.rodas = [-1, 1].flatMap(s =>
       E.z.map((z, i) => {
         const p = new T.Group();
         p.position.set(s * (E.x + 0.02), E.rs[i], z);
         if (s < 0) p.scale.x = -1;
-        const m = this.#malha(rds[i], mr, p);
-        p.gira = m;
+        p.gira = new T.Group();
+        p.add(p.gira);
+        this.#malha(rds[i].pneu, mr, p.gira);
+        p.miolo = this.#malha(rds[i].miolo, mr, p.gira);
+        p.borrao = this.#malha(rds[i].borrao, this.mBorrao, p);
+        p.borrao.semSombra = true;
         p.dianteira = i === 0;
         g.add(p);
         return p;
@@ -1564,6 +1634,10 @@ export const Mundo = class {
     this.placaJ = this.#cartaz(this.casco, l.textura, 0.43, 0.135, 0, E.placa, E.zPlaca + 0.02);
     this.grupo.add(g);
     if (this.lanca.length) this.#marcar();
+  }
+  /** O ponto S da estrada está num túnel, ou a até `antes` metros da entrada e `depois` da saída? @param {number} S */
+  #noTunel(S, antes = 0, depois = 0) {
+    return this.tuneis.some(([a, b]) => S > a - antes && S < b + depois);
   }
   /** Trem que vai e volta ao lado da pista. @param {any} geo @param {number} n vagões @param {number} x @param {number} y @param {number} ritmo */
   #comboio(geo, n, x, y, ritmo) {
@@ -1633,12 +1707,11 @@ export const Mundo = class {
       (((g + d) % ciclo) + ciclo) % ciclo < cheios;
     placa('limite', 211, urbano ? 9.3 : 7.9);
     placa('curva', 163, urbano ? -9.3 : -7.9);
-    if (this.tun) {
-      const [a, b] = this.tun;
-      camada([[M.tunel(11), liso]], 6, () => [0, 0, 0, 1], { liso: 1, zona: [a - 1, b - 7] });
+    if (this.tuneis.length) {
+      camada([[M.tunel(11), liso]], 6, () => [0, 0, 0, 1], { liso: 1, tunel: [-1, -7] });
       camada([[M.lampadaTunel(), liso]], batS, () => [0, 0, 0, 1], {
         liso: 1,
-        zona: [a + 4, b - 4],
+        tunel: [4, -4],
         luz: (x, S) => [0, 6.9, S, 1.5, 0.85, 0.4, 5]
       });
       for (const m of L[L.length - 2].ms) m.semSombra = true;
@@ -1836,6 +1909,14 @@ export const Mundo = class {
       capim(7, 18, 2.2);
     }
     if (id === 'neve') montarNeve(oficina);
+    if (id === 'serradomar')
+      montarMata({
+        ...oficina,
+        folhagem: { copa: fF, fronde: fP, larga: this.#folha(tx.larga, 1.1) },
+        agua: this.#agua(false),
+        bruma: this.#agua(true),
+        capim
+      });
     if (id === 'futuro') {
       montarFuturo({ ...oficina, janelas: this.#solido({ porS: true, janelas: true }) });
       this.trem = this.#comboio(M.bala(), 7, -12.4, 9.8, 0.2);
@@ -1977,15 +2058,27 @@ export const Mundo = class {
     this.final.quadro(S, dt, p.acabou && p.fugiu && !o.menu && !o.garagem ? t - p.t : -1, this.calmo);
     const fecho = this.final.ativo ? this.final : null;
     const pulso = (1 - (bat - Math.floor(bat))) ** 3,
-      nitro = p.emNitro ? 1 : 0,
-      preso = p.acabou && !p.fugiu;
+      nitro = p.emNitro && !(p.acabou && !p.fugiu) ? 1 : 0,
+      preso = p.acabou && !p.fugiu && !o.menu && !o.garagem;
+    if (preso && this.prisao.u < 0) {
+      this.prisao.comecar(
+        this.policia.viaturas.map((g, i) => (g.visible ? Math.min(20, g.position.z) : 15 + i * 3)),
+        this.calmo
+      );
+      this.#marcar();
+    } else if (!preso && this.prisao.u >= 0) this.prisao.reiniciar();
+    this.uChao.linha.value = preso ? suave(this.uChao.linha.value, 0, 3) : 1;
     this.embalo = suave(this.embalo, preso ? 0 : nitro ? 1.35 : Math.min(1, p.combo / 48), nitro ? 4 : 1.6);
     this.k = proxima(this.k, this.pressa, en, this.embalo, dt);
     U.uS.value = S;
     U.uK.value = this.k;
     U.uPulso.value = pulso;
     U.uBat.value = (this.musica.bpm > 165 ? bat * 0.5 : bat) % 64;
-    /* nunca pisca mais de 3 vezes por segundo */ this.febre = suave(this.febre, p.emFebre && !o.garagem ? 1 : 0, p.emFebre ? 5 : 3);
+    /* nunca pisca mais de 3 vezes por segundo */ this.febre = suave(
+      this.febre,
+      p.emFebre && !o.garagem && !preso ? 1 : 0,
+      p.emFebre ? 5 : 3
+    );
     U.uFebre.value = this.febre * (this.calmo ? 0.55 : 1);
     this.onda += dt * 1.15;
     this.soco = Math.max(0, this.soco - dt * 1.5);
@@ -2018,9 +2111,23 @@ export const Mundo = class {
         dob[i].set(x, y);
       }
     }
-    this.rumo += amostra(P.curva, 0) * V * dt * this.k * 0.5;
-    this.rumo *= Math.exp(-dt * 0.12);
+    // o túnel que vale para a luz é o que está em volta do carro ou o próximo
+    const tun = this.tuneis.find(([, b]) => b > S - 40);
+    U.uTun.value.set(tun ? tun[0] : 0, tun ? tun[1] : 0);
+    // o céu gira com a curva e desce na subida; a câmera olha para onde a estrada vai
+    const curva = o.garagem ? 0 : amostra(P.curva, 6);
+    this.rumo += curva * V * dt * this.k * 0.8;
+    this.rumo *= Math.exp(-dt * 0.05);
     this.uC.giro.value = this.rumo;
+    this.uC.rampa.value = o.garagem ? 0 : suave(this.uC.rampa.value, amostra(P.ladeira, 0), 3);
+    this.dobraCurva = suave(this.dobraCurva, curva, 5);
+    {
+      const i = z0 + 34 / DP,
+        j = Math.floor(i),
+        q = e => dob[j][e] * (1 - i + j) + dob[j + 1][e] * (i - j);
+      this.adiante[0] = q('x') / 34; // inclinação média da estrada até 34 m à frente: para o lado e para cima
+      this.adiante[1] = q('y') / 34;
+    }
     // o sol desce e a chuva vem e vai com a música; na garagem é sempre a hora da largada
     const hora = o.garagem ? 0 : t,
       chuva = o.garagem ? 0 : chuvaEm(this.fase, this.chuva, t);
@@ -2045,9 +2152,9 @@ export const Mundo = class {
 
     // carro do jogador
     const J = this.jog,
-      alvo = o.garagem ? 0 : xFaixa(p.faixa),
+      alvo = o.garagem ? 0 : xFaixa(p.faixa) * (preso ? 0.35 : 1), // preso, ele escorrega para o meio da pista
       xa = this.x;
-    this.x = suave(this.x, alvo, 22);
+    this.x = suave(this.x, alvo, preso ? 2.4 : 22);
     this.vx = suave(this.vx, dt ? (this.x - xa) / dt : 0, 20);
     // a traseira só sai quando a seta é segurada de verdade; um toque rápido é uma troca limpa
     const der = p.derrapando && t - p.derrapando.t > 0.2 ? (p.derrapando.acao === 'dir' ? 1 : -1) : 0,
@@ -2063,6 +2170,7 @@ export const Mundo = class {
       -this.vx * 0.006
     );
     if (fecho) J.rotation.x = fecho.nariz;
+    if (preso) J.rotation.set(-0.028 * Math.max(0, 1 - this.prisao.u / 1.5) * Math.min(1, this.prisao.u * 4), 0, 0); // freada: o nariz mergulha
     // voo do X: sobe de bico, dá um giro completo e desce reto; asas abertas só no ar
     const noCeu = p.emVoo && !o.garagem && !o.menu,
       sub = noCeu ? p.subida : 0;
@@ -2104,18 +2212,27 @@ export const Mundo = class {
         if (rnd() < dt * 26) this.faiscas(1, [this.x + (rnd() - 0.5) * 2, y + rnd() * 1.4, rnd() * 2], '#b48cff', 3);
       }
     }
+    /** quanto a estrada anda agora, perto do normal: na prisão ela freia até parar */ const anda =
+      preso && dt ? Math.max(0, Math.min(1, (S - this.sAntes) / dt / V)) : 1;
+    this.sAntes = S;
     const mola = o.garagem ? 0 : Math.sin(t * 23) * 0.004 + pulso * -0.012;
     this.casco.position.y = mola - bx * 0.16 - Math.abs(this.vx) * 0.0008;
     this.casco.scale.y = 1 - bx * 0.24;
-    this.casco.rotation.set(-nitro * 0.018 + bx * 0.02, 0, this.vx * 0.0055 + this.giro * 0.12);
-    const passo = o.garagem || (preso && p.t < t - 1.4) ? 0 : (dt * V * this.k) / this.raioRoda;
+    this.casco.rotation.set(-nitro * 0.018 + bx * 0.02, 0, this.vx * 0.0055 + this.giro * 0.12 + this.dobraCurva * 9);
+    // rodas: devagar, vê-se cada raio; depressa, a câmera só pega o borrão, que gira no máximo o que um quadro consegue mostrar sem parecer ir para trás
+    const giroRoda = (anda * V * this.k) / this.raioRoda,
+      borra = Math.max(0, Math.min(1, (giroRoda - 16) / 34));
+    this.mBorrao.opacity = borra * (this.mCarro[0].transparent ? this.mCarro[0].opacity : 1);
     for (const w of this.rodas) {
-      w.gira.rotation.x -= Math.min(passo, 1.1);
+      w.gira.rotation.x -= giroRoda * dt;
+      w.miolo.visible = borra < 0.9;
+      w.borrao.visible = borra > 0.02;
+      w.borrao.rotation.x -= Math.min(giroRoda * dt, 0.4);
       w.rotation.y = w.dianteira ? (w.scale.x < 0 ? -1 : 1) * 0 - this.vx * 0.02 + this.giro * 1.1 : 0;
     }
     J.sombra.position.set(0, 0.035 - y, 0.6);
     J.sombra.scale.setScalar(1 + y * 0.12);
-    J.visible = !fecho?.some && !(t - p.tBatida < 0.6 && Math.floor(t * 16) % 2 && !this.calmo && t > 0);
+    J.visible = !fecho?.some && !(!preso && t - p.tBatida < 0.6 && Math.floor(t * 16) % 2 && !this.calmo && t > 0);
     const tz = this.E.traseira,
       pos = (x, z) => {
         const c = Math.cos(J.rotation.y),
@@ -2159,7 +2276,7 @@ export const Mundo = class {
         m = Math.floor(bat) % 2 ? A : B,
         s = f * (1 + pulso * 1.4);
       for (const l of [-1, 1]) this.luz(this.x + l * 1.05, 0.16, 0.2, m.r * s * 2.4, m.g * s * 2.4, m.b * s * 2.4, 0.7, 0.5);
-      if (!this.tun || S < this.tun[0] - 60 || S > this.tun[1])
+      if (!this.#noTunel(S, 60))
         for (let i = 0; i < 10; i++) {
           const l = i % 2 ? 1 : -1,
             k = i % 4 < 2 ? A : B,
@@ -2194,11 +2311,12 @@ export const Mundo = class {
     if (prox) this.mHaste.color.copy(cor(CORES_ACAO[prox.acao] || this.reg.acento)).multiplyScalar(2.2);
     this.mHaste.opacity = prox ? Math.min(1, (0.85 - falta) * 3) : 0;
     for (const m of this.hastes) {
-      m.visible = !!prox && !o.menu;
+      m.visible = !!prox && !o.menu && !preso;
       m.position.set(this.x + m.lado * (1.36 + Math.min(0.85, falta) * 3), 0, -FRENTE);
     }
 
-    this.policia.quadro({ t, dt, p, x: this.x, preso, some: !!(o.menu || o.garagem), calmo: this.calmo });
+    if (preso) this.prisao.quadro(dt, this.x, this.E, this.policia.viaturas);
+    this.policia.quadro({ t: preso ? t + this.prisao.u : t, dt, p, x: this.x, preso, some: !!(o.menu || o.garagem), calmo: this.calmo });
     if (fecho) fecho.frear(this.policia.viaturas);
 
     // obstáculos
@@ -2215,6 +2333,7 @@ export const Mundo = class {
           c = ob.tipo === 'contramao',
           d = c ? FRENTE + (ob.t - t) * V * this.k * 1.8 : D(ob.t);
         if (ob.t < t - 1.8) continue;
+        if (preso && (c || (d > -14 && d < 34))) continue; // o trânsito some do lugar da cena
         if (d > 520) {
           if (!c) break;
           continue;
@@ -2270,8 +2389,7 @@ export const Mundo = class {
         }
       }
     // helicóptero: ilumina a faixa onde os espinhos caem
-    const voa =
-      this.fase.perigos.includes('espinhos') && !o.menu && !o.garagem && !this.ch && !(this.tun && S > this.tun[0] - 75 && S < this.tun[1]);
+    const voa = this.fase.perigos.includes('espinhos') && !o.menu && !o.garagem && !this.ch && !this.#noTunel(S, 75);
     this.heli.visible = this.facho.visible = voa;
     if (voa) {
       const a = alvoH && alvoH.t - t < 4 ? xFaixa(alvoH.faixa) : Math.sin(t * 0.5) * 6,
@@ -2291,7 +2409,7 @@ export const Mundo = class {
     // setas, fichas e fitas
     let n = 0;
     const ev = P.eventos;
-    if (!o.garagem)
+    if (!o.garagem && !preso)
       for (let i = Math.max(0, p.iE - 2); i < ev.length && n < 24; i++) {
         const e = ev[i],
           d = D(e.t);
@@ -2309,7 +2427,7 @@ export const Mundo = class {
     for (; n < 24; n++) this.setas[n].visible = false;
     const o3 = this.o;
     let f = 0;
-    if (!o.garagem)
+    if (!o.garagem && !preso)
       for (let i = Math.max(0, p.iM - 1); i < P.moedas.length && f < 90; i++) {
         const m = P.moedas[i],
           d = D(m.t);
@@ -2325,7 +2443,7 @@ export const Mundo = class {
     this.fichas.count = f;
     this.fichas.instanceMatrix.needsUpdate = true;
     for (const k in this.itensM) for (const m of this.itensM[k]) m.visible = false;
-    if (!o.garagem) {
+    if (!o.garagem && !preso) {
       const n = {};
       for (let i = Math.max(0, p.iI - 1); i < P.itens.length; i++) {
         const q = P.itens[i],
@@ -2372,7 +2490,7 @@ export const Mundo = class {
     this.fitasM.forEach((m, i) => {
       const q = P.fitas[i],
         d = q ? D(q.t) : -9;
-      m.visible = !!q && d > 0 && d < 330 && !p.fitas.has(i) && !o.garagem;
+      m.visible = !!q && d > 0 && d < 330 && !p.fitas.has(i) && !o.garagem && !preso;
       if (!m.visible) return;
       const x = xFaixa(q.faixa),
         yy = 1.15 + Math.sin(t * 3) * 0.12;
@@ -2396,10 +2514,9 @@ export const Mundo = class {
           const [x, yy, giro, s, sy = s, sz = s] = L.poe(r, g),
             z = g * L.passo + (L.desl || 0) + (L.liso ? 0 : (r() - 0.5) * L.passo * 0.7);
           const c = this.final.corte,
-            fora = L.zona
-              ? z < L.zona[0] || z > L.zona[1]
-              : (!!this.tun && z > this.tun[0] - 5 - (L.comprido || 0) && z < this.tun[1] + 5) ||
-                (!!c && z > c[0] - (L.comprido || 0) && z < c[1]);
+            fora = L.tunel
+              ? !this.#noTunel(z, -L.tunel[0], L.tunel[1])
+              : (!L.longe && this.#noTunel(z, 5 + (L.comprido || 0), 5)) || (!!c && z > c[0] - (L.comprido || 0) && z < c[1]);
           (L.fora = L.fora || [])[j] = fora;
           if (fora) {
             o3.position.set(x, yy, z);
@@ -2426,7 +2543,7 @@ export const Mundo = class {
           const q = L.luz(L.px[j], g * L.passo + (L.desl || 0)),
             d = (q[2] - S) * this.k + FRENTE;
           if (d > -40 && d < 170) {
-            const a = (L.zona ? 1 : 0.2 + noite * 0.9 + this.escuro * 0.5) * (0.75 + pulso * 0.5);
+            const a = (L.tunel ? 1 : 0.2 + noite * 0.9 + this.escuro * 0.5) * (0.75 + pulso * 0.5);
             this.luz(q[0], q[1], -d, q[3] * a, q[4] * a, q[5] * a, q[6] * (1 + noite));
           }
         }
@@ -2458,13 +2575,13 @@ export const Mundo = class {
       for (let i = 0; i < c.n; i++) {
         o3.position.set(c.x, c.y, -30 - Math.sin(t * c.ritmo) * 110 + i * 20.2);
         o3.rotation.set(0, 0, 0);
-        o3.scale.setScalar(this.tun && S > this.tun[0] - 160 && S < this.tun[1] + 120 ? 0 : 1);
+        o3.scale.setScalar(this.#noTunel(S, 160, 120) ? 0 : 1);
         o3.updateMatrix();
         c.malha.setMatrixAt(i, o3.matrix);
       }
       c.malha.instanceMatrix.needsUpdate = true;
     }
-    const dentro = !!this.tun && S > this.tun[0] - 6 && S < this.tun[1] - 4;
+    const dentro = this.#noTunel(S, 6, -4);
     this.pupila = this.calmo ? 1.2 : suave(this.pupila, dentro ? 1.75 : 1, dentro ? 1.6 : 2.4);
     this.gotas.visible = chuva > 0.01 && !dentro;
     this.flocos.visible = U.uFloco.value > 0 && !dentro && !o.garagem;
@@ -2490,7 +2607,7 @@ export const Mundo = class {
           );
         }
         g.position.z = -d;
-        g.visible = d < 620 && !(this.tun && secs[i].t * V > this.tun[0] - 3 && secs[i].t * V < this.tun[1] + 3);
+        g.visible = d < 620 && !this.#noTunel(secs[i].t * V, 3, 3);
         q++;
       }
 
@@ -2514,6 +2631,7 @@ export const Mundo = class {
     this.cine = this.calmo || o.menu || o.garagem || p.acabou ? 0 : pesoDoCinema(this.momentoAtual, t, p.proximaSeta(t));
     const vel = posicionar(c, this, t, p, pulso, o);
     if (fecho) fecho.camera(c, this.x, this.w / this.h);
+    if (preso) this.prisao.camera(c, this.x, this.w / this.h);
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
     c.matrixWorldInverse.copy(c.matrixWorld).invert();
@@ -2521,8 +2639,8 @@ export const Mundo = class {
     this.lP.needsUpdate = this.lC.needsUpdate = this.lT.needsUpdate = true;
     if (o.seco) return;
     const r = this.r,
-      ver = this.verEspelho;
-    this.mira.visible = !o.menu && !o.garagem && !noCeu && !fecho;
+      ver = this.verEspelho && !preso;
+    this.mira.visible = !o.menu && !o.garagem && !noCeu && !fecho && !preso;
     this.#sombrear();
     U.uAmb.value.lerp(U.uFebA.value, this.febre * 0.3);
     U.uAmbChao.value.lerp(U.uFebB.value, this.febre * 0.18);

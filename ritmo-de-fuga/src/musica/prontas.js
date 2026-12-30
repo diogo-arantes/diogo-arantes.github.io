@@ -3,13 +3,15 @@
  * Garante: batidas, golpes, viradas e repiques vêm da partitura, não de análise; o atraso que cada navegador soma ao MP3 é medido e corrigido.
  * Nunca: sintetiza, toca ou decide qual música usar.
  *
- * A página traz as grades em <script id="grades"> e cada áudio, em base64, em <script id="mp3-ID"> depois do jogo: a tela abre antes de eles chegarem.
+ * A página traz as grades em <script id="grades">; cada áudio é um arquivo em faixas/.
  * @typedef {{titulo:string, bpm:number, ini:number, primeiro:number, raiz:number, menor:boolean, pulso:number, duracao:number, quedas:number[], secoes:Secao[], repiques:Repique[],
- *            compassos:[number, number, [number, number, number, number][]][]}} Grade  compasso = [posição na frase, passo da virada, golpes [passo, força, altura MIDI, duração]].
+ *            batidas?:number[], compassos:any[]}} Grade  compasso = [posição na frase, passo da virada, golpes [passo, força, altura MIDI, duração]].
+ *   Gravação de fora, com andamento que varia, traz `batidas` e os instantes reais: compasso + [início, duração], golpe + [instante]. Ver ferramentas/ouvir-faixa.js.
  */
 
 /** @type {{id:string, nome:string, estilo:string}[]} */
 export const PRONTAS = [
+  { id: 'no_brakes', nome: 'No Brakes', estilo: 'hard rock' },
   { id: 'retrovisor', nome: 'Retrovisor', estilo: 'rock de sintetizador' },
   { id: 'giro', nome: 'Giro Vermelho', estilo: 'drum and bass' },
   { id: 'ultima', nome: 'Última Volta', estilo: 'eurobeat' },
@@ -34,7 +36,15 @@ export const pronta = (id, g, audio) => {
   const d = audio ? atrasoDoArquivo(audio, g.primeiro) : 0,
     passo = 60 / g.bpm / 4,
     t0 = g.ini + d;
-  const compassos = g.compassos.map(([frase, virada, golpes], c) => {
+  const compassos = g.compassos.map(([frase, virada, golpes, em, dura], c) => {
+    if (g.batidas)
+      return {
+        t: em + d,
+        dur: dura,
+        frase,
+        virada,
+        golpes: golpes.map(([p, forca, altura, dur, q]) => ({ passo: p, t: q + d, forca, altura, dur }))
+      };
     const t = t0 + c * 16 * passo;
     return {
       t,
@@ -49,7 +59,7 @@ export const pronta = (id, g, audio) => {
     titulo: g.titulo,
     bpm: g.bpm,
     duracao: g.duracao + d,
-    batidas: Array.from({ length: g.compassos.length * 4 + 1 }, (_, i) => t0 + i * passo * 4),
+    batidas: g.batidas?.map(t => t + d) || Array.from({ length: g.compassos.length * 4 + 1 }, (_, i) => t0 + i * passo * 4),
     compassos,
     secoes: g.secoes.map(s => ({ ...s, t: s.t ? s.t + d : 0 })),
     quedas: g.quedas.map(t => t + d),

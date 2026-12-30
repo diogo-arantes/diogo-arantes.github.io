@@ -34,6 +34,7 @@ export const Som = class {
     /** @type {any} */ this.ctx =
       ctx || new (window.AudioContext || /** @type {any} */ (window).webkitAudioContext)({ latencyHint: 'interactive' });
     const c = this.ctx;
+    /** tema do menu @type {{s:AudioBufferSourceNode, g:GainNode, desde:number}|null} */ this.laco = null;
     this.saida = c.createGain();
     this.saida.gain.value = 0.8;
     const comp = c.createDynamicsCompressor();
@@ -306,6 +307,40 @@ export const Som = class {
   guiar(batidas) {
     this.guia = batidas && { b: batidas, ate: this.ctx.currentTime - this.t0 + 0.02 };
   }
+  /** O tema das telas de menu está tocando? */
+  get noLaco() {
+    return !!this.laco;
+  }
+  /** Repete um trecho sem emenda, por fora da cadeia da corrida; se já estiver tocando, continua. @param {AudioBuffer} audio @param {number} de @param {number} dura @param {number} volume */
+  ligarLaco(audio, de, dura, volume) {
+    if (this.laco) return;
+    const c = this.ctx,
+      s = c.createBufferSource(),
+      g = c.createGain();
+    s.buffer = audio;
+    s.loop = true;
+    s.loopStart = de;
+    s.loopEnd = de + dura;
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(volume, c.currentTime + 0.12);
+    s.connect(g).connect(this.saida);
+    s.start(c.currentTime, de);
+    this.laco = { s, g, desde: c.currentTime };
+  }
+  /** @param {number} some segundos de saída */
+  pararLaco(some) {
+    if (!this.laco) return;
+    const { s, g } = this.laco,
+      t = this.ctx.currentTime;
+    this.laco = null;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(0, t, some / 4);
+    s.stop(t + some + 0.1);
+  }
+  /** Segundos desde que o laço começou. */
+  tempoDoLaco() {
+    return this.laco ? Math.max(0, this.ctx.currentTime - this.laco.desde - (this.ctx.outputLatency || 0)) : 0;
+  }
   /** Segundos da música que o jogador está ouvindo agora (suavizado entre blocos de áudio). */
   tempo() {
     if (this.arrancada) return this.#arrancar();
@@ -539,6 +574,36 @@ export const Som = class {
         f * 0.8,
         q + 0.16
       );
+    }
+  }
+  /** Os sons da prisão, nos tempos de cena/prisao.js: duas freadas, a sirene perto e as portas. */
+  prender() {
+    const t = this.ctx.currentTime,
+      d = this.efeitos,
+      s = this.sirene.gain;
+    s.cancelScheduledValues(t);
+    this.muro.frequency.setTargetAtTime(5600, t, 0.1);
+    s.setTargetAtTime(0.3, t, 0.2);
+    s.setTargetAtTime(0.05, t + 2.1, 0.4);
+    s.setTargetAtTime(0, t + 6, 0.6);
+    for (const [em, f] of [
+      [0.1, 1150],
+      [0.85, 1500],
+      [0.98, 1320]
+    ]) {
+      // pneu cantando: faixa estreita que desce, com um apito trêmulo por dentro
+      this.#chiado(t + em, 0.75, 0.42, 'bandpass', f, 7, d).frequency.linearRampToValueAtTime(f * 0.72, t + em + 0.7);
+      this.#osc(
+        'sawtooth',
+        f * 0.62,
+        t + em,
+        t + em + 0.75,
+        this.#env(t + em, 0.045, 0.04, 0.3, 0.35, d)
+      ).frequency.linearRampToValueAtTime(f * 0.5, t + em + 0.7);
+    }
+    for (const em of [1.97, 2.08, 3.6]) {
+      this.#chiado(t + em, 0.07, 0.5, 'lowpass', 900, 1, d);
+      this.#chiado(t + em + 0.02, 0.05, 0.22, 'bandpass', 2600, 3, d);
     }
   }
   /** @param {number} v proximidade da polícia, 0 a 1 */

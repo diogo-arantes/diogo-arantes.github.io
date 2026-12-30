@@ -210,6 +210,8 @@ export const Video = class {
         this.quente = -1;
         this.p.unMute?.();
         this.p.playVideo();
+        // se ele já andava, mudo, não avisa de novo que está tocando
+        if (this.p.getPlayerState?.() === 1) this.estado = 1;
       })
       .catch(e => this.aoFalhar(e.message));
   }

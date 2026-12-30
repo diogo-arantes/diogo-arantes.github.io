@@ -1,0 +1,12 @@
+tema nas telas: ['', '', True]
+abriu: ['', '', True]
+mudo: True
+opções 13
+tocou a clicada: 11 de 11
+tema da fase: ['toca', 'Asfalto Quente', False]
+aleatória: toca
+dois cliques: ['toca', 'No Brakes', False]
+mp3: ['toca', 'minha musica', False, 'mudo 1.0', 'minha musica'] Pista pronta. O arquivo fica só neste navegador.
+ao clicar em outra e voltar: No Brakes minha musica
+saiu: ['', '', True]
+correndo: ['', True, False, True]

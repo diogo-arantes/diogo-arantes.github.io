@@ -34,6 +34,7 @@ export const RADIO = {
   deserto: ['Reta longa, ele vai abrir vantagem.', 'Unidades na contramão autorizadas.'],
   centro: ['Ele entrou na marginal. Fechem os acessos.', 'Se cruzar a fronteira, acabou para nós.'],
   neve: ['Pista congelada, unidade 4. Vá com calma.', 'Ele deixou rastro na neve. Sigam.'],
+  serradomar: ['Ele sumiu na bruma. Fechem a saída do túnel.', 'Pista molhada perto da cachoeira, unidade 9.'],
   futuro: ['Drones no ar. Alvo na linha alta.', 'Protocolo 2099: fechem o portal.'],
   sua: ['Que música é essa no rádio dele?']
 };
@@ -41,7 +42,7 @@ export const DICAS = {
   lado: ['←|→', 'Vire para o lado da seta quando as hastes fecharem', 'Toque no lado da seta quando as hastes fecharem'],
   segura: ['←|→', 'Linha larga: vire e segure até ela acabar', 'Linha larga: toque no lado e segure até acabar'],
   pulo: ['↑', 'Barreira! Salte quando as hastes fecharem', 'Barreira! Toque no meio da tela'],
-  baixo: ['↓', 'Carreta atravessada: abaixe no tempo', 'Carreta! Toque no pé da tela'],
+  baixo: ['↓', 'Carreta atravessada: abaixe no tempo', 'Carreta! Toque no meio, na parte de baixo'],
   nitro: ['Shift', 'Nitro cheio: solte para abrir distância', 'Nitro cheio: toque no botão'],
   voo: ['X', 'Turbo guardado: voe por cima de tudo', 'Turbo guardado: toque em Voar'],
   ceu: ['←|→', 'No ar é livre: pegue as estrelas', 'No ar é livre: toque dos lados e pegue as estrelas']

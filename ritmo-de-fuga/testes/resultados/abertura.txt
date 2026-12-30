@@ -1,10 +1,13 @@
-livre entrou sozinho: ['Giro Vermelho', True, False, True, 'running', True]
+livre entrou sozinho: ['No Brakes', True, False, True, 'running', True]
 saiu mudo: True
-voltou com som: ['Giro Vermelho', True, False, True, 'running', True]
+voltou com som: ['No Brakes', True, False, True, 'running', True]
+o tema não muda nem recomeça: True
+na corrida toca a escolhida: ['Baile no Viaduto', True, False]
+de volta ao menu: ['Baile no Viaduto', True, False, True, 'running', True]
 escolhida continua: ['Baile no Viaduto', True, False, True, 'running', True]
 espera o toque: [True, True, 'Toque para começar', 'suspended']
 não entra sem toque: True
-um toque liga: ['Giro Vermelho', True, False, True, 'running', True] | ainda no menu: menu
-toque durante a carga: ['Giro Vermelho', True, False, True, 'running', True]
-sem a faixa, toca o tema: ['Centro', True, False, True, 'running', True] menu
+um toque liga: ['No Brakes', True, False, True, 'running', True] | ainda no menu: menu
+toque durante a carga: ['No Brakes', True, False, True, 'running', True]
+sem as faixas, entra mesmo assim: menu
 música do YouTube escolhida: ['Vídeo de teste', True, False, True, 'running', True]

@@ -10,7 +10,8 @@ export const VIDRO = ['#0a0d12', { r: 0.05, m: 0.75 }];
 export const PRETO = ['#121214', { r: 0.65 }];
 export const CROMO = ['#d8d8d8', { r: 0.18, m: 1 }];
 /** @param {number|'disco'} raios quantidade de raios, ou roda fechada */
-export const roda = (pc, x, y, z, r, w, aro = '#b9bcc2', raios = 5) => {
+/** Pneu, aro e o vão escuro atrás dos raios. */
+const corpoDaRoda = (pc, x, y, z, r, w, aro) => {
   const s = Math.sign(x) || 1,
     h = w / 2;
   pc.por(
@@ -54,6 +55,13 @@ export const roda = (pc, x, y, z, r, w, aro = '#b9bcc2', raios = 5) => {
     0,
     (-s * Math.PI) / 2
   );
+};
+/** @param {number|string} raios quantos, 'calota' ou 'disco' @param {boolean} [soRaios] sem pneu nem aro */
+export const roda = (pc, x, y, z, r, w, aro = '#b9bcc2', raios = 5, soRaios = false) => {
+  const s = Math.sign(x) || 1,
+    h = w / 2;
+  if (!soRaios) corpoDaRoda(pc, x, y, z, r, w, aro);
+  if (!raios) return;
   if (raios === 'calota') {
     pc.por(new T.TorusGeometry(r * 0.8, r * 0.075, 6, 28), '#efe9da', { r: 0.75 }, x + s * h * 0.98, y, z, 0, Math.PI / 2, 0, [1, 1, 0.5])
       .por(cil(r * 0.6, r * 0.56, 0.03, 24), aro, { r: 0.35, m: 0.2 }, x + s * h * 0.8, y, z, 0, 0, (-s * Math.PI) / 2)
@@ -1420,10 +1428,53 @@ export const carro = (id, { policia = false, rodas = true } = {}) => {
 /** Luzes do giroflex: lado -1 azul, 1 vermelho. */
 export const giroflex = lado =>
   new Peca().por(bloco(0.54, 0.13, 0.26, 0.05), lado < 0 ? '#1d4dff' : '#ff1422', { e: 7 }, lado * 0.3, 0, 0).fim();
+/**
+ * Roda do carro do jogador, virada para +x, em três partes: `pneu`; `miolo` = raios, cubo e garras do pneu, que se veem parados ou devagar; `borrao` = o que o olho vê
+ * no lugar deles em velocidade: um disco e uma banda translúcidos, com a textura de `borraoDaRoda`.
+ */
 export const rodaSolta = (r = 0.36, aro, raios) => {
-  const p = new Peca();
-  roda(p, 0.0001, 0, 0, r, 0.25, aro, raios);
-  return p.fim();
+  const w = 0.25,
+    h = w / 2,
+    pneu = new Peca(),
+    miolo = new Peca(),
+    borrao = new Peca();
+  roda(pneu, 0.0001, 0, 0, r, w, aro, 0);
+  for (const x of [-0.055, 0, 0.055]) pneu.por(new T.TorusGeometry(r * 0.998, 0.0035, 4, 40), '#050506', { r: 1 }, x, 0, 0, 0, Math.PI / 2);
+  roda(miolo, 0.0001, 0, 0, r, w, aro, raios, true);
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * 6.283;
+    miolo.por(new T.BoxGeometry(w * 0.84, 0.012, 0.022), '#2b2c31', { r: 1 }, 0, Math.cos(a) * r, Math.sin(a) * r, a);
+  }
+  const disco = new T.CircleGeometry(r * 0.655, 40),
+    banda = new T.CylinderGeometry(r * 1.004, r * 1.004, w * 0.8, 40, 1, true),
+    mapear = (g, f) => {
+      const U = g.attributes.uv;
+      for (let i = 0; i < U.count; i++) U.setXY(i, ...f(U.getX(i), U.getY(i)));
+      return g;
+    };
+  borrao
+    .por(
+      mapear(disco, (u, v) => [u, 0.125 + v * 0.875]),
+      '#ffffff',
+      { r: 0.4, m: 0.5 },
+      h * 0.93,
+      0,
+      0,
+      0,
+      Math.PI / 2
+    )
+    .por(
+      mapear(banda, (u, v) => [u, 0.01 + v * 0.1]),
+      '#ffffff',
+      { r: 1 },
+      0,
+      0,
+      0,
+      0,
+      0,
+      Math.PI / 2
+    );
+  return { pneu: pneu.fim(), miolo: miolo.fim(), borrao: borrao.fim() };
 };
 export const eixos = id => ({
   rs: CORPOS[id].eixo.map((_, k) => (k === 0 && CORPOS[id].rFrente) || CORPOS[id].r),

@@ -1,5 +1,5 @@
 /*
- * PISTA — define a campanha e transforma uma Musica em estrada: manobras, obstáculos, fichas, fitas, curvas e subidas.
+ * PISTA — define a campanha e transforma uma Musica em estrada: manobras, obstáculos, fichas e fitas. O desenho do chão é de tracado.js.
  * Garante: existe sempre um caminho sem batida; todo "1" de compasso tem curva e as demais caem sobre ataques audíveis; todo repique que cabe na mão vira sequência, com cada curva em cima de um toque; o desenho se repete dentro da frase e fecha em sequência rápida; mesma entrada => mesma pista.
  * Nunca: lê teclado, pontua ou desenha.
  *
@@ -18,17 +18,18 @@
  * @typedef {{t:number, faixa:number, tipo:string}} Item  tipo = chave de RF.ITENS; sempre sobre a linha, longe de manobras.
  * @typedef {{t:number, ate:number, tipo:'gaviao'|'arraia', vida:number}} Chefe  aparece quando o refrão começa e foge em `ate`; vida = dano para cair (perfeito tira 2, bom tira 1).
  * @typedef {{semente?:number, arco?:number[][]}} Opcoes  semente muda o desenho sem mudar a música; arco = [fração, aperto 0..1], que segura trânsito, perigos e sequências no começo.
- * @typedef {{versao:number, intensidade:Intensidade, eventos:Evento[], itens:Item[], chefes:Chefe[], turbos:Turbo[], radares:number[], quedas:number[], tunel:[number,number]|null, obstaculos:Obstaculo[], moedas:Moeda[], fitas:Fita[], tabela:Float32Array, curva:Float32Array, relevo:Float32Array, amostras:number}} Pista
- * tunel: intervalo em segundos, sempre num trecho calmo da música; radares: instantes em que a foto dispara.
+ * @typedef {{versao:number, intensidade:Intensidade, eventos:Evento[], itens:Item[], chefes:Chefe[], turbos:Turbo[], radares:number[], quedas:number[], tuneis:[number,number][], obstaculos:Obstaculo[], moedas:Moeda[], fitas:Fita[], tabela:Float32Array, curva:Float32Array, relevo:Float32Array, ladeira:Float32Array, amostras:number}} Pista
+ * tuneis, curva, relevo e ladeira: ver tracado.js; radares: instantes em que a foto dispara.
  * tabela: RGBA por amostra = [x da linha, número da batida, derrapagem 0|1, energia].
  */
 import { regua } from './fases.js';
 import { sorteio } from '../nucleo/sorteio.js';
 import { curvaDeIntensidade, noArco } from './intensidade.js';
+import { tracar } from './tracado.js';
 import { DEDO, semBecos } from './validador.js';
 
 /** Versão da geração: muda sempre que a mesma entrada passa a dar outra pista, para um desafio antigo não se dizer igual. */
-export const VERSAO = 13;
+export const VERSAO = 14;
 
 export const LARGURA = 3.4; // metros por faixa
 export const V = 46; // metros por segundo de música na velocidade base
@@ -404,7 +405,8 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
     deserto: ['caminhao', 'seda', 'van', 'moto', 'caminhao'],
     centro: ['onibus', 'seda', 'hatch', 'moto', 'seda', 'van'],
     neve: ['van', 'caminhao', 'hatch', 'seda', 'van'],
-    futuro: ['seda', 'moto', 'hatch', 'van', 'moto', 'onibus']
+    futuro: ['seda', 'moto', 'hatch', 'van', 'moto', 'onibus'],
+    serradomar: ['caminhao', 'hatch', 'van', 'seda', 'moto', 'onibus']
   }[fase.regiao];
   const sorteia = v => v[(r() * v.length) | 0],
     por = (t, f, tipo, vem = f) => obstaculos.push({ t, faixa: f, tipo, vem });
@@ -482,9 +484,7 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
 
   // 7. tabela contínua para a estrada
   const amostras = Math.ceil((musica.duracao + 14 - T0) / PASSO);
-  const tabela = new Float32Array(amostras * 4),
-    curva = new Float32Array(amostras),
-    relevo = new Float32Array(amostras);
+  const tabela = new Float32Array(amostras * 4);
   const iDe = t => Math.max(0, Math.min(amostras - 1, Math.round((t - T0) / PASSO)));
   let ie = 0,
     ib = 0,
@@ -500,26 +500,6 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
     tabela[i * 4 + 3] = energia(t);
   }
   for (const e of eventos) if (e.segura) for (let i = iDe(e.t + 0.08); i <= iDe(e.t + e.segura); i++) tabela[i * 4 + 2] = 1;
-  const torto = { litoral: 0.8, serra: 1.35, deserto: 0.55, centro: 0.5, neve: 1.15, futuro: 0.7 }[fase.regiao],
-    ladeira = { litoral: 0.5, serra: 1.3, deserto: 0.9, centro: 0.35, neve: 1.1, futuro: 0.6 }[fase.regiao];
-  let c = 0,
-    h = 0,
-    cAlvo = 0,
-    hAlvo = 0,
-    bloco = -1;
-  for (let i = 0; i < amostras; i++) {
-    const b = Math.floor(tabela[i * 4 + 1] / 8),
-      en = tabela[i * 4 + 3];
-    if (b !== bloco) {
-      bloco = b;
-      cAlvo = (r() < 0.5 ? -1 : 1) * (0.25 + r() * 0.75) * (0.4 + en * 0.6) * 0.0014 * torto;
-      hAlvo = (r() * 1.1 - 0.42) * 0.0006 * ladeira;
-    }
-    c += (cAlvo - c) * 0.03;
-    h += (hAlvo - h) * 0.025;
-    curva[i] = c;
-    relevo[i] = h;
-  }
 
   // 8. fichas sobre a linha, em colcheias
   /** @type {Moeda[]} */ const moedas = [];
@@ -531,12 +511,7 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
       const p = eventos.find(e => e.acao === 'pulo' && t > e.t && t < e.t + 0.5);
       moedas.push({ t, x: tabela[iDe(t) * 4], y: p ? 1.9 : 0.7 });
     }
-  // 9. túnel no primeiro respiro da música, turbos na entrada dos trechos fortes e radares espalhados
-  const calmo = musica.secoes.findIndex(
-    (s, i) => i && s.energia < 0.5 && (musica.secoes[i + 1]?.t ?? 0) - s.t > 4.5 && s.t < musica.duracao - 16
-  );
-  /** @type {[number,number]|null} */ const tunel =
-    calmo > 0 ? [musica.secoes[calmo].t, Math.min(musica.secoes[calmo + 1].t, musica.secoes[calmo].t + 11)] : null;
+  // 9. turbos na entrada dos trechos fortes
   /** @type {Turbo[]} */ const turbos = [];
   const quieto = t => eventos.every(e => t < e.t - 0.24 || t > e.t + e.segura + 0.24);
   musica.secoes.forEach((s, i) => {
@@ -547,8 +522,6 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
         break;
       }
   });
-  const radares = [];
-  for (let t = 17; t < musica.duracao - 6; t += 23) if (!tunel || t < tunel[0] - 3 || t > tunel[1] + 3) radares.push(t);
   // 10. itens a cada dez segundos, mais ou menos: sorteio próprio, para não mexer no resto da pista
   /** @type {Item[]} */ const itens = [];
   {
@@ -597,7 +570,7 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
         else if (c.t > q) break;
       ate = Math.min(ate, fim - 1) - 0.1;
       const n = eventos.filter(e => e.t > t && e.t < ate).length;
-      if (n < 8 || ate - t < 7 || (tunel && t < tunel[1] && ate > tunel[0])) continue;
+      if (n < 8 || ate - t < 7) continue;
       chefes.push({
         t,
         ate,
@@ -606,6 +579,21 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
       });
     }
   }
+  // 12. o chão: curvas, ladeiras e túneis, por último porque desviam dos saltos e dos chefes; radares fora dos túneis
+  const { curva, relevo, ladeira, tuneis } = tracar({
+      musica,
+      regiao: fase.regiao,
+      nivel: fase.nivel,
+      amostras,
+      passo: PASSO,
+      t0: T0,
+      saltos: eventos.filter(e => e.queda).map(e => e.t),
+      ocupados: chefes.map(c => [c.t, c.ate]),
+      inicio,
+      fim
+    }),
+    radares = [];
+  for (let t = 17; t < musica.duracao - 6; t += 23) if (tuneis.every(([a, b]) => t < a - 3 || t > b + 3)) radares.push(t);
   return {
     versao: VERSAO,
     intensidade: curvaDeIntensidade(musica),
@@ -615,13 +603,14 @@ export const gerarPista = (musica, fase, modo, { semente = 0, arco } = {}) => {
     turbos,
     radares,
     quedas: eventos.filter(e => e.queda).map(e => e.t),
-    tunel,
+    tuneis,
     obstaculos,
     moedas,
     fitas,
     tabela,
     curva,
     relevo,
+    ladeira,
     amostras
   };
 };

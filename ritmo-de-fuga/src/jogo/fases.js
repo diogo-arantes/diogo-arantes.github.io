@@ -1,5 +1,5 @@
 /*
- * FASES — a campanha (18 pistas em 6 regiões), os modos e a régua de dificuldade.
+ * FASES — a campanha (21 pistas em 7 regiões), os modos e a régua de dificuldade.
  * Garante: toda dificuldade do jogo sai de `regua(nivel, modo)`.
  * Nunca: gera pista ou julga jogada.
  */
@@ -30,7 +30,10 @@ const LISTA = [
   ['neve', 'Nevasca', 150, -2, 3, F4, '', [0.7, 1.7], 'nevasca', 0, ['semBatida', 0], 88],
   ['futuro', 'Linha alta', 140, 0, 1, F3, '', NOITE, '', 0, ['nitro', 3], 88],
   ['futuro', 'Distrito neon', 148, 2, 2, F4, '', NOITE, '', 0, ['combo', 90], 90],
-  ['futuro', 'Último nível', 156, -2, 3, F4, '', NOITE, '', 1, ['combo', 110], 92]
+  ['futuro', 'Último nível', 156, -2, 3, F4, '', NOITE, '', 1, ['combo', 110], 92],
+  ['serradomar', 'Caminho do mar', 126, 0, 1, F3, '', [-1, 0.5], '', 0, ['fichas', 100], 88],
+  ['serradomar', 'Véu de noiva', 134, 3, 2, F2, '', [-0.75, 1.1], 'neblina', 0, ['fitas', 3], 90],
+  ['serradomar', 'Descida da serra', 144, -2, 3, F4, '', [-0.3, 2.2], '', 0, ['semBatida', 0], 90]
 ];
 /** @type {Fase[]} */ export const FASES = LISTA.map((l, i) => ({
   id: l[0] + ((i % 3) + 1),
@@ -48,7 +51,7 @@ const LISTA = [
   precisao: l[11]
 }));
 export const MODOS = { passeio: 'Passeio', fuga: 'Fuga', implacavel: 'Implacável' };
-/** Régua de dificuldade: do nível 12 em diante quem aperta é a música. @param {number} nivel 1..18 @param {string} modo chave de MODOS @returns {Regua} */
+/** Régua de dificuldade: do nível 12 em diante quem aperta é a música. @param {number} nivel 1..21 @param {string} modo chave de MODOS @returns {Regua} */
 export const regua = (nivel, modo) => {
   const p = Math.min(1, (nivel - 1) / 11),
     e = (a, b) => a + (b - a) * p,

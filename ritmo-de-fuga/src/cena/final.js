@@ -1,5 +1,5 @@
 /*
- * FINAL — a cena curta que fecha a fuga, uma por região: balsa, túnel, trem, ponte, avalanche e portal.
+ * FINAL — a cena curta que fecha a fuga, uma por região: balsa, túnel, trem, ponte, avalanche, portal e cachoeira.
  * Garante: só começa depois que as regras deram a fuga por vencida; termina em `DURA` segundos; dura o mesmo com ou sem polícia; com "reduzir tremor" não acontece.
  * Nunca: altera pontos, tempo da música ou a partida. Só diz ao Mundo onde ficam carro, câmera, viaturas e peças.
  *
@@ -308,6 +308,38 @@ const CENAS = {
       f.fixaMira = [0, 3.6, 0];
       f.parada = 9;
     }
+  },
+  serradomar: {
+    em: 1.5,
+    corte: [-60, 70],
+    /** Véu de noiva: a estrada entra por trás de uma cachoeira. O carro fura a água e some na gruta; a polícia para no paredão. */
+    monta(f) {
+      f.por(M.gruta(), T.DoubleSide);
+      f.veu = f.cascata(M.veuDagua());
+      f.poca = f.cascata(M.pocaDagua());
+    },
+    anda(f, d, u) {
+      const x = -d,
+        z = f.grupo.position.z;
+      f.some = x > 26;
+      f.sumido += x > 0 ? f.dt : 0;
+      if (x > -1 && !f.passou) {
+        f.passou = true;
+        f.mundo.soco = 1;
+        f.mundo.tremor = 0.6;
+        for (let i = 0; i < 6; i++) f.mundo.fumaca(8, [(i - 2.5) * 1.1, 0.5 + (i % 3), z + 0.5], 1.4, 3.2);
+        f.mundo.faiscas(110, [0, 2, z + 0.6], '#e9fbff', 17);
+      }
+      // a água abre onde o carro passa e fecha de novo
+      const abre = rampa(0, 0.12, f.sumido) * (1 - rampa(0.35, 1, f.sumido));
+      f.veu.scale.set(1 + abre * 0.05, 1, 1 + abre * 0.6);
+      f.ritmo = x > 26 ? 0 : 1 - 0.45 * rampa(1, 1.4, u);
+      for (let i = 0; i < 5; i++)
+        f.mundo.luz((Math.random() - 0.5) * 15, 0.4 + Math.random() * 2, z + 1 + Math.random() * 2, 0.5, 0.58, 0.6, 3.4, undefined, 0.16);
+      f.fixa = [8.5, 2.6, 25];
+      f.fixaMira = [0, 5, 0];
+      f.parada = 10;
+    }
   }
 };
 
@@ -328,6 +360,13 @@ export class Final {
     const m = new T.Mesh(geo, lado ? this.mundo.duasFaces() : this.mundo.mSolido);
     m.frustumCulled = false;
     pai.add(m);
+    return m;
+  }
+  /** Uma peça de água corrente. @param {any} geo */
+  cascata(geo) {
+    const m = new T.Mesh(geo, this.mundo.aguaSolta());
+    m.frustumCulled = false;
+    this.grupo.add(m);
     return m;
   }
   limpar() {

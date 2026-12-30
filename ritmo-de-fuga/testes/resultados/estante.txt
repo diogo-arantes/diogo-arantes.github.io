@@ -1,22 +1,22 @@
-ao abrir       {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Giro Vermelho', 't': 25.7, 'P': 25.7, 'chip': '\n          \n            \n            \n            Som', 'ev': 164, 'G': 'sorteio', 'aviso': '', 'nivel': 0.13}
-1º clique      {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Giro Vermelho', 't': 27.5, 'P': 27.5, 'chip': '\n          \n            \n            \n            Som', 'ev': 199, 'G': 'sorteio', 'aviso': '', 'nivel': 0.17}
-depois         {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Giro Vermelho', 't': 29, 'P': 29, 'chip': '\n          \n            \n            \n            Som', 'ev': 199, 'G': 'sorteio', 'aviso': '', 'nivel': 0.21}
-garagem        {'estado': 'garagem', 'ctx': 'running', 'toca': True, 'mus': 'Giro Vermelho', 't': 30.5, 'P': 30.5, 'chip': '\n          \n            \n            \n            Som', 'ev': 111, 'G': 'sorteio', 'aviso': '', 'nivel': 0.13}
+ao abrir       {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': None, 't': 28.4, 'P': 7.1, 'chip': '\n          \n            \n            \n            Som', 'ev': 426, 'G': 'sorteio', 'aviso': 'Carregando a música…', 'nivel': 0.15}
+1º clique      {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': None, 't': 30.8, 'P': 8.8, 'chip': '\n          \n            \n            \n            Som', 'ev': 504, 'G': 'sorteio', 'aviso': '', 'nivel': 0.21}
+depois         {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': None, 't': 32.3, 'P': 10.9, 'chip': '\n          \n            \n            \n            Som', 'ev': 504, 'G': 'sorteio', 'aviso': '', 'nivel': 0.1}
+garagem        {'estado': 'garagem', 'ctx': 'running', 'toca': False, 'mus': None, 't': 35.8, 'P': 14.5, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'sorteio', 'aviso': '', 'nivel': 0.03}
 pintura cara   Limão custa 900 fichas. Faltam 900: junte nas pistas ou tire na caixa surpresa.
 carro          ['trovao', '{"trovao":"#1d5a3c"}', '#1d5a3c']
-subiu          {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 16.2, 'P': 16.2, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': 'Pista pronta. O arquivo fica só neste navegador.', 'nivel': 0.01} | tela de batida aberta: False
-subiu          {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Outra faixa', 't': 11.6, 'P': 11.6, 'chip': '\n          \n            \n            \n            Som', 'ev': 59, 'G': 'mmy94kyik', 'aviso': 'Pista pronta. O arquivo fica só neste navegador.', 'nivel': 0.1} | tela de batida aberta: False
+subiu          {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 24.9, 'P': 0.6, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': 'Pista pronta. O arquivo fica só neste navegador.', 'nivel': 0.06} | tela de batida aberta: False
+subiu          {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Outra faixa', 't': 5.1, 'P': 0.6, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaam2qs', 'aviso': 'Pista pronta. O arquivo fica só neste navegador.', 'nivel': 0.09} | tela de batida aberta: False
 estante        ['♪ Outra faixa *', '♪ Samba lento']
-setas .5        [33, True]
-setas 2        [102, True]
-setas 1        [59, True]
-trocou         {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 15.9, 'P': 15.9, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.08}
-ajustar batida {'estado': 'batida', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 28.1, 'P': 16, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.18}
-cancelou       {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 15.9, 'P': 15.9, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.08}
-jogando        {'estado': 'jogando', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 1.3, 'P': 1.3, 'chip': '\n          \n            \n            \n            Som', 'ev': 59, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.24}
-de volta       {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 16.2, 'P': 16.2, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.02}
-desligou       {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 16.9, 'P': 16.8, 'chip': '\n          \n            \n            \n            Sem som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.17}
-religou        {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 17.8, 'P': 17.8, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0.17}
+setas .5        [301, True]
+setas 2        [414, True]
+setas 1        [346, True]
+trocou         {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 24.6, 'P': 0.3, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.07}
+ajustar batida {'estado': 'batida', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 28.1, 'P': 0.4, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0}
+cancelou       {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': 'Samba lento', 't': 30.3, 'P': 0, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.07}
+jogando        {'estado': 'jogando', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 1.3, 'P': 1.3, 'chip': '\n          \n            \n            \n            Som', 'ev': 67, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.2}
+de volta       {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': 'Samba lento', 't': 3.4, 'P': 1.5, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.09}
+desligou       {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': 'Samba lento', 't': 4, 'P': 2.1, 'chip': '\n          \n            \n            \n            Sem som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.13}
+religou        {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': 'Samba lento', 't': 5, 'P': 3.1, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.12}
 youtube        video O YouTube só toca em páginas hospedadas na internet, não em arquivo aberto direto do aparelho.
-recarregou     {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Samba lento', 't': 16.2, 'P': 16.2, 'chip': '\n          \n            \n            \n            Som', 'ev': 65, 'G': 'mmy94kvz6', 'aviso': '', 'nivel': 0} [2, 'trovao']
-removeu        {'estado': 'menu', 'ctx': 'running', 'toca': True, 'mus': 'Última Volta', 't': 23.8, 'P': 23.7, 'chip': '\n          \n            \n            \n            Som', 'ev': 118, 'G': 'sorteio', 'aviso': '', 'nivel': 0} 1
+recarregou     {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': None, 't': 24.5, 'P': 9.9, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'mmyaalzkb', 'aviso': '', 'nivel': 0.1} [2, 'trovao']
+removeu        {'estado': 'menu', 'ctx': 'running', 'toca': False, 'mus': 'Samba lento', 't': 28.7, 'P': 0, 'chip': '\n          \n            \n            \n            Som', 'ev': 346, 'G': 'sorteio', 'aviso': '', 'nivel': 0.03} 1

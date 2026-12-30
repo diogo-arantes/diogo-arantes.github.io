@@ -11,10 +11,16 @@ export const FRENTE = 2.2;
 export const NB = 64,
   D0 = -100,
   DP = 9;
+/** troca de lado da encosta da Serra do Mar */ const ONDA = 0.0046,
+  FASE = 0.6;
 // ---------- GLSL comum ----------
-export const G_VERT = `uniform vec2 uDobra[${NB}];uniform float uS,uK,uTerra,uMar;
+export const G_VERT = `uniform vec2 uDobra[${NB}];uniform float uS,uK,uTerra,uMar,uEncosta;
   vec2 dobra(float d){float f=clamp((d-(${D0}.))/${DP}.,0.,${NB - 1}.999);int i=int(f);return mix(uDobra[i],uDobra[min(i+1,${NB - 1})],f-float(i));}
-  float terra(float x,float s){float a=abs(x);float h=smoothstep(9.,75.,a)*((sin(s*.021+x*.043)+sin(s*.0131-x*.027+1.7)+.5*sin(s*.047+x*.09))*.5+.7)*uTerra;if(uMar>.5&&x<0.)h=-smoothstep(9.,25.,a)*1.3;return h;}`;
+  float terra(float x,float s){float a=abs(x);float h=smoothstep(9.,75.,a)*((sin(s*.021+x*.043)+sin(s*.0131-x*.027+1.7)+.5*sin(s*.047+x*.09))*.5+.7)*uTerra;if(uMar>.5&&x<0.)h=-smoothstep(9.,25.,a)*1.3;
+    if(uEncosta>.5){float l=clamp(sin(s*${ONDA}+${FASE})*2.6,-1.,1.),q=x<0.?l:-l;h*=smoothstep(14.,40.,a);h+=q>0.?q*(smoothstep(8.4,15.,a)*4.6+smoothstep(13.,95.,a)*40.):q*(smoothstep(8.4,16.,a)*4.+smoothstep(13.,85.,a)*34.);}
+    return h;}`;
+/** Serra do Mar: que lado da estrada é o barranco neste ponto S. 1 = o esquerdo, -1 = o direito, entre os dois a estrada passa de um para o outro. A mesma conta está em `terra`. @param {number} S */
+export const encosta = S => Math.max(-1, Math.min(1, Math.sin(S * ONDA + FASE) * 2.6));
 export const G_FRAG = `uniform vec3 uSolV,uSolM,uSolCor,uNevoa,uNevoaSol,uAmb,uAmbChao;uniform float uDens,uPulso,uNoite,uTempo;uniform float uBanda[8];uniform sampler2D uRuido,uCeu;
   uniform float uFebre,uBat;uniform vec3 uFebA,uFebB;
   vec3 nevoar(vec3 c,vec3 mv){float d=length(mv),f=1.-exp(-pow(d*uDens,1.45));vec3 n=mix(uNevoa,uNevoaSol,pow(max(dot(mv/d,uSolV),0.),6.));
@@ -30,11 +36,11 @@ uniform sampler2D uSomb;uniform mat4 uSombM;uniform float uSombOn,uBS;uniform ve
     if(uLamp>.01&&uPoste.x>.5){float g=floor(s/uPoste.x);for(int k=0;k<2;k++){float i=g+float(k),l=mod(i,2.)>.5?1.:-1.,ds=s-i*uPoste.x,dx=x-l*uPoste.y;c+=uPosteC*exp(-(ds*ds*.016+dx*dx*.026));}c*=uLamp*exp(-max(h-7.,0.)*.5)*(1.-tunel(s));}
     float fd=d-2.;if(uFarol>.01&&fd>0.){float fl=abs(x-uCarroX)/(1.5+fd*.17);c+=vec3(1.,.88,.68)*uFarol*smoothstep(0.,5.,fd)*exp(-fd*.034)*exp(-fl*fl*1.5)*exp(-max(h-1.-fd*.03,0.)*.8);}
     return c;}
-  vec3 nevoarT(vec3 c,vec3 mv,float s){float t=tunel(s);return mix(nevoar(c,mv),mix(c,vec3(.075,.05,.034),1.-exp(-length(mv)*.006)),t);}
+  /* t = quanto o ponto está dentro do túnel */ vec3 nevoarT(vec3 c,vec3 mv,float t){return mix(nevoar(c,mv),mix(c,vec3(.075,.05,.034),1.-exp(-length(mv)*.006)),t);}
   vec3 ceuEm(vec3 d,float lod){return textureLod(uCeu,vec2(atan(d.x,-d.z)/6.28318+.5,clamp((asin(clamp(d.y,-1.,1.))+.1)/1.67,.002,.998)),lod).rgb*(1.-.45*uFebre)+mix(uFebA,uFebB,clamp(d.x*.7+.5,0.,1.))*uFebre*.42*smoothstep(0.,.25,d.y);}`;
 // sol com sombra e túnel; a luz 0 é o sol (ordem de criação em Mundo)
 export const LUZES =
-  'float rfT=tunel(vSx),rfSol=sombra(vMundo)*(1.-rfT),rfFora=1.-.88*rfT;\n' +
+  '#ifdef RF_FORA\nfloat rfT=0.;\n#else\nfloat rfT=tunel(vSx)*step(abs(vXp),9.);\n#endif\nfloat rfSol=sombra(vMundo)*(1.-rfT),rfFora=1.-.88*rfT;\n' +
   T.ShaderChunk.lights_fragment_begin.replace(
     'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );',
     'getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );directLight.color*=(UNROLLED_LOOP_INDEX==0)?rfSol:rfFora;'

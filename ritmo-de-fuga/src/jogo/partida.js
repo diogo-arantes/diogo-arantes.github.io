@@ -24,8 +24,8 @@ const PULO = 0.5;
 const VOO = 0.85;
 const REFRAO = 4;
 const BAIXO = 0.55;
-const NITRO = 5;
-const NO_CEU = 5;
+/** Segundos de nitro aceso e, por alto, de voo do X. */ export const NITRO = 6.75;
+const NO_CEU = 6.75;
 const ALTURA = 4;
 const CARGAS = 3; // segundos; metros; voos guardados
 /** Segundos em que o toque atrasado ainda vale para a troca que o carro já fez sozinho, em vez de virar uma segunda troca. */ const ATRASO = 0.28;
@@ -350,7 +350,7 @@ export const Partida = class {
     }
   }
 
-  /** Escolhe o pouso perto de 5 s, no ponto com mais folga antes da próxima manobra, e espalha estrelas pelo caminho. */
+  /** Escolhe o pouso perto de `NO_CEU` segundos, no ponto com mais folga antes da próxima manobra, e espalha estrelas pelo caminho. */
   #decolar(t) {
     if (this.voos < 1 || this.emVoo || t < 0 || t > this.musica.duracao - NO_CEU - 2) return;
     const evs = this.pista.eventos;

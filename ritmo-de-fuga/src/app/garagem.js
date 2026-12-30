@@ -6,11 +6,13 @@
 import { $, G, cobre, jogo, mundo, num, pintado, salvar } from './estado.js';
 import { BUZINAS, PLACAS, RARIDADES, RASTROS, TECLAS_BUZINA, limparPlaca } from '../jogo/colecao.js';
 import { CARROS, PINTURAS } from '../jogo/catalogo.js';
+import { calarAmostra } from './amostra.js';
 import { ligarSom } from './audio.js';
 import { tem, tocarBuzina, vestir } from './personalizar.js';
 import { nivelQueDa } from '../jogo/carteira.js';
 
 export function abrirGaragem() {
+  calarAmostra();
   jogo.estado = 'garagem';
   $('menu').hidden = true;
   $('garagem').hidden = false;

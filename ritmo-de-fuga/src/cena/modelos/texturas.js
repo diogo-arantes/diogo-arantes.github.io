@@ -81,6 +81,32 @@ export const texturas = () => {
     gc.quadraticCurveTo(x + l / 2, h * 0.6, x + l / 2, 0);
     gc.fill();
   }
+  // folha larga de bananeira: nervura no meio, veios inclinados e rasgos que o vento abre
+  const [lg, gl] = tela(512, 192);
+  for (let i = 0; i < 64; i++) {
+    const u = (i + 0.5) / 64,
+      l = 92 * Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.03) ** 0.72) ** 0.55;
+    for (const s of [-1, 1]) {
+      if (R() < 0.07) continue; // rasgo
+      const x = 6 + i * 7.8,
+        incl = 16 + u * 14,
+        corte = R() < 0.18 ? 0.8 + R() * 0.12 : 1;
+      gl.fillStyle = cz(150 + 62 * Math.abs(Math.sin(i * 0.9)) + R() * 34);
+      gl.beginPath();
+      gl.moveTo(x, 96);
+      gl.lineTo(x + 8.6, 96);
+      gl.lineTo(x + 8.4 + incl, 96 + s * l * corte);
+      gl.lineTo(x + incl, 96 + s * l * corte * 0.99);
+      gl.fill();
+    }
+  }
+  gl.fillStyle = cz(250);
+  gl.beginPath();
+  gl.moveTo(0, 91);
+  gl.lineTo(508, 95);
+  gl.lineTo(508, 97);
+  gl.lineTo(0, 101);
+  gl.fill();
   // ruído ladrilhável: r nuvem larga, g grão fino, b veios (rachaduras), a nuvem média
   const N = 256,
     d = new Uint8Array(N * N * 4),
@@ -144,10 +170,74 @@ export const texturas = () => {
     fronde: recorte(a, '#b0b0a2'),
     folhas: recorte(b, '#a0a094'),
     capim: recorte(c, '#b8b8a9'),
+    larga: recorte(lg, '#a6a698'),
     ruido: ru,
     sombra: new T.CanvasTexture(e),
     mancha: new T.CanvasTexture(o)
   };
+};
+/**
+ * O que se vê de uma roda depressa demais para contar os raios: em cima, o disco; embaixo, uma faixa para a banda do pneu.
+ * As manchas são irregulares de propósito: é por elas que o olho percebe o giro. @param {string} aro cor do aro @param {number|string} raios
+ */
+export const borraoDaRoda = (aro, raios) => {
+  const N = 256,
+    [c, g] = tela(N, N + 36),
+    R = sorteio(19),
+    cheio = typeof raios === 'string',
+    m = N / 2;
+  g.save();
+  g.beginPath();
+  g.arc(m, m, m, 0, 7);
+  g.clip();
+  // perto do cubo os raios se juntam; perto do aro sobra vão, e se vê o escuro de trás
+  const cobre = g.createRadialGradient(m, m, m * 0.12, m, m, m),
+    k = new T.Color(aro),
+    tinta = (f, al) => `rgba(${[k.r, k.g, k.b].map(v => Math.round(Math.min(1, v * f) * 255)).join()},${al})`;
+  if (cheio) {
+    cobre.addColorStop(0, tinta(1, 1));
+    cobre.addColorStop(1, tinta(0.92, 0.96));
+  } else {
+    cobre.addColorStop(0, tinta(0.95, 0.95));
+    cobre.addColorStop(0.35, tinta(0.8, 0.62));
+    cobre.addColorStop(0.82, tinta(0.7, 0.34));
+    cobre.addColorStop(0.9, tinta(1.05, 0.95));
+    cobre.addColorStop(1, tinta(0.8, 0.9));
+  }
+  g.fillStyle = cobre;
+  g.fillRect(0, 0, N, N);
+  // rastros dos raios: setores que começam nítidos e somem para trás, desiguais entre si
+  const n = cheio ? 6 : Number(raios) > 8 ? 7 : Number(raios);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283,
+      f = 0.45 + 0.55 * R();
+    for (let j = 0; j < 14; j++) {
+      g.fillStyle = cheio ? `rgba(0,0,0,${(0.05 * f * (14 - j)) / 14})` : tinta(1.25, (0.17 * f * (14 - j)) / 14);
+      g.beginPath();
+      g.moveTo(m, m);
+      g.arc(m, m, m * 0.86, a + j * 0.06, a + (j + 1) * 0.06 + 0.02);
+      g.fill();
+    }
+  }
+  // o céu refletido: um brilho largo de um lado só
+  g.fillStyle = 'rgba(255,255,255,.16)';
+  g.beginPath();
+  g.moveTo(m, m);
+  g.arc(m, m, m * 0.94, 0.4, 1.5);
+  g.fill();
+  g.fillStyle = aro;
+  g.beginPath();
+  g.arc(m, m, m * 0.2, 0, 7);
+  g.fill();
+  g.restore();
+  for (let i = 0; i < 40; i++) {
+    g.fillStyle = `rgba(${R() < 0.6 ? '190,190,200' : '0,0,0'},${0.05 + R() * 0.2})`;
+    g.fillRect(R() * N, N + 2, 6 + R() * 46, 34);
+  }
+  const t = new T.CanvasTexture(c);
+  t.encoding = T.sRGBEncoding;
+  t.anisotropy = 4;
+  return t;
 };
 /** Sinal de trânsito: 'limite' ou 'curva'. */
 export const sinal = tipo => {

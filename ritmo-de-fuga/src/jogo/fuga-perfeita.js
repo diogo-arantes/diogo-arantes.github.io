@@ -12,7 +12,6 @@ import { FASES, MODOS, regua } from './fases.js';
 import { ARCO } from './intensidade.js';
 import { CARROS } from './catalogo.js';
 import { VERSAO, gerarPista } from './pista.js';
-import { PRONTAS } from '../musica/prontas.js';
 
 /** Nível equivalente da campanha em cada dificuldade. */ const NIVEL = { passeio: 2, fuga: 5, implacavel: 9 };
 /** Quanto a polícia ganha por segundo. */ const DRENO = { passeio: 0, fuga: 0.3, implacavel: 0.62 };
@@ -25,7 +24,7 @@ const TEMA = {
 };
 
 /** A posição nesta lista vai nos links de desafio: música nova entra sempre no fim. */
-export const MUSICAS = [...PRONTAS.slice(0, 5).map(p => p.id), 'tema', ...PRONTAS.slice(5).map(p => p.id)];
+export const MUSICAS = 'retrovisor giro ultima fumaca baile tema poeira farol motor_aberto fume freio no_brakes'.split(' ');
 /** @param {Partial<Config>} c @returns {Config} */
 export const configDe = c => ({ versao: VERSAO, musica: 'tema', semente: 0, modo: 'fuga', setas: 1, cenario: 'centro1', ...c });
 /** Identifica a configuração nos recordes: só resultados de mesma chave se comparam. @param {Config} c @param {string} [titulo] da música da pessoa */

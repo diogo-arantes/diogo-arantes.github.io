@@ -13,7 +13,7 @@ import { regua } from '../jogo/fases.js';
 import { melhorDe } from '../dados/recordes.js';
 import { chaveRec, musicaCurta, musicaDa, valendo } from './musicas.js';
 
-/** Quanto a pessoa aceita esperar por uma música que ainda está chegando. */ const ESPERA = 2500;
+/** Quanto a pessoa aceita esperar por uma música que ainda está chegando. */ const ESPERA = 12000;
 
 /** A pista escolhida na tela de escolha. @returns {Corrida} */
 export function corridaDaPista() {

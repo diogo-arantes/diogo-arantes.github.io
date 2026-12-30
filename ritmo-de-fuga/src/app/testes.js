@@ -34,6 +34,22 @@ RF.final = (id, modo, seg) => {
   mundo.quadro = 0;
   mundo.quadroEm(t, 1 / 60, jogo.P);
 };
+/** A cena da prisão, `seg` segundos depois de a polícia pegar o carro no segundo `t` da pista. */
+RF.prisao = (id, seg, t = 30) => {
+  RF.cena(id, 'fuga', t, { dist: 6 });
+  jogo.P.acabou = true;
+  jogo.P.fugiu = false;
+  $('hud').hidden = true;
+  let u = jogo.P.t,
+    ritmo = 1;
+  for (let s = 0; s < seg; s += 1 / 60) {
+    ritmo = Math.max(0, ritmo - 0.72 / 60);
+    u += ritmo / 60;
+    mundo.quadroEm(u, 1 / 60, jogo.P, { seco: true });
+  }
+  mundo.quadro = 0;
+  mundo.quadroEm(u, 1 / 60, jogo.P);
+};
 /** Congela o laço e desenha a partida no instante t com piloto automático. */
 RF.cena = (id, modo, t, o) => {
   G.fase = id;

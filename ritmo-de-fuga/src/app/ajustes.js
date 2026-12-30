@@ -6,14 +6,16 @@
 import { ESCOLHAS } from '../cena/velocidade.js';
 import { $, G, jogo, mundo, niveis, noMenu, salvar } from './estado.js';
 import { ajusteDe, aplicarVolume, ligarSom, vibrar } from './audio.js';
+import { calarAmostra } from './amostra.js';
 import { desenharMenu, sintonizar, vitrine } from './menu.js';
 
 // ---------- calibração ----------
 function calibrar() {
   $('painel').close();
+  calarAmostra();
   ligarSom();
   jogo.som.parar(0.1);
-  jogo.ouvindo = null;
+  jogo.som.pararLaco(0.1);
   const seg = 0.6,
     n = 16,
     d = [];

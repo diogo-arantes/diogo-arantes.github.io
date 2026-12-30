@@ -984,6 +984,12 @@
   transform: none;
 }
 
+/* cena do fim ou da prisão: só ela, as tarjas e o aviso */
+#hud.cena > :not(#tarjas, #juizo) {
+  visibility: hidden;
+  transition: none;
+}
+
 #rota,
 #retro,
 #placar,
@@ -1037,15 +1043,25 @@
 }
 
 #zonas .alto {
-  top: 46%;
-  height: 34%;
+  top: 26%;
+  height: 38%;
   background: radial-gradient(closest-side, var(--acento), transparent);
 }
 
 #zonas .baixo {
-  top: 80%;
+  top: 64%;
   bottom: 0;
   background: linear-gradient(0deg, var(--acento), transparent);
+}
+
+#zonas b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: italic 800 clamp(18px, 5vmin, 26px) var(--t);
+  color: var(--papel);
+  text-shadow: 0 2px 8px var(--painel);
 }
 
 #zonas[data-z='esq'] .esq,

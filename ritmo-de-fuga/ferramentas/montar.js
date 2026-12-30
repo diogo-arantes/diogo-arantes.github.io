@@ -34,7 +34,7 @@ const faixas = fs
   .readdirSync(path.join(RAIZ, 'musicas'))
   .filter(f => f.endsWith('.mp3'))
   .map(f => f.slice(0, -4));
-const grades = `<script type="application/json" id="grades">${JSON.stringify(Object.fromEntries(faixas.map(f => [f, JSON.parse(ler(`musicas/${f}.json`).toString())])))}</script>`;
+const grades = `<script type="application/json" id="grades">${JSON.stringify(Object.fromEntries(faixas.filter(f => f !== 'abertura').map(f => [f, JSON.parse(ler(`musicas/${f}.json`).toString())])))}</script>`;
 /** Muda quando alguma música muda: é o que faz o navegador buscar de novo. */
 const SELO = createHash('sha1')
   .update(

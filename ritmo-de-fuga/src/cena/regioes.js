@@ -71,6 +71,19 @@ export const REGIOES = {
     serra: '#6f86a8',
     terra: 4.2
   },
+  serradomar: {
+    nome: 'Serra do Mar',
+    febre: ['#2fff8f', '#ff4fc0'],
+    acento: '#8dffa8',
+    painel: '#0d2f2a',
+    painel2: '#1b5548',
+    papel: '#f2fbe8',
+    chao: ['#41662c', '#34552a'],
+    mato: '#3f6f2e',
+    tom: [0.95, 1.03, 0.98],
+    serra: '#2c5e52',
+    terra: 0.8
+  },
   futuro: {
     nome: 'Cidade 2099',
     febre: ['#00e5ff', '#ff2bd6'],
@@ -84,6 +97,15 @@ export const REGIOES = {
     serra: '#1f2350',
     terra: 0
   }
+};
+/** O que a estrada atravessa nos túneis: [forma, cor da rocha, cor da vegetação]. pedra = um monolito liso de granito; morro = encosta coberta. @type {Record<string, ['morro'|'pedra', string, string]>} */
+export const MORROS = {
+  litoral: ['pedra', '#94827a', '#66783c'],
+  serra: ['morro', '#5c564c', '#45592f'],
+  centro: ['morro', '#5a5254', '#4a5a38'],
+  neve: ['morro', '#5c6780', '#e9f1fc'],
+  futuro: ['morro', '#2a2d44', '#343a5e'],
+  serradomar: ['pedra', '#a9aca0', '#5b8c44']
 };
 /** Regiões de cidade: calçada no lugar da terra, asfalto que reflete e nada de poeira. */
 export const URBANAS = ['centro', 'futuro'];
@@ -147,4 +169,19 @@ export const MOMENTOS = [
     noite: 1
   }
 ];
+/** Dia claro com sol alto: o instante -1, antes da hora dourada. */
+export const DIA = {
+  zen: '#1c66bd',
+  med: '#86b9de',
+  hor: '#d6e6ea',
+  sol: '#fff0cf',
+  luzN: '#ffffff',
+  somN: '#9db0c6',
+  nev: '#bcd2d6',
+  amb: '#c2daee',
+  chao: '#6d7d58',
+  alt: 0.6,
+  forca: 2.15,
+  noite: 0
+};
 export const NOMES_COR = ['zen', 'med', 'hor', 'sol', 'luzN', 'somN', 'nev', 'amb', 'chao'];

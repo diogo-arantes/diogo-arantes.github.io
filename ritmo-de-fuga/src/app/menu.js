@@ -3,6 +3,7 @@
  * Garante: a vitrine toca e joga sozinha no mesmo ponto da música.
  * Nunca: calcula pontos; a primeira tela, com o JOGAR AGORA, é de casa.js.
  */
+import { musicaDoTema, sintonizar as tema, tempoDoTema } from './tema.js';
 import { $, G, carro, cobre, faseDe, jogo, liberada, mundo, noMenu, num, salvar, tempo } from './estado.js';
 import { CARROS } from '../jogo/catalogo.js';
 import { CLIMA, NOVIDADE, TEXTO_MISSAO } from './textos.js';
@@ -10,7 +11,8 @@ import { FASES, MODOS, regua } from '../jogo/fases.js';
 import { Partida } from '../jogo/partida.js';
 import { REGIOES } from '../cena/regioes.js';
 import { abrirGaragem } from './garagem.js';
-import { deFundo, chaveRec, musicaDa, usaSua, valendo, virarSorteio } from './musicas.js';
+import { calarAmostra, tocarAmostra } from './amostra.js';
+import { chaveRec, musicaDa, usaSua, valendo, virarSorteio } from './musicas.js';
 import { PRONTAS } from '../musica/prontas.js';
 import { comecar, recomecar } from './partida.js';
 import { corridaDaPista, modoDaFuga } from './corrida.js';
@@ -40,12 +42,12 @@ export function pintar(fase = jogo.fase) {
   s.setProperty('--fb', c.febre[1]);
 }
 // ---------- menu ----------
-/** Ordem das regiões onde tudo está aberto. */ const VITRINE = ['centro', 'litoral', 'serra', 'deserto', 'neve', 'futuro'];
-/** O que cada quantidade de setas quer dizer, com o botão apertado. */
+/** Ordem das regiões onde tudo está aberto. */ const VITRINE = ['centro', 'serradomar', 'litoral', 'serra', 'deserto', 'neve', 'futuro'];
+/** O que cada intensidade quer dizer, com o botão apertado. */
 const SETAS = {
-  0.5: 'Só as batidas mais fortes viram seta. Mais fácil.',
+  0.5: 'Menos setas: só as batidas mais fortes. Mais fácil.',
   1: 'A música decide: poucas setas nas partes calmas, mais no refrão.',
-  2: 'Quase toda batida vira seta. Mais difícil.'
+  2: 'Mais setas: quase toda batida. Mais difícil.'
 };
 export function desenharMenu() {
   const fuga = G.rota === 'perfeita',
@@ -70,7 +72,12 @@ export function desenharMenu() {
       x => `<button data-c="${x.id}" aria-pressed="${x.id === c.id}" title="${x.dom}">${x.nome}</button>`
     ).join('');
   }
-  $('prontas').innerHTML = [['sorteio', 'Aleatória'], ['fase', 'Tema da fase'], ...PRONTAS.map(p => ['p:' + p.id, p.nome])]
+  $('prontas').innerHTML = [
+    ...PRONTAS.slice(0, 1).map(p => ['p:' + p.id, p.nome]),
+    ['sorteio', 'Aleatória'],
+    ['fase', 'Tema da fase'],
+    ...PRONTAS.slice(1).map(p => ['p:' + p.id, p.nome])
+  ]
     .map(
       ([id, n]) =>
         `<button data-m="${id}" aria-pressed="${G.musica === id}" class="${id !== G.musica && id === valendo() ? 'tocando' : ''}">${n}</button>`
@@ -89,9 +96,8 @@ export function desenharMenu() {
   $('fuga').setAttribute('aria-pressed', String(fuga));
   $('livre').setAttribute('aria-pressed', String(!fuga && G.livre));
   $('campanha').setAttribute('aria-pressed', String(!fuga && !G.livre));
-  $('subir').textContent = jogo.estante.some(r => !r.video) ? 'Subir outro arquivo' : 'Subir arquivo';
   $('conferir').hidden = !usaSua();
-  $('conferir').textContent = jogo.guardada?.video ? 'Acertar o ritmo' : 'Ajustar batida';
+  $('conferir').textContent = jogo.guardada?.video ? 'Acertar o ritmo' : 'Conferir batida';
   $('apagarSua').hidden = !usaSua();
   for (const b of $('setas').children) b.setAttribute('aria-pressed', String(+b.dataset.n === G.setas));
   const f = jogo.fase,
@@ -152,65 +158,53 @@ function desenharFicha(m) {
 export const telaDoMenu = () => ($('casa').hidden ? 'base' : 'casa');
 /** @param {'casa'|'base'} qual */
 export function mostrarTela(qual) {
+  if (qual === 'casa') calarAmostra();
   $('casa').hidden = qual !== 'casa';
   $('base').hidden = qual !== 'base';
   $('menu').classList.toggle('config', qual === 'base');
   $('menu').scrollTop = $('opcoes').scrollTop = 0;
   desenharMenu();
 }
-/** Põe a música da vitrine para tocar perto do refrão e leva o motorista automático até o mesmo ponto. */
+/** Acerta o tema com a tela aberta e o botão de som com o que se ouve. */
 export function sintonizar() {
-  const vivo = jogo.som?.ctx.state === 'running';
   desenharMudo();
-  const alheia = jogo.musica.video ? deFundo() : null; // o vídeo não toca no menu: entra a música de abertura, só como fundo
-  if (!noMenu() || !G.radio || !vivo || (jogo.musica.video && !alheia)) {
-    if (jogo.ouvindo && noMenu()) {
-      jogo.som.parar(0.3);
-      jogo.ouvindo = null;
-    }
-    return;
-  }
-  const m = alheia || jogo.musica,
-    fonte = m.audio || m.id;
-  jogo.aoFundo = !!alheia;
-  if (jogo.ouvindo !== fonte) {
-    jogo.som.parar(0.45);
-    const q = m.quedas[0];
-    jogo.som.tocar(m, 0.3, Math.max(0, Math.min(m.duracao - 45, q ? q - 7 : m.duracao * 0.3)), 0.62);
-    jogo.ouvindo = fonte;
-  }
-  if (alheia) return;
-  const t = jogo.som.tempo();
-  for (let x = Math.max(-1, jogo.tLivre); x < t; x += 1 / 40) {
-    jogo.bot(x);
-    jogo.P.atualizar(x);
-  }
-  jogo.tLivre = Math.max(jogo.tLivre, t);
+  tema();
 }
 /** Na Fuga Perfeita a pista escolhida empresta só a paisagem. @returns {Fase} */
 const faseDaVitrine = () => (G.rota === 'perfeita' ? faseDaFuga(configDe({ cenario: G.fase })) : jogo.fase);
 /** Prepara a cena com um motorista automático ao fundo. @param {Fase} [fase] outra pista, só para mostrar */
 export function vitrine(fase = faseDaVitrine()) {
   jogo.musica = musicaDa(jogo.fase);
-  jogo.pista = gerarPista(jogo.musica, fase, 'fuga');
-  jogo.P = new Partida(jogo.musica, jogo.pista, regua(1, 'passeio'), fase, carro(), () => {});
+  const fundo = musicaDoTema(); // a cena anda no que se ouve: o tema, não a música escolhida
+  jogo.pista = gerarPista(fundo, fase, 'fuga');
+  jogo.P = new Partida(fundo, jogo.pista, regua(1, 'passeio'), fase, carro(), () => {});
   jogo.bot = piloto(jogo.P);
   jogo.montada = null;
   pintar(fase);
-  mundo.carregar(jogo.musica, jogo.pista, fase, carro());
+  mundo.carregar(fundo, jogo.pista, fase, carro());
   mundo.verEspelho = false;
   recuar();
-  jogo.tLivre = -1;
-  jogo.ritmoLivre = 1;
   sintonizar();
+  jogo.ritmoLivre = 1;
+  jogo.tLivre = tempoDoTema();
+  jogo.noTema = jogo.som?.noLaco ? jogo.som.tempoDoLaco() - jogo.tLivre : 0;
+  for (let x = -1; x < jogo.tLivre; x += 1 / 40) {
+    jogo.bot(x);
+    jogo.P.atualizar(x);
+  }
 }
 /** Troca a vitrine depois de a tela responder ao toque; desiste se a pessoa já saiu para a corrida, que seria trocada por baixo. */
-const vitrineJa = () => setTimeout(() => noMenu() && vitrine(), 20);
+const vitrineJa = () =>
+  setTimeout(() => {
+    if (!noMenu()) return;
+    vitrine();
+    if (valendo() === 'fase') tocarAmostra(); // mudou a pista, mudou o tema dela
+  }, 20);
 /** @param {boolean} [voltando] vem de uma corrida: o sorteio vira para a próxima música */
 export function irMenu(voltando = false) {
   clearTimeout(jogo.tarefaFim);
+  calarAmostra();
   jogo.som?.parar(0.4);
-  jogo.ouvindo = null;
   jogo.som?.ctx.resume();
   jogo.estado = 'menu';
   for (const i of ['hud', 'campo', 'pausa', 'fim', 'garagem']) $(i).hidden = true;

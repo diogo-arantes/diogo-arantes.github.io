@@ -9,10 +9,10 @@ const casos = [
   ['vencivel.js', /pistas com problema: 0\b/, 'todas as pistas têm saída'],
   ['musicas-prontas.js', /problemas: 0\b/, 'setas em cima dos ataques nas músicas prontas'],
   ['voo-e-itens.js', /pouso fora da faixa 0 batidas 0/, 'voo pousa na faixa certa'],
-  ['quantidade-de-setas.js', /setas 2 fugas 54\/54/, 'menos e mais setas continuam vencíveis'],
-  ['fuga-perfeita.js', /problemas: 0\b/, 'Fuga Perfeita: 825 pistas iguais a cada geração, sem beco e sem batida nas setas'],
+  ['quantidade-de-setas.js', /setas 2 fugas 63\/63/, 'menos e mais setas continuam vencíveis'],
+  ['fuga-perfeita.js', /problemas: 0\b/, 'Fuga Perfeita: 900 pistas iguais a cada geração, sem beco e sem batida nas setas'],
   ['regras-novas.js', /problemas: 0\b/, 'polícia, Passeio, alívio, câmera, metas, recordes, métricas, desafio e WhatsApp'],
-  ['trechos.js', /problemas: 0\b/, 'batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone'],
+  ['ouvido.js', /problemas: 0\b/, 'batida, "1" do compasso, refrão e ataques lidos do áudio, contra o gabarito de 30 músicas'],
   ['tempo.js', /problemas: 0\b/, 'chuva de 30 s fora do deserto e da neve; cidade e campo anoitecem em um minuto'],
   ['direcao.js', /problemas: 0\b/, 'um toque atrasado não vira duas trocas de faixa'],
   ['chefes-e-caixa.js', /passeio +perfeito +chefes (\d+) derrubados \1 /, 'chefes derrubáveis e caixa sem repetição']

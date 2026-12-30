@@ -19,6 +19,7 @@ import { oferecerMedir } from './ajustes.js';
 import { tarjas } from './efeitos.js';
 import { vibrar } from './audio.js';
 import { DURA } from '../cena/final.js';
+import { DURA_PRISAO } from '../cena/prisao.js';
 import { jogarFuga } from './casa.js';
 
 /** O "quase" mais verdadeiro desta partida: [título, frase]. @param {boolean} fugiu @param {number} longe melhor tempo anterior @returns {[string,string]} */
@@ -104,9 +105,9 @@ export function terminar(fugiu) {
   esquentarVideo(); // a próxima partida já começa com a música baixada
   if (!fugiu) {
     jogo.som.efeito('batida');
-    mundo.tremor = 1;
+    jogo.som.prender();
+    mundo.tremor = 0.8;
   } else {
-    tarjas(true);
     for (let i = 0; i < 7; i++)
       setTimeout(
         () => {
@@ -118,25 +119,29 @@ export function terminar(fugiu) {
   }
   vibrar(fugiu ? [40, 40, 40, 40, 160] : [200, 60, 200], 1);
   $('hud').classList.remove('febril', 'dobro');
+  $('hud').classList.add('cena');
+  tarjas(true);
   $('dica').hidden = $('radio').hidden = true;
   $('zonas').dataset.z = '';
   const r = premiar(fugiu);
   prepararSorteio();
-  dizer(!jogo.corrida.regua.policia ? 'Chegamos!' : fugiu ? 'Fronteira!' : 'Pego!', '', fugiu ? 'var(--acento)' : '#ff6a5e');
+  dizer(
+    !jogo.corrida.regua.policia ? 'Chegamos!' : fugiu ? 'Fronteira!' : 'Pego!',
+    'toque para pular',
+    fugiu ? 'var(--acento)' : '#ff6a5e'
+  );
   const mostra = () => {
     jogo.pularFim = null;
     mostrar(fugiu, r);
   };
-  jogo.tarefaFim = setTimeout(mostra, !fugiu ? 1000 : G.calmo ? 2200 : DURA * 1000);
+  jogo.tarefaFim = setTimeout(mostra, G.calmo ? 2200 : (fugiu ? DURA : DURA_PRISAO) * 1000);
   const desde = performance.now();
   // quem já viu a cena toca na tela e vai direto ao resultado
-  jogo.pularFim = fugiu
-    ? () => {
-        if (performance.now() - desde < 1100) return;
-        clearTimeout(jogo.tarefaFim);
-        mostra();
-      }
-    : null;
+  jogo.pularFim = () => {
+    if (performance.now() - desde < 1100) return;
+    clearTimeout(jogo.tarefaFim);
+    mostra();
+  };
 }
 
 /** Resultado contra quem desafiou. @param {Corrida} c */

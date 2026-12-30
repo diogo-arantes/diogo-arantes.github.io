@@ -2,9 +2,9 @@ ok    todas as pistas têm saída
 ok    setas em cima dos ataques nas músicas prontas
 ok    voo pousa na faixa certa
 ok    menos e mais setas continuam vencíveis
-ok    Fuga Perfeita: 825 pistas iguais a cada geração, sem beco e sem batida nas setas
+ok    Fuga Perfeita: 900 pistas iguais a cada geração, sem beco e sem batida nas setas
 ok    polícia, Passeio, alívio, câmera, metas, recordes, métricas, desafio e WhatsApp
-ok    batida achada ouvindo só pedaços de cinco músicas, com som limpo e de microfone
+ok    batida, "1" do compasso, refrão e ataques lidos do áudio, contra o gabarito de 30 músicas
 ok    chuva de 30 s fora do deserto e da neve; cidade e campo anoitecem em um minuto
 ok    um toque atrasado não vira duas trocas de faixa
 ok    chefes derrubáveis e caixa sem repetição

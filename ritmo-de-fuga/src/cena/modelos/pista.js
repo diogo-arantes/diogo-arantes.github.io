@@ -236,10 +236,14 @@ export const lampadaTunel = () => {
     );
   return p.fim();
 };
-/** Boca do túnel com o morro por cima. @param {string} rocha @param {string} mato */
-export const portal = (rocha, mato) => {
+/**
+ * Boca do túnel com o que a estrada atravessa por cima: um morro comprido ou uma pedra só, alta e lisa.
+ * @param {string} rocha @param {string} mato @param {'morro'|'pedra'} [forma] @param {number} [qual] muda o recorte
+ */
+export const portal = (rocha, mato, forma = 'morro', qual = 0) => {
   const p = new Peca(),
-    R = sorteio(31),
+    pedra = forma === 'pedra',
+    R = sorteio(31 + qual * 7),
     f = new T.Shape();
   f.moveTo(-15, 0);
   f.lineTo(-13, 11);
@@ -258,20 +262,36 @@ export const portal = (rocha, mato) => {
     -1.2
   ).por(bloco(27.4, 0.6, 1.9, 0.1), '#aca393', { r: 0.9 }, 0, 11.1, -0.5);
   for (const s of [-1, 1]) p.por(bloco(0.7, 0.3, 0.3, 0.05), '#ffd79a', { e: 8 }, s * 5.4, 8.4, 0.25);
-  const nx = 64,
-    nz = 16,
+  const nx = 72,
+    nz = 20,
+    LARG = pedra ? 190 : 300,
+    fundo = pedra ? 78 : 62,
+    torto = (qual ? -1 : 1) * 12,
+    /** altura do topo em cada x: a pedra é um domo de paredes quase em pé; o morro, uma encosta comprida */ topo = x => {
+      if (!pedra) return 34 * Math.exp(-(x * x) / 5200) + 6 * Math.sin(x * 0.06 + 1 + qual) + 3 * Math.sin(x * 0.17);
+      const u = (x - torto) / 56,
+        w = (x - torto * 4.4) / 40;
+      return (
+        Math.max(74 * Math.max(0, 1 - Math.abs(u) ** 3.2) ** 0.55, 46 * Math.max(0, 1 - Math.abs(w) ** 3) ** 0.6) +
+        5 * Math.exp(-(x * x) / 7000) +
+        2.4 * Math.sin(x * 0.11 + qual) -
+        Math.max(0, Math.abs(x) - 52) * 1.3 // dos lados a pedra desce até o vale
+      );
+    },
     h = (x, v) => {
       const a = Math.abs(x),
-        b = a < 13.5 ? 10.8 : Math.max(-2, 10.8 - (a - 13.5) * 0.9),
-        t = 34 * Math.exp(-(x * x) / 5200) + 6 * Math.sin(x * 0.06 + 1) + 3 * Math.sin(x * 0.17);
+        b = a < 13.5 ? 10.8 : Math.max(pedra ? -44 : -2, 10.8 - (a - 13.5) * 0.9),
+        sobe = pedra ? 1 - (1 - v) ** 3.4 : 1 - (1 - v) ** 2.2;
       return (
-        b + (Math.max(b + 2, t) - b) * (1 - (1 - v) ** 2.2) + Math.sin(x * 0.9 + v * 9) * 0.5 * v + Math.sin(x * 0.37 - v * 14) * 0.9 * v
+        b +
+        (Math.max(b + 2, topo(x)) - b) * sobe +
+        (Math.sin(x * 0.9 + v * 9) * 0.5 + Math.sin(x * 0.37 - v * 14) * 0.9) * v * (pedra ? 0.45 : 1)
       );
     },
     P = (i, j) => {
-      const x = (i / nx - 0.5) * 300,
+      const x = (i / nx - 0.5) * LARG,
         v = j / nz;
-      return [x, h(x, v), -1 - v * 62];
+      return [x, h(x, v), -1 - v * fundo];
     };
   const N = (i, j) => {
     const a = P(Math.max(0, i - 1), j),
@@ -291,8 +311,12 @@ export const portal = (rocha, mato) => {
         [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)],
         [n, N(i + 1, j), N(i + 1, j + 1), N(i, j + 1)],
         null,
-        cor(n[1] > 0.62 + R() * 0.16 ? mato : rocha).multiplyScalar(0.82 + R() * 0.3),
-        { r: 1 }
+        // na pedra, o mato só pega onde há apoio, e a água da chuva deixa riscos escuros de cima a baixo
+        cor(n[1] > (pedra ? 0.74 : 0.62) + R() * 0.16 ? mato : rocha).multiplyScalar(
+          (pedra ? 0.93 + R() * 0.1 : 0.82 + R() * 0.3) *
+            (pedra && n[1] < 0.7 && Math.sin(i * 2.9) + Math.sin(i * 1.3 + 2) > 0.9 ? 0.66 : 1)
+        ),
+        { r: pedra ? 0.8 : 1 }
       );
     }
   return p.fim();
