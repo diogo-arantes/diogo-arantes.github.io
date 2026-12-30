@@ -1,0 +1,24 @@
+# Diogo Arantes
+
+> Portfólio de Diogo Privato Arantes, engenheiro de software e IA aplicada, mais de 30 anos desenvolvendo software, sistemas de dados, produtos digitais e automações.
+
+- Página inicial: https://hotflame.com.br/
+- Idioma original: português (Brasil); projetos também têm páginas em inglês e espanhol.
+
+## Projetos
+- [RobustLaw](https://hotflame.com.br/projetos/robustlaw/): Software jurídico com inteligência artificial.
+- [Trevo](https://hotflame.com.br/projetos/trevo/): Plataforma de comércio eletrônico SaaS.
+- [Ritmo de Fuga](https://hotflame.com.br/projetos/ritmo-de-fuga/): Jogo 3D de corrida, na batida da música · 2026.
+- [Meu Quintal](https://hotflame.com.br/projetos/meu-quintal/): Sabonetes artesanais, loja e operação digital.
+- [HotFlame](https://hotflame.com.br/projetos/hotflame/): Curso de Python e lógica de programação.
+- [Hórus](https://hotflame.com.br/projetos/horus/): Gestão e análise de processos judiciais.
+- [Phoenix](https://hotflame.com.br/projetos/phoenix/): Processamento de documentos com inteligência artificial.
+- [Scraping inteligente](https://hotflame.com.br/projetos/scraping-inteligente/): Coleta e organização de informações.
+- [Crypto](https://hotflame.com.br/projetos/crypto/): Mercado e operações automatizadas.
+
+## Perfil
+- Formação: Engenharia Mecatrônica (UNICAMP), especialização em TIC (École Centrale de Lyon), MBA em Gestão de TI (FGV).
+- Experiência com software corporativo, produtos SaaS, dados, IA aplicada e automação.
+- Contato público: diogo.arantes@gmail.com
+
+> Este arquivo é um resumo editorial. O Google não exige nem garante uso de llms.txt para indexação ou resultados de IA.

@@ -7,7 +7,7 @@
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const translations = window.PORTFOLIO_I18N || { en: {}, es: {} };
-  const original = {};
+  const original = Object.assign({}, window.PORTFOLIO_PT_I18N || {});
   let currentLanguage = 'pt';
   let activeModalButton = null;
   let closeModal = () => {};
@@ -24,7 +24,7 @@
       phoenix: ['Processamento documental', 'Leitura de PDFs e imagens com extração estruturada, OCR e inteligência artificial.', 'Revisão', 'Busca de dados contraditórios e conferência humana, em especial em documentação imobiliária.'],
       horus: ['O sistema', 'Visões de dívidas e créditos, consulta de processos, partes e movimentações, painéis editáveis e dashboards.', 'Integração', 'Organização de informações vindas de fontes processuais, incluindo dados de tribunais e do Escavador.'],
       quintal: ['A loja', 'Site, experiência de compra, pedidos, administração e painéis de vendas para uma marca de sabonetes artesanais.', 'Além do digital', 'Participação nos produtos físicos, escolha de materiais, moldes, embalagens e identidade visual.'],
-      ritmo: ['O jogo', 'O próprio áudio gera a pista, e o jogador precisa acompanhar a batida com curvas, saltos e derrapagens.', 'O que construí', '18 fases em 6 regiões, 15 carros, 12 músicas originais, calibração de áudio, PWA offline e testes automatizados. Concebi e conduzi o projeto com apoio do Claude.'],
+      ritmo: ['O jogo', 'O próprio áudio gera a pista, e o jogador precisa acompanhar a batida com curvas, saltos e derrapagens.', 'O que construí', '18 fases em 6 regiões, 15 carros, 12 músicas originais, calibração de áudio, PWA offline e testes automatizados. Concebi e conduzi o projeto com apoio de IA.'],
       hotflame: ['O conteúdo', 'Ensino de lógica, algoritmos e Python por meio de exemplos, exercícios e desafios práticos.', 'A proposta', 'Ajudar iniciantes a sair da teoria e começar a escrever e entender seus próprios programas.'],
       trevo: ['De onde veio', 'O Meu Quintal precisava de uma loja para uma única marca. Essa experiência inspirou a criação de um SaaS para diferentes lojistas.', 'A plataforma', 'Catálogo, estoques, kits, pedidos, pagamentos, expedição, CRM, relatórios e recursos de operação comercial. Em desenvolvimento.'],
       robustlaw: ['O produto', 'Sistema para processos, documentos, movimentações, tarefas, agenda, prazos e financeiro, com um copiloto operacional.', 'IA e qualidade', 'Leitura documental, extração de dados, apoio contextual e validação orientada a evidências, com testes e revisões. Em desenvolvimento.'],
@@ -38,7 +38,7 @@
       phoenix: ['Document processing', 'Reading PDFs and images with structured extraction, OCR, and artificial intelligence.', 'Review', 'Finding contradictory data and supporting human checks, especially in real-estate documentation.'],
       horus: ['The system', 'Debt and credit views, court case queries, parties and updates, editable panels, and dashboards.', 'Integration', 'Organizing information from legal sources, including courts and Escavador data.'],
       quintal: ['The store', 'Website, shopping experience, orders, administration, and sales dashboards for a handmade soap brand.', 'Beyond digital', 'Product development, materials, molds, packaging, and visual identity.'],
-      ritmo: ['The game', 'The music itself generates the track, and players need to follow the beat with turns, jumps, and drifts.', 'What I built', '18 stages across 6 regions, 15 cars, 12 original songs, audio calibration, offline PWA, and automated tests. I conceived and led the project with Claude’s support.'],
+      ritmo: ['The game', 'The music itself generates the track, and players need to follow the beat with turns, jumps, and drifts.', 'What I built', '18 stages across 6 regions, 15 cars, 12 original songs, audio calibration, offline PWA, and automated tests. I conceived and led the project with AI assistance.'],
       hotflame: ['The content', 'Teaching logic, algorithms, and Python through examples, exercises, and practical challenges.', 'The idea', 'Helping beginners move beyond theory and start writing and understanding their own programs.'],
       trevo: ['Where it came from', 'Meu Quintal needed a store for a single brand. That experience inspired a SaaS platform for many merchants.', 'The platform', 'Catalogs, inventory, kits, orders, payments, shipping, CRM, reports, and day-to-day commerce tools. In development.'],
       robustlaw: ['The product', 'A system for cases, documents, court updates, tasks, calendars, deadlines, and finance, with an operational copilot.', 'AI & quality', 'Document reading, data extraction, contextual assistance, and evidence-based validation, with tests and reviews. In development.'],
@@ -52,7 +52,7 @@
       phoenix: ['Procesamiento documental', 'Lectura de PDF e imágenes con extracción estructurada, OCR e inteligencia artificial.', 'Revisión', 'Búsqueda de datos contradictorios y verificación humana, especialmente en documentación inmobiliaria.'],
       horus: ['El sistema', 'Vistas de deudas y créditos, consultas de procesos, partes y movimientos, paneles editables y dashboards.', 'Integración', 'Organización de información jurídica procedente de tribunales y fuentes como Escavador.'],
       quintal: ['La tienda', 'Sitio web, experiencia de compra, pedidos, administración y paneles de ventas para una marca de jabones artesanales.', 'Más allá de lo digital', 'Desarrollo de productos, materiales, moldes, embalajes e identidad visual.'],
-      ritmo: ['El juego', 'La propia música genera la pista y el jugador sigue el ritmo con giros, saltos y derrapes.', 'Lo que construí', '18 fases en 6 regiones, 15 coches, 12 canciones originales, calibración de audio, PWA sin conexión y pruebas automatizadas. Concebí y dirigí el proyecto con apoyo de Claude.'],
+      ritmo: ['El juego', 'La propia música genera la pista y el jugador sigue el ritmo con giros, saltos y derrapes.', 'Lo que construí', '18 fases en 6 regiones, 15 coches, 12 canciones originales, calibración de audio, PWA sin conexión y pruebas automatizadas. Concebí y dirigí el proyecto con apoyo de IA.'],
       hotflame: ['El contenido', 'Enseñanza de lógica, algoritmos y Python con ejemplos, ejercicios y desafíos prácticos.', 'La propuesta', 'Ayudar a principiantes a pasar de la teoría a escribir y comprender sus propios programas.'],
       trevo: ['De dónde surgió', 'Meu Quintal necesitaba una tienda para una marca. Esa experiencia inspiró una plataforma SaaS para muchos comerciantes.', 'La plataforma', 'Catálogo, inventario, kits, pedidos, pagos, envíos, CRM, informes y herramientas comerciales. En desarrollo.'],
       robustlaw: ['El producto', 'Un sistema para procesos, documentos, movimientos, tareas, agenda, plazos y finanzas, con un copiloto operativo.', 'IA y calidad', 'Lectura documental, extracción de datos, ayuda contextual y validación basada en evidencias, con pruebas y revisiones. En desarrollo.'],
@@ -63,7 +63,7 @@
     ritmo: 'https://hotflame.com.br/ritmo-de-fuga/',
     trevo: 'https://trevo.eco.br/',
     robustlaw: 'http://robustlaw.com.br/',
-    hotflame: 'https://hotflame.com.br/',
+    hotflame: 'https://hotflame.com.br/curso/',
     // Endereço provisório para o Meu Quintal: confirmar antes de publicar.
     quintal: 'https://meuquintalsabonetes.com.br/'
   };
@@ -98,10 +98,18 @@
       button.classList.toggle('is-selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+    // Keep links to project interviews in the same language as the page.
+    const projectPath = lang === 'en' ? 'en/projects' : lang === 'es' ? 'es/proyectos' : 'projetos';
+    $$('.project-card h3 a, .project-card .project-case-link, .journey-case-link').forEach(link => {
+      const match = link.pathname.match(/\/(?:projetos|projects|proyectos)\/([^/]+)\/?$/);
+      if (match) link.setAttribute('href', '/' + projectPath + '/' + match[1] + '/');
+    });
+    $$('.footer-privacy, .privacy-prompt [data-privacy="details"]').forEach(link => {
+      link.setAttribute('href', lang === 'en' ? '/en/privacy/' : lang === 'es' ? '/es/privacidad/' : '/privacidade/');
+    });
     const feedback = $('#copy-feedback');
     if (feedback) feedback.textContent = '';
-    const meta = $('meta[name="description"]');
-    if (meta) meta.content = lang === 'en' ? 'Diogo Arantes: more than 30 years building software, digital products, data systems and AI.' : lang === 'es' ? 'Diogo Arantes: más de 30 años desarrollando software, productos digitales, sistemas de datos e IA.' : 'Diogo Privato Arantes. Mais de 30 anos desenvolvendo software, produtos digitais, dados e inteligência artificial.';
+    // O SEO estático desta URL é em pt-BR. Traduções visuais permanecem disponíveis.
   }
 
   function initLanguages() {
@@ -128,8 +136,8 @@
     }));
     document.addEventListener('click', event => { if (!wrapper.contains(event.target)) close(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !popup.hidden) { event.preventDefault(); close(true); } });
-    let stored = 'pt';
-    try { stored = localStorage.getItem('portfolio-diogo-language') || 'pt'; } catch { /* armazenamento pode estar bloqueado */ }
+    let stored = window.PORTFOLIO_DEFAULT_LANG || (/^\/en\/?$/.test(location.pathname) ? 'en' : /^\/es\/?$/.test(location.pathname) ? 'es' : 'pt');
+    if (stored === 'pt') { try { stored = localStorage.getItem('portfolio-diogo-language') || 'pt'; } catch { /* armazenamento pode estar bloqueado */ } }
     applyLanguage(stored);
   }
 
@@ -323,11 +331,11 @@
 
     const draw = time => {
       raf = window.requestAnimationFrame(draw);
-      if (time - lastFrame < 32) return;
+      if (time - lastFrame < (width < 600 ? 42 : 33)) return;
       lastFrame = time;
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = isContact ? '#f5d49b' : '#f2c987';
-      const rows = width < 600 ? 27 : 34;
+      const rows = width < 600 ? 23 : 34;
       const horizon = isContact ? .38 : .49;
       for (let row = 0; row < rows; row++) {
         const depth = row / (rows - 1);
@@ -357,7 +365,7 @@
     }};
   }
 
-  function initVanta() {
+  function initVanta() { // Local Canvas2D wave: no WebGL or external CDN needed.
     if (reduceMotion.matches) return;
 
     // Small moving dots only in the opening and contact, never CSS dots.
@@ -370,25 +378,8 @@
 
     function mount(zone) {
       if (vantaInstances.has(zone.element)) return;
-      // Only one section is generally in view, including on small screens.
-      try {
-        const opts = {
-          el: zone.element, THREE: window.THREE, mouseControls: true, touchControls: true,
-          gyroControls: false, minHeight: 200, minWidth: 200, scale: 1, scaleMobile: 1,
-          color: zone.color, color2: zone.color2, backgroundColor: 0x191b1b,
-          backgroundAlpha: 0, showLines: false, size: zone.size, spacing: zone.spacing,
-          speed: zone.speed
-        };
-        let effect = null;
-        if (window.VANTA && window.THREE && typeof window.VANTA.DOTS === 'function') {
-          try { effect = window.VANTA.DOTS(opts); }
-          catch (error) { console.warn('Vanta DOTS unavailable; using the local JS wave.', error); }
-        }
-        if (!effect) effect = createParticleWave(zone);
-        if (effect) vantaInstances.set(zone.element, effect);
-      } catch (error) {
-        console.warn('Particle wave unavailable; continuing without animation.', error);
-      }
+      const effect = createParticleWave(zone);
+      if (effect) vantaInstances.set(zone.element, effect);
     }
 
     function unmount(zone) {

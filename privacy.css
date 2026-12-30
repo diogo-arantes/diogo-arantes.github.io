@@ -1,0 +1,11 @@
+/* Consent UI shared by all static pages. Analytics stays disabled until approval. */
+.privacy-prompt[hidden] { display:none !important; }
+.privacy-prompt {position:fixed;z-index:300;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(800px,calc(100vw - 32px));background:#2d2a26;color:#f6ecde;border:1px solid rgba(242,207,153,.42);border-radius:18px;padding:22px 23px;box-shadow:0 20px 76px rgba(0,0,0,.56);display:flex;gap:24px;align-items:center;font-family:inherit;}
+.privacy-prompt>div:first-child{min-width:0;flex:1}.privacy-prompt strong{display:block;font-size:15px;line-height:1.35;margin-bottom:6px;letter-spacing:-.01em;color:#f7e3c5}
+.privacy-prompt p{font-size:12.5px;line-height:1.65;margin:0;color:#d5c7b5}
+.privacy-prompt a{color:#f8d399;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.privacy-actions{flex:0 0 auto;display:flex;align-items:center;gap:9px}.privacy-actions button{cursor:pointer;padding:12px 15px;min-height:44px;white-space:nowrap;font-size:12px;font-weight:750;border-radius:10px;font-family:inherit}
+.privacy-decline{background:transparent;color:#f1e3d0;border:1px solid rgba(250,231,199,.35)}.privacy-accept{background:#f1d09a;color:#24211e;border:1px solid #f1d09a}.privacy-accept:hover{background:#ffdda5}
+.privacy-prompt :is(a,button):focus-visible{outline:2px solid #fff1d8;outline-offset:3px}
+@media(max-width:700px){.privacy-prompt{align-items:stretch;flex-direction:column;gap:14px;bottom:max(10px,env(safe-area-inset-bottom));width:calc(100vw - 24px);padding:19px}.privacy-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.privacy-actions button{white-space:normal;padding:12px 10px}}
+@media(max-width:380px){.privacy-prompt{padding:16px}.privacy-prompt p{font-size:12px}.privacy-prompt strong{font-size:14px}}

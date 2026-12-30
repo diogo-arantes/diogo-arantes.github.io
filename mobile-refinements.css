@@ -1,0 +1,105 @@
+/* Revision 5: polish responsive reading, buttons, and project images without changing desktop design. */
+.project-card h3 a{color:inherit;text-decoration:none;transition:color .2s}.project-card h3 a:hover{color:#f7dba9}
+.project-footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}
+.project-case-link{display:inline-flex;align-items:center;padding:7px 0;color:#e2bc83;font-size:12px;font-weight:750;text-decoration:none;border-bottom:1px dotted rgba(235,197,135,.5)}
+.project-case-link:hover{color:#fff1d9;border-bottom-color:#fff1d9}
+.project-visit{display:inline-flex;align-items:center}
+.footer-bottom{flex-wrap:wrap;gap:12px 24px}
+.footer-privacy,.footer-privacy-settings{color:#d5bea0;opacity:.87;font-size:12px}
+.footer-privacy:hover,.footer-privacy-settings:hover{color:#ffe7bf;opacity:1}
+.footer-privacy-settings{border:0;background:none;padding:7px 0;cursor:pointer;font:inherit;font-size:12px}
+:where(.project-case-link,.footer-privacy,.footer-privacy-settings):focus-visible{outline:2px solid #eec68a;outline-offset:4px;border-radius:3px}
+@media (max-width:980px) {
+  .nav-links{top:calc(100% - 5px);right:max(18px,env(safe-area-inset-right));}
+  .site-nav .nav-inner{min-width:0}
+}
+@media (max-width:760px) {
+  .section{padding-block:68px}
+  .container{width:calc(100% - 42px)}
+  .section h2{letter-spacing:-.055em;line-height:1.1}
+  .hero{padding-top:116px;padding-bottom:64px}
+  .hero h1{font-size:clamp(2.7rem,9.6vw,4.3rem);letter-spacing:-.07em;line-height:1.13;margin:24px 0 20px;max-width:100%;overflow-wrap:normal}
+  .title-accent{white-space:normal}
+  .hero-lead{max-width:550px;font-size:15.5px;line-height:1.76;margin-bottom:29px}
+  .hero-actions{margin-bottom:35px}
+  .hero-facts{max-width:100%;align-items:flex-start;gap:12px}
+  .section-heading{margin-bottom:28px}
+  .section-heading > p{font-size:15px;line-height:1.75}
+  .projects-grid{gap:18px}
+  .project-card--wide{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .project-card--wide .project-media{order:-1;aspect-ratio:16/9;min-height:0;background:#262421;border:0;border-bottom:1px solid rgba(245,217,176,.12)}
+  .project-card--wide .project-info{order:1;padding:27px 25px 25px}
+  .project-media > img{width:100%;height:100%;object-fit:cover;object-position:left center}
+  .project-info h3{font-size:clamp(29px,5.5vw,39px)}
+  .project-card p{font-size:14px;line-height:1.7}
+  .project-card .project-tagline{font-size:13px}
+  .project-footer{padding-top:15px;gap:10px 22px}
+  .project-card--simple{min-height:0}
+  .project-card--simple h3{font-size:30px}
+  .expertise-grid{gap:14px}
+  .contact-section{padding:76px 0 85px}
+  .contact-panel{border-radius:17px}
+}
+@media(max-width:620px) {
+  .site-nav,.nav-inner{min-height:73px}
+  .nav-inner{gap:8px}
+  .nav-actions{gap:6px}
+  .brand{gap:7px}
+  .brand-symbol{width:39px;height:39px;border-radius:11px;font-size:28px}
+  .brand-copy strong{font-size:12px;white-space:nowrap}
+  .brand-copy small{font-size:8px;letter-spacing:0;}
+  .nav-contact,.language-trigger,.menu-toggle{min-height:42px;min-width:42px}
+  .language-trigger{padding:8px 9px;gap:5px}
+  .language-trigger-label{font-size:11px}
+  .hero{min-height:0;padding-top:122px;padding-bottom:60px}
+  .hero h1{font-size:clamp(2.45rem,10.2vw,3.85rem);line-height:1.12;letter-spacing:-.075em}
+  .hero-actions{gap:9px;align-items:stretch}
+  .hero-actions .btn-primary{min-height:49px;padding:13px 18px}
+  .hero-actions .btn-quiet{padding:13px 10px}
+  .hero-facts{display:grid;grid-template-columns:1fr 1fr;gap:19px 14px}
+  .hero-facts .fact-divider{display:none}
+  .hero-facts > div:nth-of-type(5){grid-column:1/-1}
+  .hero-facts strong{font-size:13px}
+  .hero-facts span{font-size:11px;line-height:1.5}
+  .capabilities-strip .cap-strip-inner{gap:14px 17px}
+  .section-kicker{font-size:10px;letter-spacing:.14em}
+  .section h2{font-size:clamp(2.15rem,9vw,3.2rem);margin-top:15px}
+  .about-main{line-height:1.68}
+  .about-signature{max-width:100%}
+  .trait-grid{gap:12px}
+  .project-info{padding:21px !important}
+  .project-media{aspect-ratio:16/9 !important}
+  .project-tags{gap:7px}
+  .project-tags span{padding:5px 8px;font-size:10px}
+  .project-card--simple{padding:22px}
+  .project-card--last{padding:23px}
+  .trevo-screen-brand{height:30px;min-height:30px;width:auto;padding-inline:8px;border-radius:0 0 9px 0;font-size:12px}
+  .trevo-screen-brand svg{width:20px}
+  .current-heading h2{font-size:clamp(2.55rem,9vw,3.3rem)}
+  .feed-row{min-height:75px}
+  .education-card p{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
+  .education-card p strong{margin-left:auto}
+  .contact-section h2{font-size:clamp(2.5rem,10vw,4.1rem)}
+  .contact-panel{padding:23px 20px}
+  .email-row{gap:12px}
+  .contact-email{font-size:14px;overflow-wrap:anywhere}
+  .copy-email{min-height:44px}
+  .conteudo-completo{width:calc(100vw - 20px);max-height:calc(100dvh - 24px);border-radius:17px;padding:49px 19px 24px}
+  .modal-grid{gap:18px}
+  .footer-bottom{align-items:center;justify-content:flex-start}
+}
+@media(max-width:385px){
+  .container{width:calc(100% - 34px)}
+  .brand-copy strong{font-size:11px}
+  .nav-contact{width:42px;max-width:42px;padding:9px}
+  .hero h1{font-size:clamp(2.25rem,10.8vw,2.65rem)}
+  .hero-actions{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .hero-actions .btn-quiet{justify-content:center;min-height:43px}
+  .hero-facts{gap:16px 8px}
+}
+@media(prefers-reduced-motion:reduce){.project-card,.btn,.project-card h3 a{transition:none!important}}
+@media(max-width:480px){
+  .brand-copy small{display:none}
+  .nav-contact span{display:none}
+  .nav-contact{width:42px;min-width:42px;padding-inline:9px}
+}

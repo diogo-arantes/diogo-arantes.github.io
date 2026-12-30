@@ -1215,3 +1215,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #f4d092; outline-offs
   .projects-grid .project-card:hover { transform: none !important; }
   .conteudo-completo .fechar-conteudo { transition: none; }
 }
+
+/* v6: quiet editorial interview, no accordions and no extra media. */
+
+.journey-case-link{display:inline-flex;align-items:center;min-height:44px;color:#f3d3a0!important;font-size:13px;font-weight:750;margin-top:8px;text-decoration:underline;text-underline-offset:4px}
