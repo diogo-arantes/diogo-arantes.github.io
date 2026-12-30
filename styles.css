@@ -1,7 +1,7 @@
 /*
   Diogo Arantes — portfólio pessoal
   Projeto estático: HTML + CSS + JS. Sem build e sem imagens externas obrigatórias.
-  Mantém os efeitos DOTS e HALO da página anterior, com fallback em CSS.
+  Efeito DOTS em ondas apenas no inicio e no contato; sem HALO nem bolinhas CSS.
 */
 
 :root {
@@ -165,11 +165,10 @@ h1, h2, h3 { text-wrap: balance; }
 .statement-asterisk { position: absolute; right: 35px; top: 57px; color: #abd7b8; font-size: 64px; animation: spin-slow 40s linear infinite; }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 
-/* Projects: retain the Vanta HALO from the original page */
+/* Projects: background gradients only, without animated effects */
 .projects-section { isolation: isolate; background: #112629; color: #eff6f2; overflow: hidden; padding-top: 125px; padding-bottom: 118px; }
 .projects-content { position: relative; z-index: 2; }
 .projects-haze { position: absolute; inset: 0; background: radial-gradient(ellipse at 85% 15%, rgba(77, 139, 121, .17), transparent 42%), linear-gradient(170deg, #122b2d, #102327 85%); z-index: -1; }
-.vanta-halo { top: -100px; height: 760px; opacity: .12; }
 .section-heading-light .section-kicker { color: #b0eebf; }
 .section-heading-light h2 { color: #fff; }
 .section-heading-light .muted-heading { color: #9bc7b2; }
@@ -693,7 +692,6 @@ body { background: radial-gradient(circle at top, #132022 0%, #0f1718 44%, #0c13
 
 .projects-section { background: #0f1718; }
 .projects-haze { background: radial-gradient(ellipse at 85% 15%, rgba(77, 139, 121, .10), transparent 42%), linear-gradient(170deg, #10191b, #0d1415 85%); }
-.vanta-halo { opacity: .05; }
 .filter-btn { background: rgba(255, 255, 255, .018); border-color: rgba(202, 243, 217, .12); color: #a8beb7; }
 .filter-btn.is-active { background: rgba(213, 244, 224, .92); color: #173126; }
 .project-card { background: rgba(255, 255, 255, .038); border-color: rgba(221, 247, 237, .10); box-shadow: none; }
@@ -1107,79 +1105,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid #f4d092; outline-offs
   object-position: left center;
 }
 
-/* DOTS/Three.js: pontos móveis discretos em trechos escolhidos da página.
-   O padrão CSS continua visível quando WebGL/CDN estiver indisponível. */
-.current-section,
-.ai-section,
+/* Particle wave lives only in the opening and contact sections. */
 .contact-section {
-  position: relative;
   isolation: isolate;
-  overflow: hidden;
 }
-.current-section > .container,
-.ai-section > .container,
 .contact-section > .container {
   position: relative;
   z-index: 2;
 }
-.vanta-section-dots,
-.hero #vanta-dots {
-  background-image:
-    radial-gradient(circle at center, rgba(241, 198, 132, .60) 1.8px, transparent 2.3px),
-    radial-gradient(circle at center, rgba(255, 226, 174, .38) 1.3px, transparent 1.8px),
-    radial-gradient(circle at center, rgba(244, 215, 171, .33) 2px, transparent 2.5px);
-  background-size: 174px 154px, 241px 191px, 319px 247px;
-  background-position: 18px 14px, 94px 51px, 41px 107px;
-  background-repeat: repeat;
-  animation: floating-particles 35s linear infinite alternate;
-}
-.hero #vanta-dots {
-  opacity: .22;
-  background-image:
-    radial-gradient(circle at center, rgba(244, 193, 111, .42) 1.5px, transparent 2.3px),
-    radial-gradient(circle at center, rgba(249, 207, 138, .28) 1.2px, transparent 2px);
-  background-size: 183px 164px, 263px 221px;
-  background-position: 10px 25px, 121px 90px;
-}
-.current-section .vanta-section-dots {
-  inset: 0 0 0 auto;
-  width: 66%;
-  opacity: .25;
-  mask-image: linear-gradient(90deg, transparent, #000 36%, #000 85%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36%, #000 85%, transparent);
-}
-.ai-section .vanta-section-dots {
-  inset: 0 auto 0 0;
-  width: 63%;
-  opacity: .22;
-  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 75%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 75%, transparent);
-}
-.contact-section .vanta-section-dots {
-  inset: 0 0 0 auto;
-  width: 59%;
-  opacity: .25;
-  mask-image: linear-gradient(90deg, transparent, #000 37%, #000 90%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 37%, #000 90%, transparent);
-}
-@keyframes floating-particles {
-  0% { background-position: 18px 14px, 94px 51px, 41px 107px; }
-  100% { background-position: 60px -24px, 37px 102px, 125px 39px; }
-}
-@media (max-width: 760px) {
-  .current-section .vanta-section-dots,
-  .ai-section .vanta-section-dots,
-  .contact-section .vanta-section-dots {
-    width: 100%;
-    opacity: .16;
-  }
-  .hero #vanta-dots { opacity: .16; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vanta-section-dots,
-  .hero #vanta-dots { animation: none; }
-}
-
 
 /* Revisão 3: elementos interativos, projetos e partículas */
 .statement p strong {
@@ -1245,30 +1178,40 @@ a:focus-visible, button:focus-visible { outline: 2px solid #f4d092; outline-offs
   outline: 2px solid #f0cf95;
   outline-offset: 3px;
 }
-/* Início: partículas maiores, mais nítidas e mais rápidas; sem halo. */
-.hero #vanta-dots {
-  opacity: .65;
-  background-image:
-    radial-gradient(circle at center, rgba(248, 208, 147, .89) 2.3px, transparent 3.1px),
-    radial-gradient(circle at center, rgba(252, 228, 176, .75) 1.8px, transparent 2.8px),
-    radial-gradient(circle at center, rgba(232, 174, 111, .66) 2.7px, transparent 3.5px);
-  background-size: 139px 124px, 207px 173px, 278px 215px;
-  background-position: 12px 25px, 101px 55px, 51px 114px;
-  animation: floating-particles-v3 13s linear infinite alternate;
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.28) 0%, rgba(0,0,0,.42) 37%, #000 82%);
-  mask-image: linear-gradient(to right, rgba(0,0,0,.28) 0%, rgba(0,0,0,.42) 37%, #000 82%);
+/* Only the small Vanta DOTS points are drawn; no CSS dot textures. */
+.hero #vanta-dots,
+.contact-section #vanta-contact {
+  background-image: none;
+  background-color: transparent;
+  animation: none;
 }
-.hero #vanta-dots canvas { opacity: .87 !important; }
-@keyframes floating-particles-v3 {
-  from { background-position: 12px 25px, 101px 55px, 51px 114px; }
-  to { background-position: 124px -58px, -29px 116px, 182px -28px; }
+.hero #vanta-dots {
+  opacity: .72;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.20), rgba(0,0,0,.62) 38%, #000 82%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,.20), rgba(0,0,0,.62) 38%, #000 82%);
+}
+.contact-section #vanta-contact {
+  inset: 0 0 0 auto;
+  width: 79%;
+  opacity: .85;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 24%, #000 63%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 24%, #000 63%);
+}
+.hero #vanta-dots canvas,
+.contact-section #vanta-contact canvas {
+  opacity: .94 !important;
 }
 @media (max-width: 760px) {
-  .hero #vanta-dots { opacity: .37; }
+  .hero #vanta-dots { opacity: .60; }
+  .contact-section #vanta-contact {
+    width: 100%;
+    opacity: .73;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  }
   .conteudo-completo .fechar-conteudo { margin: -18px -4px 0 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero #vanta-dots { animation: none; }
   .projects-grid .project-card:hover { transform: none !important; }
   .conteudo-completo .fechar-conteudo { transition: none; }
 }

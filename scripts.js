@@ -293,23 +293,84 @@
     });
   }
 
-  function initVanta() {
-    if (reduceMotion.matches || !window.VANTA || !window.THREE) return;
+  // No CSS particles: this small canvas wave is used only if the Vanta CDN fails.
+  function createParticleWave(zone) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+    zone.element.appendChild(canvas);
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) { canvas.remove(); return null; }
 
-    // DOTS mais presentes no começo, com movimento um pouco mais rápido.
-    // O IntersectionObserver libera o WebGL fora da área visível.
+    let width = 0;
+    let height = 0;
+    let raf = null;
+    let lastFrame = 0;
+    const isContact = zone.id === 'vanta-contact';
+    const resize = () => {
+      const rect = zone.element.getBoundingClientRect();
+      const dpr = Math.min(1.6, window.devicePixelRatio || 1);
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    if (observer) observer.observe(zone.element);
+    else window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    const draw = time => {
+      raf = window.requestAnimationFrame(draw);
+      if (time - lastFrame < 32) return;
+      lastFrame = time;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = isContact ? '#f5d49b' : '#f2c987';
+      const rows = width < 600 ? 27 : 34;
+      const horizon = isContact ? .38 : .49;
+      for (let row = 0; row < rows; row++) {
+        const depth = row / (rows - 1);
+        const yBase = (horizon + (1 - horizon) * Math.pow(depth, 1.75)) * height;
+        const step = (width < 600 ? 10 : 12) + depth * (width < 600 ? 11 : 16);
+        const radius = .55 + .46 * depth;
+        const alpha = (.13 + .53 * depth) * (isContact ? 1.10 : 1);
+        ctx.globalAlpha = Math.min(.75, alpha);
+        for (let x = -step; x <= width + step; x += step) {
+          const phase = x * .010 + row * .22 - time * .00082;
+          const wave = Math.sin(phase) * (8 + 17 * depth) +
+            Math.cos(x * .005 + depth * 10 + time * .00056) * 7;
+          const y = yBase + wave;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+    raf = window.requestAnimationFrame(draw);
+    return { destroy() {
+      if (raf !== null) window.cancelAnimationFrame(raf);
+      if (observer) observer.disconnect();
+      else window.removeEventListener('resize', resize);
+      canvas.remove();
+    }};
+  }
+
+  function initVanta() {
+    if (reduceMotion.matches) return;
+
+    // Small moving dots only in the opening and contact, never CSS dots.
+    // An IntersectionObserver frees WebGL when its section is not visible.
     const zones = [
-      { id: 'vanta-dots', color: 0xf2c17b, color2: 0xffdf9b, size: 2.05, spacing: 21, speed: 1.65 },
-      { id: 'vanta-current', color: 0xe0b27a, color2: 0xc99766, size: 1.4, spacing: 23, speed: 1.12 },
-      { id: 'vanta-ai', color: 0xe8bb82, color2: 0x9c7d55, size: 1.3, spacing: 24, speed: 1.12 },
-      { id: 'vanta-contact', color: 0xeac48d, color2: 0xbd9268, size: 1.45, spacing: 24, speed: 1.12 }
+      { id: 'vanta-dots', color: 0xf2c987, color2: 0xffdfab, size: 1.20, spacing: 20.5, speed: 1.55 },
+      { id: 'vanta-contact', color: 0xf5d49b, color2: 0xe7b67d, size: 1.32, spacing: 22, speed: 1.30 }
     ].map(zone => ({ ...zone, element: document.getElementById(zone.id) }))
       .filter(zone => zone.element);
 
     function mount(zone) {
-      if (vantaInstances.has(zone.element) || typeof window.VANTA.DOTS !== 'function') return;
-      // Em celulares menores, o pontilhado animado em CSS substitui os WebGL extras.
-      if (window.innerWidth < 620 && zone.id !== 'vanta-dots') return;
+      if (vantaInstances.has(zone.element)) return;
+      // Only one section is generally in view, including on small screens.
       try {
         const opts = {
           el: zone.element, THREE: window.THREE, mouseControls: true, touchControls: true,
@@ -318,10 +379,15 @@
           backgroundAlpha: 0, showLines: false, size: zone.size, spacing: zone.spacing,
           speed: zone.speed
         };
-        const effect = window.VANTA.DOTS(opts);
+        let effect = null;
+        if (window.VANTA && window.THREE && typeof window.VANTA.DOTS === 'function') {
+          try { effect = window.VANTA.DOTS(opts); }
+          catch (error) { console.warn('Vanta DOTS unavailable; using the local JS wave.', error); }
+        }
+        if (!effect) effect = createParticleWave(zone);
         if (effect) vantaInstances.set(zone.element, effect);
       } catch (error) {
-        console.warn('Efeito visual indisponível; mantendo as partículas em CSS.', error);
+        console.warn('Particle wave unavailable; continuing without animation.', error);
       }
     }
 
@@ -333,8 +399,7 @@
     }
 
     if (!('IntersectionObserver' in window)) {
-      const heroZone = zones.find(zone => zone.id === 'vanta-dots');
-      if (heroZone) mount(heroZone);
+      zones.forEach(mount);
       return;
     }
     const bySection = new Map(zones.map(zone => [zone.element.parentElement, zone]));

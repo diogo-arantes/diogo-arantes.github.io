@@ -1,6 +1,6 @@
 # Portfólio — Diogo Privato Arantes
 
-Revisão 3 de 30/12/2026. Site estático, responsivo e sem etapa de build.
+Revisão 4 de 30/12/2026. Site estático, responsivo e sem etapa de build.
 
 ## Como executar
 
@@ -8,7 +8,7 @@ Revisão 3 de 30/12/2026. Site estático, responsivo e sem etapa de build.
 python3 -m http.server 8000
 ```
 
-Abra `http://localhost:8000/` no navegador. Para publicar, envie **todos os arquivos** da pasta `portfolio-diogo/`, incluindo `assets/`, `styles.css`, `scripts.js` e `translations.js`.
+Abra `http://localhost:8000/` no navegador. O ZIP da revisao 4 ja tem `index.html` na raiz: publique os arquivos diretamente na raiz do site, mantendo `assets/`, `styles.css`, `scripts.js` e `translations.js` na mesma estrutura.
 
 ## Principais alterações desta revisão
 
@@ -16,7 +16,8 @@ Abra `http://localhost:8000/` no navegador. Para publicar, envie **todos os arqu
 - Cartões com imagem em uma linha e demais projetos em duas colunas; todos visíveis, sem filtros.
 - Botões externos em nova aba para RobustLaw, Trevo, Ritmo de Fuga, Meu Quintal e HotFlame. Botões `Ver detalhes` abrem os modais na própria página.
 - Texto sobre testes, qualidade e resolução de problemas, descrição dos dashboards e interesses pessoais revisados. Laboratório de ideias inclui vídeos no texto e nas tags.
-- Sem Vanta HALO. Vanta DOTS mais visível e mais rápido no início; permanece em outras seções em intensidade reduzida, com criação/destruição por visibilidade. Há partículas CSS como alternativa quando WebGL/CDN não estiverem disponíveis e respeito ao movimento reduzido do sistema.
+- Revisao 4: removidas todas as bolinhas grandes de CSS e as respectivas animacoes. Apenas a abertura e 08 / CONTATO utilizam ondas de pontos pequenos por JavaScript. O contato e um pouco mais evidente. Sem HALO, sem pontos em AGORA/IA ou outras secoes.
+- A animacao preferencial usa Vanta DOTS; se o CDN falhar, um Canvas2D leve desenha a onda em JavaScript. Nenhuma textura fixa de bolinhas. Instancias sao liberadas fora da area visivel e o movimento reduzido e respeitado.
 - Cartões se elevam ao passar o mouse. O botão `X` dos modais foi redesenhado para o tema escuro.
 - Traduções da seção inteira em português, inglês e espanhol; opções de idioma, WhatsApp e cópia de e-mail preservados.
 
@@ -35,10 +36,10 @@ Com Playwright Python e Chromium instalados:
 
 ```bash
 python3 test_site.py
-python3 test_ajustes_v3.py
+python3 test_efeitos_v4.py
 ```
 
-Os testes incluem a execução offline, sem depender de fontes externas, nas larguras 1440, 820, 390 e 350 pixels. Validam: dez cartões na ordem solicitada, links e abertura em nova aba, cinco imagens, idiomas, modal e botão de fechar, cópia do e-mail, comportamento do hover, animações DOTS com montagens/desmontagens controladas e ausência de erros JavaScript e de overflow horizontal.
+Os testes incluem a execução offline, sem depender de fontes externas, nas larguras 1440, 820, 390 e 350 pixels. Validam: dez cartões na ordem solicitada, links e abertura em nova aba, cinco imagens, idiomas, modal e botão de fechar, cópia do e-mail, comportamento do hover, verificacao das duas ondas de pontos, fallback de Canvas2D, ausencia de bolinhas CSS e de erros JavaScript ou overflow horizontal.
 
 ## Antes de publicar
 
