@@ -82,3 +82,8 @@ Sitelinks, snippets e menções na Busca com IA são **decididos automaticamente
 - Links de projetos e de carreira direcionados às respectivas entrevistas no idioma selecionado.
 - Páginas de projeto EN/ES agora retornam para a página inicial do mesmo idioma.
 - O seletor de idiomas continua alterando a página interativamente; cada idioma possui sua URL própria para indexação.
+
+
+## Ajuste Google Tag Manager (v6.1)
+
+O contêiner `GTM-NH8T827Z` foi integrado sem alterar o GA4 direto `G-QP1S7WVGEH`. Ambos carregam somente depois do consentimento. **Não configure o mesmo GA4 novamente dentro do GTM.** Consulte `TAGS_GTM_GA4.md`.
