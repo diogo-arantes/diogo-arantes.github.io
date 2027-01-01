@@ -1,0 +1,17 @@
+abriu         ['Som', 'running', 1, False, False]
+1o toque      ['Sem som', 'running', 0, True, False]
+mute          ['Som', 'running', 1, False, False]
+tecla M       ['Sem som', 'running', 0, True, False]
+recarga muda  ['Som', 'running', 1, False, False]
+religou       ['Sem som', 'running', 0, True, False]
+setas         Automático 504
+mais          Maior 660
+ao reabrir    Maior 660
+antes         {'t': 23.01, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 1, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
+X +1,5 s      {'t': 24.52, 'voos': 0, 'ar': True, 'alt': 4, 'faixa': 2, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
+pousou        {'t': 29.27, 'voos': 0, 'ar': False, 'alt': 0, 'faixa': 1, 'batidas': 0, 'botao': '', 'ef': ''}
+pegou turbo   {'t': 53.27, 'voos': 1, 'ar': False, 'alt': 0, 'faixa': 0, 'batidas': 0, 'botao': 'pronto', 'ef': ''}
+botão         {'t': 54.25, 'voos': 0, 'ar': True, 'alt': 4, 'faixa': 0, 'batidas': 0, 'botao': 'noAr', 'ef': ''}
+mute na pista [True, 0, 'jogando']
+pausa         ['pausa', 'Sem som']
+              [False, 'Som']

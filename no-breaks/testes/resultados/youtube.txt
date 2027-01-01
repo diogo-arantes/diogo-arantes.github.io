@@ -1,0 +1,22 @@
+bloqueado: Nesta página o player do YouTube é bloqueado. O link funciona na versão do jogo hospedada no seu site.
+inválido: Não reconheci esse link. Copie o endereço do vídeo, como youtube.com/watch?v=… ou youtu.be/…
+ids ['dQw4w9WgXcQ', 'dQw4w9WgXcQ', 'dQw4w9WgXcQ', None]
+em silêncio: [0, 'permissões 0', 'bpm 148', 'na estante 0'] procurou: ['Banda Azul - Noite Alta']
+toques: ['video', 'Toque no ritmo', 'toque aqui, no ritmo', '8'] Ritmo encontrado: 148 bpm. Quando a batida entrar, toque 8 vezes junto com ela, começando no 1. É só desta vez.
+tocou 8 vezes
+pronta: Música pronta: 148 bpm. [True, 1]
+grade: {'bpm': 148, 'erro_ms_comeco': 15, 'erro_ms_fim': 15, 'um_certo': True}
+relógio x vídeo (ms): -6
+vídeo à vista: ['0', False]
+pausa segura: True
+voltou: ['jogando', True]
+fim: ['fim', False]
+de novo sem toques: True
+recarregou: ['Banda Azul - Noite Alta (Official Video)', 148, True]
+desistiu: ['menu', 1]
+desconhecida: 15 toques pedidos
+tocou 15 vezes
+bpm achado: 117 Música pronta: 117 bpm.
+tortos: [15, 'menu', True]
+amostra: ['toca', True, True, True]
+saiu: ['', True]

@@ -1,0 +1,7 @@
+largada: [[[11, 'Carregando a música 3', -1.1, 35.5], [11.8, 'Carregando a música 2', -1.1, 35.5], [12.8, 'Carregando a música 1', -1.1, 35.5], [13.8, '', -1.08, 35.5]], 'reserva 40 s', 'mudo false', True]
+soluço: {'maior_parada_ms': 68, 'mensagens': 0, 'desvio_ms': -10}
+queda: [['Carregando a música', 'Voltando em 3', 'Voltando em 2', 'Voltando em 1', ''], 'reserva na volta 12.4', 'parado em 1 ponto', 'desvio_ms -3']
+pausa segura: True
+voltou: ['jogando', True, True]
+recomeço: ['jogando', True, True, True]
+de novo com a música pronta: [True, 0, 'reserva 28 s', 'mudo false']

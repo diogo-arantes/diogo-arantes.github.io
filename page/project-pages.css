@@ -35,3 +35,14 @@
 .pback{display:inline-flex;align-items:center;min-height:44px;margin-top:20px}
 .pfooter a,.pfooter button{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:620px){.pcontext{padding:55px 0}.pcontext-in{width:calc(100% - 38px)}.pcontext p{font-size:15px;line-height:1.8}}
+
+/* v6.3: respostas em mais de um parágrafo e alvos de 44 px. */
+.pinterview-answer+.pinterview-answer{margin-top:14px}
+.pinterview-item{padding:24px 0}
+.brandicon{display:flex;align-items:center;justify-content:center}
+.pbrand,.pnav-links a{min-height:44px}
+.pnav-links a{display:inline-flex;align-items:center}
+.breadcrumbs a,.lang-links a{min-width:44px;min-height:44px}
+.pfooter a,.pfooter button{min-width:44px}
+.lang-links{align-items:center}
+@media(max-width:620px){.pnav-links>a:first-child:not(:only-child){display:none}.breadcrumbs{gap:2px 4px}.lang-links{margin-top:6px}}

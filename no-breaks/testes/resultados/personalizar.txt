@@ -1,0 +1,8 @@
+5 aberturas: ['No Brakes', 'No Brakes', 'No Brakes', 'No Brakes', 'No Brakes']
+placa: ['DIOGO-7 ', 'DIOGO-7 ']
+trancada: Ouro vem garantida no nível 15 de piloto, ou antes, na caixa surpresa (lendária). preta
+própria: ['sua', '[[0,60,0.2],[0.2,64,0.2],[0.4,67,0.2],[0.595,72,0.2]]']
+tocou: caminhao nota nota nota nota sua
+W na pista: pontos 0 -> 30 pulou? False Buzina no tempo +30
+vibração: {'n': 21, 'bpm': 127, 'intervalo': 236, 'atraso': 41, 'forcas': [24, 8, 15]}
+desligada: 0

@@ -1,0 +1,7 @@
+pressa: ['jogando', True]
+quedas [26.005918299319728, 58.43841829931973] explosões [['explode', False, 26.006], ['explode', True, 26.025], ['explode', False, 58.439]]
+febres 1 vibrações 461 [[35,30,45],[35,30,45],[90,40,60],[200,60,200]]
+fim: Pegaram você | Você fez 81% do caminho.
+recomeço com R (ms, estado, tempo da música): [24, 'jogando', '-0.98']
+espaço durante a captura: ['jogando', False, '-0.7']
+segue jogando: ['jogando', '1.8']

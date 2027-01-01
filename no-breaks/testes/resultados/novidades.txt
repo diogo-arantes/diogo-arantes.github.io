@@ -1,0 +1,16 @@
+primeira vez: ['Marginal', 'Capital', 'Serra do Mar']
+some: [False, False, False, False, False] | Passeio: Começar
+setas: Mais setas: quase toda batida. Mais difícil.
+Fuga: Fugir
+corrida: ['serra', False, 0, 'none']
+pausa: ['pausa', 'Passeio pausado', 'Voltar', 'clique volta', 'Space volta', False, 'Enter volta', False, 'outro botão pausa True'] | Versão 16.0.0
+ao voltar outro dia: ['serra2', 'p:baile', 2, 'perfeita']
+fim: Passeio completo | Você chegou ao fim da estrada. | sem nota: True | cobre a tela: True
+copiado: Fiz 19.650 pontos no Ritmo de Fuga (Passeio, 68%). | https://hotflame.com.br/ritmo-de-fuga#RF2.e1 | Consegue me passar? | link com 81 letras | modal: Agora envie este link para seu amigo.
+número ruim: Digite o número com DDD, como 11 91234-5678. De outro país, comece com + e o código.
+wa.me: https://wa.me/5511912345678?text=Fi True | O WhatsApp não abriu neste aparelho. Use o link abaixo.
+guardado: ['Diogo', '(11) 91234-5678']
+quem recebe: Diogo desafiou você: 19.650 pontos
+sirene: [0, 0.015, 0.079, 0.21, 0.37]
+buzinas: {'classica': 0.29, 'bibi': 0.24, 'caminhao': 0.3, 'calhambeque': 0.22}
+com imagem: ['ritmo-de-fuga.jpg', 'image/jpeg', True, 3]

@@ -1,0 +1,4 @@
+trocas ['brisa', 'faisca', 'sucuarana', 'maresia', 'trovao', 'jagunco', 'vagalume', 'jatoba', 'carcara', 'boitata', 'tatu', 'caravela', 'cangaco', 'coronel', 'romeira']
+['garagem', 'Romeira']
+voltou com: ['Maresia', 'Carro']
+['jogando', 'jatoba', 'jatoba']

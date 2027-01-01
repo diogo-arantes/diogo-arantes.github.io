@@ -1,0 +1,3 @@
+calma km/h a cada 10 s: 104 133 159 171 159 178 | chegada 32 a 73 | nitro 20.4 s | salvo calma
+normal km/h a cada 10 s: 118 151 181 194 181 203 | chegada 36 a 82 | nitro 20.4 s | salvo normal
+rapida km/h a cada 10 s: 137 152 221 216 200 223 | chegada 41 a 89 | nitro 21.0 s | salvo rapida

@@ -1,0 +1,100 @@
+/* ABERTURA — a tela que carrega a música e espera o toque que liga o som. */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: end;
+  justify-items: start;
+  gap: 18px clamp(32px, 6vw, 110px);
+  padding: max(5vh, 24px) max(6vw, 24px) max(9vh, 40px);
+  background: var(--painel);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.35s;
+}
+#splash.viva {
+  background: linear-gradient(to top, var(--painel) 30%, color-mix(in srgb, var(--painel) 25%, transparent) 75%, transparent);
+}
+#splash.some {
+  opacity: 0;
+  pointer-events: none;
+}
+#splash h1 {
+  font: italic 800 clamp(64px, min(19vw, 25vh), 170px) / 0.86 var(--t);
+}
+#splash > :not(#splashF) {
+  grid-column: 1;
+}
+/* de que o jogo é feito, dito antes do primeiro toque */
+#splashF {
+  grid-area: 1 / 2 / span 4;
+  align-self: end;
+  justify-self: end;
+  max-width: 11.5em;
+  font: 700 clamp(30px, 4.3vw, 76px) / 1.02 var(--t);
+  text-align: right;
+  text-wrap: balance;
+}
+#splashF b {
+  color: var(--acento);
+}
+#splash .trilho {
+  width: min(440px, 100%);
+  height: 10px;
+  margin: 0;
+}
+#splashB {
+  transition: transform 0.25s;
+}
+#splash.pronta .trilho {
+  display: none;
+}
+#carregando {
+  font-weight: 600;
+  font-size: 18px;
+  min-height: 1.4em;
+}
+#carregando:empty {
+  display: none;
+}
+#entrar {
+  margin-top: 0.42em; /* o g de Fuga desce até aqui */
+  font-size: clamp(30px, 8.4vw, 52px);
+  margin-left: 6px;
+  animation: espera 0.7s ease-in-out infinite alternate;
+}
+/* o menu só aparece quando a abertura sai */
+body:has(#splash:not([hidden], .some)) #menu {
+  visibility: hidden;
+}
+
+@media (max-width: 860px) and (min-height: 561px) {
+  #splash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #splashF {
+    grid-area: auto;
+    justify-self: start;
+    max-width: 13em;
+    margin-top: 0.7em;
+    font-size: clamp(28px, 8vw, 44px);
+    text-align: left;
+  }
+  #entrar {
+    margin-top: 0.1em;
+  }
+}
+
+@media (max-height: 560px) {
+  #splash {
+    padding-bottom: 24px;
+    gap: 10px clamp(32px, 6vw, 110px);
+  }
+  #entrar {
+    font-size: 34px;
+    margin-top: 0.3em;
+  }
+}

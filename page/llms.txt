@@ -2,19 +2,19 @@
 
 > Portfólio de Diogo Privato Arantes, engenheiro de software e IA aplicada, mais de 30 anos desenvolvendo software, sistemas de dados, produtos digitais e automações.
 
-- Página inicial: https://hotflame.com.br/
+- Página inicial: https://diogoarantes.com.br/
 - Idioma original: português (Brasil); projetos também têm páginas em inglês e espanhol.
 
 ## Projetos
-- [RobustLaw](https://hotflame.com.br/projetos/robustlaw/): Software jurídico com inteligência artificial, em produção.
-- [Trevo](https://hotflame.com.br/projetos/trevo/): Plataforma de comércio eletrônico SaaS.
-- [Ritmo de Fuga](https://hotflame.com.br/projetos/ritmo-de-fuga/): Jogo 3D de corrida, na batida da música · 2026.
-- [Meu Quintal](https://hotflame.com.br/projetos/meu-quintal/): Sabonetes artesanais, loja e operação digital.
-- [HotFlame](https://hotflame.com.br/projetos/hotflame/): Curso de Python e lógica de programação.
-- [Hórus](https://hotflame.com.br/projetos/horus/): Gestão e análise de processos judiciais.
-- [Phoenix](https://hotflame.com.br/projetos/phoenix/): Processamento de documentos com inteligência artificial.
-- [Scraping inteligente](https://hotflame.com.br/projetos/scraping-inteligente/): Coleta e organização de informações.
-- [Crypto](https://hotflame.com.br/projetos/crypto/): Mercado e operações automatizadas.
+- [RobustLaw](https://diogoarantes.com.br/projetos/robustlaw/): Software jurídico com inteligência artificial, em produção.
+- [Trevo](https://diogoarantes.com.br/projetos/trevo/): Plataforma de comércio eletrônico SaaS.
+- [Ritmo de Fuga](https://diogoarantes.com.br/projetos/ritmo-de-fuga/): Jogo 3D de corrida, na batida da música · 2026.
+- [Meu Quintal](https://diogoarantes.com.br/projetos/meu-quintal/): Sabonetes artesanais, loja e operação digital.
+- [HotFlame](https://diogoarantes.com.br/projetos/hotflame/): Curso de Python e lógica de programação.
+- [Hórus](https://diogoarantes.com.br/projetos/horus/): Gestão e análise de processos judiciais.
+- [Phoenix](https://diogoarantes.com.br/projetos/phoenix/): Processamento de documentos com inteligência artificial.
+- [Scraping inteligente](https://diogoarantes.com.br/projetos/scraping-inteligente/): Coleta e organização de informações.
+- [Crypto](https://diogoarantes.com.br/projetos/crypto/): Mercado e operações automatizadas.
 
 ## Perfil
 - Formação: Engenharia Mecatrônica (UNICAMP), especialização em TIC (École Centrale de Lyon), MBA em Gestão de TI (FGV).

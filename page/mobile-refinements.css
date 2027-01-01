@@ -1,8 +1,6 @@
 /* Revision 5: polish responsive reading, buttons, and project images without changing desktop design. */
 .project-card h3 a{color:inherit;text-decoration:none;transition:color .2s}.project-card h3 a:hover{color:#f7dba9}
 .project-footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}
-.project-case-link{display:inline-flex;align-items:center;padding:7px 0;color:#e2bc83;font-size:12px;font-weight:750;text-decoration:none;border-bottom:1px dotted rgba(235,197,135,.5)}
-.project-case-link:hover{color:#fff1d9;border-bottom-color:#fff1d9}
 .project-visit{display:inline-flex;align-items:center}
 .footer-bottom{flex-wrap:wrap;gap:12px 24px}
 .footer-privacy,.footer-privacy-settings{color:#d5bea0;opacity:.87;font-size:12px}
@@ -48,7 +46,7 @@
   .brand-symbol{width:39px;height:39px;border-radius:11px;font-size:28px}
   .brand-copy strong{font-size:12px;white-space:nowrap}
   .brand-copy small{font-size:12px;letter-spacing:0;}
-  .nav-contact,.language-trigger,.menu-toggle{min-height:42px;min-width:42px}
+  .nav-contact,.language-trigger,.menu-toggle{min-height:44px;min-width:44px}
   .language-trigger{padding:8px 9px;gap:5px}
   .language-trigger-label{font-size:12px}
   .hero{min-height:0;padding-top:122px;padding-bottom:60px}
@@ -66,7 +64,6 @@
   .section h2{font-size:clamp(2.15rem,9vw,3.2rem);margin-top:15px}
   .about-main{line-height:1.68}
   .about-signature{max-width:100%}
-  .trait-grid{gap:12px}
   .project-info{padding:21px !important}
   .project-media{aspect-ratio:16/9 !important}
   .project-tags{gap:7px}
@@ -75,8 +72,6 @@
   .project-card--last{padding:23px}
   .trevo-screen-brand{height:30px;min-height:30px;width:auto;padding-inline:8px;border-radius:0 0 9px 0;font-size:12px}
   .trevo-screen-brand svg{width:20px}
-  .current-heading h2{font-size:clamp(2.55rem,9vw,3.3rem)}
-  .feed-row{min-height:75px}
   .education-card p{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
   .education-card p strong{margin-left:auto}
   .contact-section h2{font-size:clamp(2.5rem,10vw,4.1rem)}
@@ -84,14 +79,12 @@
   .email-row{gap:12px}
   .contact-email{font-size:14px;overflow-wrap:anywhere}
   .copy-email{min-height:44px}
-  .conteudo-completo{width:calc(100vw - 20px);max-height:calc(100dvh - 24px);border-radius:17px;padding:49px 19px 24px}
-  .modal-grid{gap:18px}
   .footer-bottom{align-items:center;justify-content:flex-start}
 }
 @media(max-width:385px){
   .container{width:calc(100% - 34px)}
   .brand-copy strong{font-size:12px}
-  .nav-contact{width:42px;max-width:42px;padding:9px}
+  .nav-contact{width:44px;max-width:44px;padding:9px}
   .hero h1{font-size:clamp(2.25rem,10.8vw,2.65rem)}
   .hero-actions{display:flex;flex-direction:column;align-items:stretch;gap:5px}
   .hero-actions .btn-quiet{justify-content:center;min-height:43px}
@@ -101,7 +94,7 @@
 @media(max-width:480px){
   .brand-copy small{display:none}
   .nav-contact span{display:none}
-  .nav-contact{width:42px;min-width:42px;padding-inline:9px}
+  .nav-contact{width:44px;min-width:44px;padding-inline:9px}
 }
 
 /* v6.2: alvos de toque confortáveis e alinhamento do cabeçalho. */
@@ -110,10 +103,46 @@ a.language-option{text-decoration:none}
 .contact-email,.back-top,.footer-privacy{display:inline-flex;align-items:center;min-height:44px}
 .footer-privacy-settings{min-height:44px}
 .footer-bottom{align-items:center}
-.modal-technology-label{margin-top:28px}
 .statement-asterisk{top:26px;right:12px}
 @media(min-width:761px) and (max-width:1360px){
   .project-media--trevo>img{object-fit:cover;object-position:left top}
   .trevo-screen-brand{top:0;border-radius:0 0 9px 0}
 }
-@media(max-width:345px){.language-trigger svg{display:none}.language-trigger{padding-inline:6px}.nav-actions,.nav-inner{gap:4px}.brand{gap:5px}}
+@media(max-width:345px){.language-trigger svg{display:none}.language-trigger{padding-inline:6px}.nav-actions,.nav-inner{gap:4px}.brand{gap:4px}.brand-symbol{width:34px;height:34px;font-size:25px}.brand-copy strong{letter-spacing:-.06em}}
+
+/* v6.3: uma ação primária por cartão, alvos de 44 px, IA dentro de "O que faço" e home mais curta. */
+.project-footer{gap:10px 20px}
+.project-case-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border-radius:10px;border:1px solid rgba(240,205,145,.5);background:rgba(240,205,145,.1);color:#f3d49e;font-size:13px;font-weight:750;text-decoration:none;transition:background .2s,color .2s}
+.project-case-link:hover{background:#e9cf9e;color:#26211d}
+.project-visit{min-height:44px;min-width:44px;justify-content:center;border-bottom:0;font-size:13px;text-decoration:underline;text-decoration-color:rgba(233,200,145,.55);text-underline-offset:5px;padding:0 4px}
+.project-card h3 a{display:inline-flex;align-items:center;min-height:44px}
+.brand,.nav-links>a,.copy-email{min-height:44px}
+.nav-links>a{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+#privacy-settings,.footer-privacy{min-width:44px}
+.project-card--simple{min-height:0}
+.ai-block{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px clamp(30px,6vw,90px);margin-top:34px;padding:34px;border:1px solid rgba(235,202,153,.13);border-radius:17px;background:#1c1d1d;scroll-margin-top:95px}
+.ai-block h3{color:#f4dfbe;font-size:clamp(28px,3vw,40px);line-height:1.15;margin:0 0 20px}
+.ai-block p{color:#c4beb2;font-size:15px;line-height:1.8;margin:0}
+.ai-block .ai-lead{color:#f2e6d6;font-size:17px;line-height:1.7;margin-bottom:14px}
+@media(max-width:980px){.nav-links>a{justify-content:flex-start}.ai-block{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .section{padding-block:50px}
+  .statement-inner{padding:44px 0}
+  .contact-section{padding:56px 0 60px}
+  .projects-grid{gap:14px}
+  .expertise-card{padding:18px}
+  .expertise-card h3{margin:14px 0 8px}
+  .expertise-card p{margin-bottom:12px}
+  .project-card--simple,.project-card--last{padding:20px}
+  .project-card--simple h3,.project-card--last h3{font-size:25px;margin-block:4px 2px}
+  .project-footer{margin-top:14px;padding-top:12px}
+  .principle-item{padding-block:16px}
+  .timeline-item{padding-bottom:14px}
+  .statement-asterisk{display:none}
+  .project-card p{line-height:1.6}
+  .project-tags{margin-block:12px 0;padding-top:0}
+  .last-project-layout{gap:8px}
+  .education-card{padding:18px 20px}
+  .ai-block h3{margin-bottom:0}
+  .ai-block{padding:22px 20px;margin-top:20px;gap:20px}
+}

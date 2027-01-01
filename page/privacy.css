@@ -9,3 +9,8 @@
 .privacy-prompt :is(a,button):focus-visible{outline:2px solid #fff1d8;outline-offset:3px}
 @media(max-width:700px){.privacy-prompt{align-items:stretch;flex-direction:column;gap:14px;bottom:max(10px,env(safe-area-inset-bottom));width:calc(100vw - 24px);padding:19px}.privacy-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.privacy-actions button{white-space:normal;padding:12px 10px}}
 @media(max-width:380px){.privacy-prompt{padding:16px}.privacy-prompt p{font-size:12px}.privacy-prompt strong{font-size:14px}}
+
+/* v6.3: aviso compacto no celular; o título continua no aria-label do elemento. */
+.privacy-prompt{padding:16px 20px}
+.privacy-prompt p{font-size:13px;line-height:1.55}
+@media(max-width:700px){.privacy-prompt{gap:10px;padding:13px 14px;border-radius:14px}.privacy-prompt strong{display:none}.privacy-actions button{padding:8px 10px}}
