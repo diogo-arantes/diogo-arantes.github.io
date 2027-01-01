@@ -3,7 +3,7 @@
    Nunca faz: usar Google Tag Manager, enviar dados pessoais ou traduzir textos (eles estão no HTML de cada idioma). */
 (() => {
   'use strict';
-  const GA_ID = window.PORTFOLIO_GA4_ID || 'G-QP1S7WVGEH';
+  const GA_ID = window.PORTFOLIO_GA4_ID || 'G-DK2B78D9TL';
   const STORAGE_KEY = 'diogo-portfolio-analytics-choice-v1';
   let analyticsStarted = false;
   const $ = selector => document.querySelector(selector);

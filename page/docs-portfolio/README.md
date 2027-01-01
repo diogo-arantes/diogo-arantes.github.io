@@ -21,7 +21,7 @@ Sem essa linha, estes documentos ficam públicos em `https://hotflame.com.br/doc
 ## Regras que o código segue
 - **Cada idioma é uma página HTML própria**, e o HTML é a única fonte do texto. O JavaScript não traduz nada.
 - **Entrevistas:** o texto publicado tem de ser igual ao `ENTREVISTAS_FIDELIDADE.md`. Mude os dois juntos; o teste compara.
-- **GA4** (`G-QP1S7WVGEH`) só carrega após o consentimento, por `privacy.js`. O Google Tag Manager foi removido.
+- **GA4** (`G-DK2B78D9TL`) só carrega após o consentimento, por `privacy.js`. O Google Tag Manager foi removido.
 - **Eventos:** `select_contact` (`whatsapp`, `email`, `email_copy`) e `visit_project` (`project_name`).
 - **Imagens de projeto** têm versões de 640, 960 e 1280 px. Ao trocar uma captura, gere as quatro.
 
